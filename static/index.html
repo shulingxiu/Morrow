@@ -5295,7 +5295,12 @@ function applyAppRoute(route){
 function navigateMain(name,options={}){
   if(name==="home")name="chat";
   const route=currentAppRoute()||appRoute();
-  if(route.mainNav){mainNavTarget={name,options};closeMainNavigation();return;}
+  if(route.mainNav){
+    if(name==="chat"){mainNavTarget={name,options};closeMainNavigation();return;}
+    const destination=name==="night"?{tidyMode:options.tidyMode||tidyMode}:{};
+    history.pushState(appRoute(route.level,name,destination),"");
+    syncMainNavigation(false);showView(name,destination);return;
+  }
   if(name==="chat"){
     if(route.level>0)history.go(-route.level);else showView("chat");
     return;
@@ -6243,7 +6248,7 @@ async function markNoteRead(note){
 }
 function closeNotesEntryPreview(){notesEntryOpen=false;$("#notesEntryPreview").hidden=true;$("#notesEntry").setAttribute("aria-expanded","false");}
 async function handleNotesEntry(){
-  if(notesEntryOpen){navigateMain("notes");return;}
+  if(notesEntryOpen){closeNotesEntryPreview();return;}
   await loadNotesOverview();const note=latestNavNote;
   if(!note?.id||!note.is_new||locallyReadNotes.has(Number(note.id))){navigateMain("notes");return;}
   notesEntryOpen=true;$("#notesEntryPreview").hidden=false;$("#notesEntry").setAttribute("aria-expanded","true");
