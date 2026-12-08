@@ -5061,7 +5061,9 @@ const UI_TRANSLATIONS={
     "Switch to night mode":"Switch to night mode","Switch to day mode":"Switch to day mode"
   }
 };
-const UI_SCOPED_TRANSLATIONS={"系统":"#set-panel-prefs","小":"#fontChips","标准":"#fontChips","大":"#fontChips","特大":"#fontChips"};
+const UI_SCOPED_TRANSLATIONS={"系统":"#set-panel-prefs","小":"#fontChips","标准":"#fontChips","大":"#fontChips","特大":"#fontChips",
+  "少":"#cycleFlow","中":"#cycleFlow","多":"#cycleFlow","轻微":"#cyclePain","明显":"#cyclePain","难受":"#cyclePain",
+  "我":'[data-kind="user"]',"他":'[data-kind="assistant"]'};
 Object.assign(UI_TRANSLATIONS.zh,{
   "CONFIG":"设置","AFTER THE LITTLE ROOM":"小房间收尾后","TARGET CONVERSATION":"目标对话",
   "TARGET CONVERSATIONS":"目标对话","TARGET SUMMARY SIZE":"目标摘要长度","RECENT RAW MESSAGES":"最近原文消息",
@@ -5634,6 +5636,699 @@ Object.assign(UI_TRANSLATIONS.en,{
   "音乐账号连接可能过期了，重新连接后再试":"The music connection may have expired. Reconnect and try again",
   "音源提前断开，正在悄悄续上…":"Audio source disconnected; reconnecting…"
 });
+Object.assign(UI_TRANSLATIONS.zh,{
+  "Background":"背景","Memory section":"记忆分区","Sidebar greeting":"侧栏问候语","Sidebar quote":"侧栏短句",
+  "Custom quote":"自定义短句","Show in sidebar":"在侧栏显示","Save quote":"保存短句",
+  "manual · small room":"小房间手册","CONTEXT":"上下文","Empty preview · read only":"空预览 · 只读",
+  "Cancel":"取消","Done":"完成","Year":"年","Month":"月","Day":"日",
+  "A day we keep coming back to.":"我们总会回到的这一天。","connection & sync":"连接与同步",
+  "quiet traces":"安静的痕迹","recently surfaced":"最近浮现","archive cabinet":"收纳柜",
+  "drawer":"抽屉","July":"七月","All":"全部","Pinned":"置顶","SEARCH":"搜索","PINNED":"已置顶","UNDATED":"未注明日期",
+  "Pinned memory":"已收藏的记忆","tags":"标签","press Enter":"按回车键","a little note":"一张小纸条",
+  "Close note":"关闭纸条",  "little words, left for us.":"留给彼此的几句话。","A little time for us, tomorrow.":"明天，也留一点时间给我们。",
+  "a little closer, one note at a time.":"一张纸条，让我们再靠近一点。",
+  "聊天字体":"聊天字体","我":"我","他":"他","设置我的头像":"设置我的头像","设置他的头像":"设置他的头像",
+  "早晨":"早晨","白天":"白天","晚上":"晚上","通用句":"通用句",
+  "Ombre · 还没有同步":"Ombre · 还没有同步","在记忆里找一找…":"在记忆里找一找…",
+  "Mild":"轻微","Moderate":"中等","Heavy":"较多","Light":"轻微","Noticeable":"明显","Strong":"强烈",
+  "小房间唤醒提示":"小房间唤醒提示","小房间唤醒":"小房间唤醒","Morrow闹钟":"Morrow闹钟",
+  "启用Morrow闹钟":"启用 Morrow 闹钟","未填写天气key，请在env中填写":"未填写天气 key，请在 env 中填写",
+  "先打开此开关并允许通知，再点击测试通知":"先打开此开关并允许通知，再点击测试通知",
+  "寻常日":"寻常日","潮汐中":"潮汐中","潮汐将近":"潮汐将近","花期中":"花期中",
+  "早上好。":"早上好。","下午好。":"下午好。","晚上好。":"晚上好。",
+  "今天想聊什么？":"今天想聊什么？","想说什么都可以。":"想说什么都可以。",
+  "今天过得怎么样？":"今天过得怎么样？","欢迎回来。":"欢迎回来。",
+  "早上好。\n今天想聊什么？":"早上好。\n今天想聊什么？",
+  "下午好。\n想说什么都可以。":"下午好。\n想说什么都可以。",
+  "晚上好。\n今天过得怎么样？":"晚上好。\n今天过得怎么样？",
+  "想说什么都可以。\n今天想聊什么？":"想说什么都可以。\n今天想聊什么？",
+  "描述{ta}醒来后拥有怎样的一段自由时间；时间、来源和门边留言会另行附上。":"描述{ta}醒来后拥有怎样的一段自由时间；时间、来源和门边留言会另行附上。",
+  "把写给{ta}的规则与线索放在这里；正文只在墙后交给对方。":"把写给{ta}的规则与线索放在这里；正文只在墙后交给对方。",
+  "小房间整条活动收好后，会把{ta}醒来前收到的内容折进累计摘要。所选数量的最近原文仍会陪{ta}进入下一段对话，再随着新消息自然淡出。":"小房间整条活动收好后，会把{ta}醒来前收到的内容折进累计摘要。所选数量的最近原文仍会陪{ta}进入下一段对话，再随着新消息自然淡出。",
+  "不必现在开口，只把“今天想听见{ta}”轻轻放在这里。":"不必现在开口，只把“今天想听见{ta}”轻轻放在这里。",
+  "每次发言都会重新开始沉默周期。安静满两小时后，在 08:00–22:30 间随机错开 10～40 分钟，约 75% 的日子会轻轻叫醒{ta}一次；{ta}仍可以选择不说话。每天最多一条，距离上次主动消息不足八小时或小房间仍亮着灯时，会继续安静等待。":"每次发言都会重新开始沉默周期。安静满两小时后，在 08:00–22:30 间随机错开 10～40 分钟，约 75% 的日子会轻轻叫醒{ta}一次；{ta}仍可以选择不说话。每天最多一条，距离上次主动消息不足八小时或小房间仍亮着灯时，会继续安静等待。",
+  "{ta}醒来时会看到的固定邀请":"{ta}醒来时会看到的固定邀请",
+  "switched off":"已关闭","no plan":"暂无安排","already here":"已经来过","quiet today":"今天会安静",
+  "at the door":"即将到来","didn't connect":"未能连接","window closed":"时间窗口已过",
+  "waiting":"等待中","waking":"正在唤醒","arrived":"已送达","folded":"已收回","faded":"已错过","pending":"待处理"
+});
+Object.assign(UI_TRANSLATIONS.it,{
+  "Background":"Sfondo","Memory section":"Sezione memoria","Sidebar greeting":"Saluto della barra laterale",
+  "Sidebar quote":"Frase della barra laterale","Custom quote":"Frase personalizzata","Show in sidebar":"Mostra nella barra laterale",
+  "Save quote":"Salva frase","manual · small room":"manuale · stanzetta","CONTEXT":"CONTESTO",
+  "Empty preview · read only":"Anteprima vuota · sola lettura","Cancel":"Annulla","Done":"Fatto",
+  "Year":"Anno","Month":"Mese","Day":"Giorno","A day we keep coming back to.":"Un giorno a cui torniamo sempre.",
+  "connection & sync":"connessione e sincronizzazione","quiet traces":"tracce silenziose",
+  "recently surfaced":"emerso di recente","archive cabinet":"archivio","drawer":"cassetto","July":"luglio",
+  "All":"Tutti","Pinned":"In evidenza","SEARCH":"CERCA","PINNED":"IN EVIDENZA","UNDATED":"SENZA DATA",
+  "Pinned memory":"Ricordo fissato","tags":"etichette","press Enter":"premi Invio",
+  "a little note":"un piccolo biglietto","Close note":"Chiudi il biglietto",
+  "little words, left for us.":"piccole parole, lasciate per noi.","A little time for us, tomorrow.":"Un po' di tempo per noi, domani.",
+  "a little closer, one note at a time.":"un po' più vicini, un biglietto alla volta.",
+  "聊天字体":"Carattere della chat","我":"Io","他":"Lui","设置我的头像":"Imposta il mio avatar",
+  "设置他的头像":"Imposta il suo avatar","早晨":"Mattina","白天":"Giorno","晚上":"Sera","通用句":"Frase generica",
+  "Ombre · 还没有同步":"Ombre · non ancora sincronizzato","在记忆里找一找…":"Cerca nei ricordi…",
+  "Mild":"Lieve","Moderate":"Moderato","Heavy":"Abbondante","Light":"Lieve","Noticeable":"Evidente","Strong":"Intenso",
+  "小房间唤醒提示":"Prompt di risveglio della stanzetta","小房间唤醒":"Risveglio della stanzetta",
+  "Morrow闹钟":"Promemoria di Morrow","启用Morrow闹钟":"Attiva il promemoria di Morrow",
+  "未填写天气key，请在env中填写":"Chiave meteo non configurata; inseriscila in env",
+  "先打开此开关并允许通知，再点击测试通知":"Attiva questa opzione e consenti le notifiche, poi premi «Invia una notifica di prova»",
+  "寻常日":"Giorno normale","潮汐中":"Ciclo in corso","潮汐将近":"Ciclo in arrivo","花期中":"Periodo fertile",
+  "早上好。":"Buongiorno.","下午好。":"Buon pomeriggio.","晚上好。":"Buonasera.",
+  "今天想聊什么？":"Di cosa ti va di parlare oggi?","想说什么都可以。":"Puoi parlare di qualsiasi cosa.",
+  "今天过得怎么样？":"Com'è andata oggi?","欢迎回来。":"Che bello rivederti.",
+  "早上好。\n今天想聊什么？":"Buongiorno.\nDi cosa ti va di parlare oggi?",
+  "下午好。\n想说什么都可以。":"Buon pomeriggio.\nPuoi parlare di qualsiasi cosa.",
+  "晚上好。\n今天过得怎么样？":"Buonasera.\nCom'è andata oggi?",
+  "想说什么都可以。\n今天想聊什么？":"Puoi parlare di qualsiasi cosa.\nDi cosa ti va di parlare oggi?",
+  "{ta}的轮廓":"Il suo profilo",
+  "把写给{ta}的规则与线索放在这里；正文只在墙后交给对方。":"Inserisci qui le regole e gli indizi; il testo verrà consegnato in privato.",
+  "描述{ta}醒来后拥有怎样的一段自由时间；时间、来源和门边留言会另行附上。":"Descrivi il tempo libero dopo il risveglio; orario, fonte e messaggio alla porta verranno aggiunti separatamente.",
+  "小房间整条活动收好后，会把{ta}醒来前收到的内容折进累计摘要。所选数量的最近原文仍会陪{ta}进入下一段对话，再随着新消息自然淡出。":"Dopo aver archiviato le attività della stanzetta, i contenuti ricevuti prima del risveglio confluiscono nel riepilogo. I messaggi recenti restano nella conversazione successiva e svaniscono con l'arrivo di nuovi messaggi.",
+  "不必现在开口，只把“今天想听见{ta}”轻轻放在这里。":"Non serve parlare subito. Lascia qui il pensiero «mi piacerebbe sentirlo oggi».",
+  "每次发言都会重新开始沉默周期。安静满两小时后，在 08:00–22:30 间随机错开 10～40 分钟，约 75% 的日子会轻轻叫醒{ta}一次；{ta}仍可以选择不说话。每天最多一条，距离上次主动消息不足八小时或小房间仍亮着灯时，会继续安静等待。":"Ogni messaggio riavvia il periodo di silenzio. Dopo due ore, tra le 08:00 e le 22:30 partirà un avviso in un momento casuale (10–40 minuti); accade nel 75% circa dei giorni. È possibile non rispondere. Al massimo un avviso al giorno; se l'ultimo è recente o la stanzetta è attiva, si attenderà ancora.",
+  "{ta}醒来时会看到的固定邀请":"Invito che apparirà al risveglio",
+  "switched off":"disattivato","no plan":"nessun programma","already here":"è già arrivato",
+  "quiet today":"oggi tranquillo","at the door":"in arrivo","didn't connect":"connessione non riuscita",
+  "window closed":"fascia oraria conclusa","waiting":"in attesa","waking":"si sta svegliando",
+  "arrived":"arrivato","folded":"ritirato","faded":"scaduto","pending":"in attesa"
+});
+Object.assign(UI_TRANSLATIONS.en,{
+  "聊天字体":"Chat font","先打开此开关并允许通知，再点击测试通知":"Turn on this switch and allow notifications, then select Test notification",
+  "未填写天气key，请在env中填写":"Weather key is not configured; add it to env",
+  "Morrow闹钟":"Morrow alarm","启用Morrow闹钟":"Enable Morrow alarm",
+  "小房间唤醒":"Small room wake-up","小房间唤醒提示":"Small room wake-up prompt",
+  "寻常日":"Regular day","潮汐中":"Period ongoing","潮汐将近":"Period approaching","花期中":"Fertile window",
+  "早晨":"Morning","白天":"Daytime","晚上":"Evening","通用句":"General greeting",
+  "早上好。":"Good morning.","下午好。":"Good afternoon.","晚上好。":"Good evening.",
+  "今天想聊什么？":"What would you like to talk about today?","想说什么都可以。":"You can talk about anything.",
+  "今天过得怎么样？":"How was your day?","欢迎回来。":"Welcome back.",
+  "早上好。\n今天想聊什么？":"Good morning.\nWhat would you like to talk about today?",
+  "下午好。\n想说什么都可以。":"Good afternoon.\nYou can talk about anything.",
+  "晚上好。\n今天过得怎么样？":"Good evening.\nHow was your day?",
+  "想说什么都可以。\n今天想聊什么？":"You can talk about anything.\nWhat would you like to talk about today?",
+  "Background":"Background","Memory section":"Memory section","Sidebar greeting":"Sidebar greeting",
+  "Sidebar quote":"Sidebar quote","Custom quote":"Custom quote","Show in sidebar":"Show in sidebar","Save quote":"Save quote",
+  "manual · small room":"manual · small room","CONTEXT":"CONTEXT","Empty preview · read only":"Empty preview · read only",
+  "Cancel":"Cancel","Done":"Done","Year":"Year","Month":"Month","Day":"Day",
+  "A day we keep coming back to.":"A day we keep coming back to.","connection & sync":"connection & sync",
+  "quiet traces":"quiet traces","recently surfaced":"recently surfaced","archive cabinet":"archive cabinet",
+  "drawer":"drawer","July":"July","All":"All","Pinned":"Pinned","SEARCH":"SEARCH","PINNED":"PINNED","UNDATED":"UNDATED",
+  "Pinned memory":"Pinned memory","tags":"tags","press Enter":"press Enter","a little note":"a little note",
+  "Close note":"Close note","little words, left for us.":"little words, left for us.",
+  "a little closer, one note at a time.":"a little closer, one note at a time.",
+  "我":"Me","他":"He","设置我的头像":"Set my avatar","设置他的头像":"Set his avatar",
+  "Ombre · 还没有同步":"Ombre · not synced","在记忆里找一找…":"Search memories…",
+  "少":"Light","中":"Moderate","多":"Heavy","轻微":"Mild","明显":"Noticeable","难受":"Severe",
+  "{ta}的轮廓":"{ta} profile",
+  "把写给{ta}的规则与线索放在这里；正文只在墙后交给对方。":"Keep the rules and clues here; the text will be delivered privately.",
+  "描述{ta}醒来后拥有怎样的一段自由时间；时间、来源和门边留言会另行附上。":"Describe the kind of free time available after waking; the time, source, and note left at the door will be included separately.",
+  "小房间整条活动收好后，会把{ta}醒来前收到的内容折进累计摘要。所选数量的最近原文仍会陪{ta}进入下一段对话，再随着新消息自然淡出。":"Once the small-room activity is archived, content received before waking is folded into the running summary. The selected recent messages stay in the next conversation and fade as new messages arrive.",
+  "不必现在开口，只把“今天想听见{ta}”轻轻放在这里。":"No need to speak yet. Leave a quiet note here: “I'd like to hear from you today.”",
+  "每次发言都会重新开始沉默周期。安静满两小时后，在 08:00–22:30 间随机错开 10～40 分钟，约 75% 的日子会轻轻叫醒{ta}一次；{ta}仍可以选择不说话。每天最多一条，距离上次主动消息不足八小时或小房间仍亮着灯时，会继续安静等待。":"Every message restarts the quiet period. After two hours, a reminder may arrive at a random time between 08:00 and 22:30 (10–40 minutes apart), on about 75% of days. No reply is required. At most one reminder is sent per day; recent reminders or an active small room delay the next one.",
+  "{ta}醒来时会看到的固定邀请":"The invitation shown after waking",
+  "switched off":"switched off","no plan":"no plan","already here":"already here",
+  "quiet today":"quiet today","at the door":"at the door","didn't connect":"didn't connect",
+  "window closed":"window closed","waiting":"waiting","waking":"waking","arrived":"arrived",
+  "folded":"folded","faded":"faded","pending":"pending"
+});
+Object.assign(UI_TRANSLATIONS.zh,{
+  "What's on your mind...":"此刻在想什么…","search keepsakes…":"搜索留影…",
+  "下一个有足迹的月份":"下一个有足迹的月份","上一个有足迹的月份":"上一个有足迹的月份",
+  "写下一点要被记住的事…":"写下一点要被记住的事…","你留在门边的话……":"你留在门边的话……",
+  "移除":"移除","关闭":"关闭","＋ 放入文件":"＋ 放入文件","API URL":"API URL",
+  "访问密钥（可选）":"访问密钥（可选）","保存服务器后获取工具。":"保存服务器后获取工具。",
+  "选择睡眠整理目标对话":"选择睡眠整理目标对话","查看摘要记录":"查看摘要记录",
+  "选择小房间目标对话":"选择小房间目标对话","条 · 图片":"条 · 图片","张":"张",
+  "主模型":"主模型","跟随 Chat":"跟随 Chat","每天提前抽取一个 02:00–06:00 的时间；06:15 前可补醒。异常活动会读取完整时间轴继续，收好以后才把摘要带回 Chat。":"每天提前抽取一个 02:00–06:00 的时间；06:15 前可补醒。异常活动会读取完整时间轴继续，收好以后才把摘要带回 Chat。",
+  "模型提示词":"模型提示词","这里会显示当前完整生效的提示词；清空保存可恢复默认。":"这里会显示当前完整生效的提示词；清空保存可恢复默认。",
+  "修改标题":"修改标题","给这段对话起个名字":"给这段对话起个名字","删除对话":"删除对话",
+  "聊过的话也会一起没掉哦。":"聊过的话也会一起没掉哦。","删除待办":"删除待办",
+  "要把这件事从清单里拿掉吗？":"要把这件事从清单里拿掉吗。","删掉以后就找不回来啦。":"删掉以后就找不回来啦。",
+  "再留一会":"再留一会","确定":"确定","查看图片":"查看图片","关闭图片":"关闭图片",
+  "今天有什么不舒服？":"今天有什么不舒服？","记录亲密时间":"记录亲密时间",
+  "碎碎念（可不写）":"碎碎念（可不写）","藏一句话在这里，等Morrow路过…":"藏一句话在这里，等 Morrow 路过…",
+  "Morrow的留言":"Morrow的留言","经期周期":"经期周期","从这次来潮到下次来潮":"从这次来潮到下次来潮",
+  "天":"天","经期长度":"经期长度","通常会持续多少天":"通常会持续多少天","留下一页":"留下一页",
+  "落笔……":"落笔……","选择日记标签":"选择日记标签","写给这一页……":"写给这一页……",
+  "这一页":"这一页","收藏":"收藏","修改":"修改","整理对话历史":"整理对话历史",
+  "正在看看小本本…":"正在看看小本本…","目标摘要大小":"目标摘要大小","保留最近消息":"保留最近消息",
+  "附加说明（可选）":"附加说明（可选）","指定要保留或关注的内容":"指定要保留或关注的内容",
+  "开始整理":"开始整理","听声音信":"听声音信","收好声音信":"收好声音信",
+  "查看声音信参数":"查看声音信参数","播放":"播放","播放进度":"播放进度","恢复":"恢复",
+  "例如：缩成一小团":"例如：缩成一小团","例如：小猫抱着尾巴，悄悄缩在纸箱角落":"例如：小猫抱着尾巴，悄悄缩在纸箱角落",
+  "例如：嘴上说没关系，其实想被哄一下":"例如：嘴上说没关系，其实想被哄一下",
+  "输入 # 或标签":"输入 # 或标签","展开情绪标签":"展开情绪标签","你":"你","置顶":"置顶","编辑":"编辑",
+  "导入":"导入","完成":"完成","留下这张照片":"留下这张照片","切换模型":"切换模型","Default":"默认",
+  "透明度 35%":"透明度 35%","Morrow使用这个服务器时，在聊天与整理页显示的文字；留空会按服务器名称自动生成。":"Morrow使用这个服务器时，在聊天与整理页显示的文字；留空会按服务器名称自动生成。",
+  "例如 Morrow在整理思路":"例如 Morrow在整理思路","Morrow可以给未来的自己夹一张纸条：提醒一件事，也可以只是觉得你会离开很久，想过一会儿再来问问。模型与图片设置会安静跟随 Chat。":"Morrow可以给未来的自己夹一张纸条：提醒一件事，也可以只是觉得你会离开很久，想过一会儿再来问问。模型与图片设置会安静跟随 Chat。",
+  "想他":"想他","想她":"想她","想ta":"想ta","没有留下触发它的那句话":"没有留下触发它的那句话",
+  "还没有可以选择的对话。":"还没有可以选择的对话。","未命名对话":"未命名对话"
+});
+Object.assign(UI_TRANSLATIONS.it,{
+  "What's on your mind...":"A cosa stai pensando?","search keepsakes…":"Cerca nei ricordi…",
+  "下一个有足迹的月份":"Mese successivo con tracce","上一个有足迹的月份":"Mese precedente con tracce",
+  "写下一点要被记住的事…":"Scrivi qualcosa da ricordare…","你留在门边的话……":"Il tuo messaggio sulla porta…",
+  "移除":"Rimuovi","关闭":"Chiudi","＋ 放入文件":"＋ Aggiungi file","API URL":"URL API",
+  "访问密钥（可选）":"Chiave di accesso (facoltativa)","保存服务器后获取工具。":"Salva il server per caricare gli strumenti.",
+  "选择睡眠整理目标对话":"Scegli la conversazione per il riepilogo notturno","查看摘要记录":"Visualizza i riepiloghi",
+  "选择小房间目标对话":"Scegli la conversazione della stanzetta","条 · 图片":"recenti · immagini","张":"immagini",
+  "主模型":"Modello principale","跟随 Chat":"Segui Chat",
+  "每天提前抽取一个 02:00–06:00 的时间；06:15 前可补醒。异常活动会读取完整时间轴继续，收好以后才把摘要带回 Chat。":"Ogni giorno viene scelto in anticipo un orario tra le 02:00 e le 06:00; è possibile recuperare il risveglio entro le 06:15. In caso di attività anomala, si riprende dalla cronologia completa e il riepilogo torna in Chat solo al termine.",
+  "模型提示词":"Prompt del modello","这里会显示当前完整生效的提示词；清空保存可恢复默认。":"Qui compare il prompt effettivo completo; svuotalo e salva per ripristinare quello predefinito.",
+  "修改标题":"Modifica titolo","给这段对话起个名字":"Dai un nome a questa conversazione","删除对话":"Elimina conversazione",
+  "聊过的话也会一起没掉哦。":"Anche i messaggi della conversazione verranno eliminati.",
+  "删除待办":"Elimina attività","要把这件事从清单里拿掉吗？":"Vuoi rimuovere questa attività dall'elenco?",
+  "删掉以后就找不回来啦。":"Dopo l'eliminazione non sarà possibile recuperarla.","再留一会":"Aspetta ancora un po'",
+  "确定":"Conferma","查看图片":"Visualizza immagine","关闭图片":"Chiudi immagine",
+  "今天有什么不舒服？":"Cosa ti dà fastidio oggi?","记录亲密时间":"Registra un momento intimo",
+  "碎碎念（可不写）":"Pensieri (facoltativo)","藏一句话在这里，等Morrow路过…":"Lascia un pensiero qui, per quando passerà Morrow…",
+  "Morrow的留言":"Messaggio di Morrow","经期周期":"Durata del ciclo","从这次来潮到下次来潮":"Da una mestruazione alla successiva",
+  "天":"giorni","经期长度":"Durata delle mestruazioni","通常会持续多少天":"Quanti giorni dura di solito",
+  "留下一页":"Aggiungi una pagina","落笔……":"Scrivi…","选择日记标签":"Scegli un'etichetta del diario",
+  "写给这一页……":"Scrivi su questa pagina…","这一页":"Questa pagina","收藏":"Salva","修改":"Modifica",
+  "整理对话历史":"Riordina la cronologia della conversazione","正在看看小本本…":"Consultazione del taccuino…",
+  "目标摘要大小":"Lunghezza riepilogo","保留最近消息":"Mantieni i messaggi recenti",
+  "附加说明（可选）":"Istruzioni aggiuntive (facoltative)","指定要保留或关注的内容":"Indica cosa mantenere o considerare",
+  "开始整理":"Avvia riordino","听声音信":"Ascolta la lettera vocale","收好声音信":"Salva la lettera vocale",
+  "查看声音信参数":"Visualizza i parametri vocali","播放":"Riproduci","播放进度":"Avanzamento riproduzione",
+  "恢复":"Ripristina","例如：缩成一小团":"Es.: raggomitolato",
+  "例如：小猫抱着尾巴，悄悄缩在纸箱角落":"Es.: un gattino si stringe la coda in un angolo della scatola",
+  "例如：嘴上说没关系，其实想被哄一下":"Es.: dice che va tutto bene, ma vorrebbe essere consolato",
+  "输入 # 或标签":"Digita # o un'etichetta","展开情绪标签":"Espandi le etichette emotive",
+  "你":"Tu","置顶":"Fissa","编辑":"Modifica","导入":"Importa","完成":"Fatto",
+  "留下这张照片":"Conserva questa foto","切换模型":"Cambia modello","Default":"Predefinito",
+  "透明度 35%":"Opacità 35%",
+  "Morrow使用这个服务器时，在聊天与整理页显示的文字；留空会按服务器名称自动生成。":"Testo mostrato nelle chat e nel riordino quando Morrow usa questo server; lascia vuoto per generarlo dal nome del server.",
+  "例如 Morrow在整理思路":"Es. Morrow sta riordinando i pensieri",
+  "Morrow可以给未来的自己夹一张纸条：提醒一件事，也可以只是觉得你会离开很久，想过一会儿再来问问。模型与图片设置会安静跟随 Chat。":"Morrow può lasciare un biglietto al sé futuro: un promemoria o semplicemente un modo per chiederti come stai se starai via a lungo. Modello e immagini seguiranno Chat in silenzio.",
+  "想他":"Vorrei sentirlo","想她":"Vorrei sentirla","想ta":"Vorrei sentirlo",
+  "没有留下触发它的那句话":"Non è stata lasciata la frase che l'ha attivato",
+  "还没有可以选择的对话。":"Non ci sono conversazioni selezionabili.","未命名对话":"Conversazione senza nome"
+});
+Object.assign(UI_TRANSLATIONS.en,{
+  "What's on your mind...":"What's on your mind...","search keepsakes…":"Search keepsakes…",
+  "下一个有足迹的月份":"Next month with activity","上一个有足迹的月份":"Previous month with activity",
+  "写下一点要被记住的事…":"Write something to remember…","你留在门边的话……":"Your note by the door…",
+  "移除":"Remove","关闭":"Close","＋ 放入文件":"＋ Add files","API URL":"API URL",
+  "访问密钥（可选）":"Access key (optional)","保存服务器后获取工具。":"Save the server to load its tools.",
+  "选择睡眠整理目标对话":"Choose a conversation for sleep summaries","查看摘要记录":"View summary history",
+  "选择小房间目标对话":"Choose a conversation for the small room","条 · 图片":"recent · images","张":"images",
+  "主模型":"Primary model","跟随 Chat":"Follow Chat",
+  "每天提前抽取一个 02:00–06:00 的时间；06:15 前可补醒。异常活动会读取完整时间轴继续，收好以后才把摘要带回 Chat。":"A time between 02:00 and 06:00 is selected in advance each day; a missed wake-up can be resumed before 06:15. If activity is interrupted, it continues from the full timeline, and the summary returns to Chat only when complete.",
+  "模型提示词":"Model prompt","这里会显示当前完整生效的提示词；清空保存可恢复默认。":"The complete active prompt appears here. Clear and save to restore the default.",
+  "修改标题":"Edit title","给这段对话起个名字":"Name this conversation","删除对话":"Delete conversation",
+  "聊过的话也会一起没掉哦。":"Messages in this conversation will also be deleted.",
+  "删除待办":"Delete task","要把这件事从清单里拿掉吗？":"Remove this task from the list?",
+  "删掉以后就找不回来啦。":"It can't be recovered after deletion.","再留一会":"Keep a little longer",
+  "确定":"Confirm","查看图片":"View image","关闭图片":"Close image",
+  "今天有什么不舒服？":"Anything bothering you today?","记录亲密时间":"Record an intimate moment",
+  "碎碎念（可不写）":"A little note (optional)","藏一句话在这里，等Morrow路过…":"Leave a note here for when Morrow passes by…",
+  "Morrow的留言":"Morrow's note","经期周期":"Cycle length","从这次来潮到下次来潮":"From one period to the next",
+  "天":"days","经期长度":"Period length","通常会持续多少天":"How many days does it usually last",
+  "留下一页":"Save this page","落笔……":"Write…","选择日记标签":"Choose diary tags",
+  "写给这一页……":"Write on this page…","这一页":"This page","收藏":"Save","修改":"Edit",
+  "整理对话历史":"Organize conversation history","正在看看小本本…":"Looking through the notebook…",
+  "目标摘要大小":"Target summary size","保留最近消息":"Keep recent messages",
+  "附加说明（可选）":"Additional instructions (optional)","指定要保留或关注的内容":"Specify what to keep or focus on",
+  "开始整理":"Start organizing","听声音信":"Listen to voice letter","收好声音信":"Save voice letter",
+  "查看声音信参数":"View voice settings","播放":"Play","播放进度":"Playback progress",
+  "恢复":"Restore","例如：缩成一小团":"e.g. curl up into a ball",
+  "例如：小猫抱着尾巴，悄悄缩在纸箱角落":"e.g. a kitten curled around its tail in the corner of a box",
+  "例如：嘴上说没关系，其实想被哄一下":"e.g. says it's fine but wants a little comfort",
+  "输入 # 或标签":"Type # or a tag","展开情绪标签":"Expand mood tags",
+  "你":"You","置顶":"Pin","编辑":"Edit","导入":"Import","完成":"Done",
+  "留下这张照片":"Keep this photo","切换模型":"Switch model","Default":"Default",
+  "透明度 35%":"Opacity 35%",
+  "Morrow使用这个服务器时，在聊天与整理页显示的文字；留空会按服务器名称自动生成。":"Text shown in chat and organizing views when Morrow uses this server; leave blank to generate it from the server name.",
+  "例如 Morrow在整理思路":"e.g. Morrow is organizing thoughts",
+  "Morrow可以给未来的自己夹一张纸条：提醒一件事，也可以只是觉得你会离开很久，想过一会儿再来问问。模型与图片设置会安静跟随 Chat。":"Morrow can leave a note for the future: a reminder, or simply a way to check in if you'll be away for a while. Model and image settings quietly follow Chat.",
+  "想他":"Want to hear from him","想她":"Want to hear from her","想ta":"Want to hear from them",
+  "没有留下触发它的那句话":"No triggering phrase was left","还没有可以选择的对话。":"No conversations available to select.",
+  "未命名对话":"Untitled conversation"
+});
+Object.assign(UI_TRANSLATIONS.it,{
+  "标题命名模型深度思考":"Ragionamento approfondito per i titoli",
+  "摘要整理模型深度思考":"Ragionamento approfondito per i riepiloghi",
+  "识图模型深度思考":"Ragionamento approfondito per le immagini",
+  "小房间备用模型深度思考":"Ragionamento approfondito per la stanzetta",
+  "小房间备用模型兼容格式":"Formato compatibile del modello di riserva",
+  "搜索":"Cerca","选择或操作":"Seleziona o gestisci",
+  "正在翻小本本…":"Consultazione del taccuino…",
+  "设置她的头像":"Imposta il suo avatar","设置ta的头像":"Imposta il suo avatar"
+});
+Object.assign(UI_TRANSLATIONS.en,{
+  "标题命名模型深度思考":"Title model reasoning effort",
+  "摘要整理模型深度思考":"Summary model reasoning effort",
+  "识图模型深度思考":"Image description model reasoning effort",
+  "小房间备用模型深度思考":"Small-room fallback model reasoning effort",
+  "小房间备用模型兼容格式":"Small-room fallback model format",
+  "搜索":"Search","选择或操作":"Select or manage",
+  "正在翻小本本…":"Looking through the notebook…",
+  "设置她的头像":"Set her avatar","设置ta的头像":"Set their avatar"
+});
+Object.assign(UI_TRANSLATIONS.zh,{
+  "选择表情":"选择表情","表达状态：":"表达状态：","其他":"其他","没有其他标签":"没有其他标签",
+  "编辑表情":"编辑表情","添加表情":"添加表情","保存修改":"保存修改","加入表情盒":"加入表情盒",
+  "系列名称":"系列名称","系列说明":"系列说明","共同画面描述":"共同画面描述","保存失败":"保存失败",
+  "系列和标签没有保存好":"系列和标签没有保存好","选择连接":"选择连接","已停用":"已停用",
+  "还没有 MCP 连接，请先去设置里添加。":"还没有 MCP 连接，请先去设置里添加。",
+  "还没有选择 Ombre 连接":"还没有选择 Ombre 连接","还没有连接":"还没有连接",
+  "正在从 Ombre 收拢记忆卡…":"正在从 Ombre 收拢记忆卡…","正在同步":"正在同步",
+  "上次没接稳":"上次没接稳","等待同步":"等待同步","连接已更改，需要重新同步":"连接已更改，需要重新同步",
+  "还没有同步过":"还没有同步过","同步中…":"同步中…","同步记忆卡":"同步记忆卡",
+  "没有留下":"没有留下","这张卡没有留下正文":"这张卡没有留下正文","没有名字的记忆":"没有名字的记忆",
+  "在对话里悄悄浮现":"在对话里悄悄浮现","let it surface":"让它浮现",
+  "还没有记忆自然浮上来。":"还没有记忆自然浮上来。","暂时没能打开这些痕迹。":"暂时没能打开这些痕迹。",
+  "让这段记忆重新浮上来？":"让这段记忆重新浮上来？","这张归档记忆":"这张归档记忆",
+  "它会回到 Ombre 的日常记忆中，也能参与以后自然浮现。":"它会回到 Ombre 的日常记忆中，也能参与以后自然浮现。",
+  "先留在深处":"先留在深处","重新浮上来":"重新浮上来","这段记忆重新浮上来了":"这段记忆重新浮上来了",
+  "全部":"全部","归档":"归档","重要程度 ↓":"重要程度 ↓","最新记录 ↓":"最新记录 ↓",
+  "最近活跃 ↓":"最近活跃 ↓","先选择保存 Ombre 的 MCP 连接。":"先选择保存 Ombre 的 MCP 连接。",
+  "这里还是空的。":"这里还是空的。","点一下“同步记忆卡”，把 Ombre 里的卡片带回来。":"点一下“同步记忆卡”，把 Ombre 里的卡片带回来。",
+  "这个分类里还没有记忆。":"这个分类里还没有记忆。","张记忆":"张记忆","重要程度":"重要程度",
+  "还没有动静～":"还没有动静～","帮你读写便签/待办/记忆、查天气的记录会出现在这里。":"帮你读写便签/待办/记忆、查天气的记录会出现在这里。",
+  "正在做一件事":"正在做一件事","翻了翻你的小册子":"翻了翻你的小册子","在这一轮做了几件事":"在这一轮做了几件事",
+  "调用完成":"调用完成","调用失败":"调用失败","没有返回内容":"没有返回内容","查看失败记录：":"查看失败记录：",
+  "查看工具输入与结果：":"查看工具输入与结果：","INPUT":"INPUT","ERROR":"ERROR","RESULT":"RESULT",
+  "加载中…":"加载中…","操作手册没有放进去":"操作手册没有放进去","份操作手册已经放好":"份操作手册已经放好",
+  "操作手册已经放进小房间":"操作手册已经放进小房间","移除文件":"移除文件","手动唤醒一次":"手动唤醒一次",
+  "LETTERS":"声音信","UNDATED":"未注明日期","FAVORITES":"收藏","SAVED":"已收藏","收藏信匣":"收藏信匣",
+  "返回信匣架":"返回信匣架","KEPT CLOSE":"已收藏","PRIVATE DRAWER":"私人抽屉",
+  "拖一拖，或点露出的信边":"拖一拖，或点露出的信边","还没有特别夹起来的声音信。":"还没有特别夹起来的声音信。",
+  "这只信匣还是空的。":"这只信匣还是空的。","收藏声音信":"收藏声音信","下载音频":"下载音频",
+  "声音文件不见了":"声音文件不见了","声音信已下载":"声音信已下载","声音信已收藏":"声音信已收藏",
+  "已取消收藏":"已取消收藏","切换到":"切换到","future notes":"未来纸条",
+  "等待中":"等待中","唤醒中":"唤醒中","已到达":"已到达","已收起":"已收起","已淡去":"已淡去",
+  "收回这张未来纸条？":"收回这张未来纸条？","Morrow还没有醒来看见它。":"Morrow还没有醒来看见它。",
+  "收回":"收回","纸条没能收回来":"纸条没能收回来","纸条已经收回":"纸条已经收回",
+  "丢掉这张旧纸条？":"丢掉这张旧纸条？","它会从抽屉里消失。":"它会从抽屉里消失。",
+  "纸条没有删掉":"纸条没有删掉","旧纸条已经丢掉":"旧纸条已经丢掉",
+  "这几页还是空白的。":"这几页还是空白的。","在旧日子里找一找…":"在旧日子里找一找…",
+  "没有找到这句话":"没有找到这句话","刚才没有找回来，再试一次吧":"刚才没有找回来，再试一次吧",
+  "时光页暂时没有翻开":"时光页暂时没有翻开","这段时光里还没有图片":"这段时光里还没有图片",
+  "回到哪一段对话？":"回到哪一段对话？","选择这条消息留影":"选择这条消息留影",
+  "铺开":"铺开","查看第":"查看第","张图片":"张图片","修改日记正文":"修改日记正文",
+  "这一天没有留下足迹。":"这一天没有留下足迹。","这个月还没有足迹。":"这个月还没有足迹。",
+  "这里还没有足迹。":"这里还没有足迹。","小房间里的全部记录":"小房间里的全部记录",
+  "次调用":"次调用","段 Soliloquy":"段 Soliloquy","发生于":"发生于","小房间暂时没有接稳。":"小房间暂时没有接稳。",
+  "回到原来的对话":"回到原来的对话","原对话摘要位置":"原对话摘要位置",
+  "在原来的窗口，小本本曾整理到这里":"在原来的窗口，小本本曾整理到这里",
+  "这条消息还没有收到回答":"这条消息还没有收到回答","再试一次":"再试一次",
+  "停止和Morrow一起听":"停止和Morrow一起听","和Morrow一起听":"和Morrow一起听",
+  "listening quietly":"listening quietly","search results":"search results","our songs":"our songs",
+  "recently played":"recently played","the day's little windows":"the day's little windows",
+  "that day's little windows":"that day's little windows","latest little windows":"latest little windows",
+  "this month":"this month","today":"today","through the day":"through the day",
+  "已加入队列":"已加入队列","移出队列":"移出队列","加入队列":"加入队列","给这首歌留言":"给这首歌留言",
+  "删除这条留言":"删除这条留言","还没有写下什么":"还没有写下什么","正在翻这页唱片…":"正在翻这页唱片…",
+  "这首歌暂时没有带来歌词":"这首歌暂时没有带来歌词","留言没有打开":"留言没有打开",
+  "删除摘要版本":"删除摘要版本","展开摘要":"展开摘要","收起摘要":"收起摘要",
+  "修改摘要":"修改摘要","重新生成":"重新生成","回溯到上一版":"回溯到上一版","恢复回溯":"恢复回溯",
+  "使用中":"使用中","旧版本":"旧版本","已回溯":"已回溯","原文已变更":"原文已变更",
+  "重新生成这份摘要":"重新生成这份摘要","回溯这份摘要":"回溯这份摘要","恢复这次回溯？":"恢复这次回溯？",
+  "摘要不能是空白的":"摘要不能是空白的","手动修订已保存为新版本":"手动修订已保存为新版本",
+  "这份旧版本会从摘要账本中移除。":"这份旧版本会从摘要账本中移除。",
+  "当前使用中的摘要和原始聊天不会受影响。":"当前使用中的摘要和原始聊天不会受影响。",
+  "GitHub 私有备份仓库连接正常":"GitHub 私有备份仓库连接正常","服务器尚未填写 GitHub 仓库、Token 与备份口令。":"服务器尚未填写 GitHub 仓库、Token 与备份口令。",
+  "当前实例只手动备份；在正式服务器允许后可开启。":"当前实例只手动备份；在正式服务器允许后可开启。",
+  "正在安静地收好今天的备份…":"正在安静地收好今天的备份…","今天已检查，没有新变化，不重复上传。":"今天已检查，没有新变化，不重复上传。",
+  "每天清晨，在 Morrow 安静下来后备份一次。":"每天清晨，在 Morrow 安静下来后备份一次。","上次备份":"上次备份",
+  "尚未留下备份。":"尚未留下备份。","自动备份已开启":"自动备份已开启","自动备份已关闭":"自动备份已关闭",
+  "检查中…":"检查中…","备份中…":"备份中…","正在读取最近备份…":"正在读取最近备份…",
+  "正在恢复…":"正在恢复…","无法读取云端备份":"无法读取云端备份","从云端恢复":"从云端恢复",
+  "确认恢复":"确认恢复","云端备份已恢复，正在重新载入…":"云端备份已恢复，正在重新载入…",
+  "还没有供应商。点右上角 ＋ 添加一个。":"还没有供应商。点右上角 ＋ 添加一个。",
+  "未加模型":"未加模型","这个模型已经加过了":"这个模型已经加过了","手动添加模型":"手动添加模型",
+  "填写中转站使用的模型 ID。":"填写中转站使用的模型 ID。","先填 API URL":"先填 API URL",
+  "没拿到模型，手填一个吧":"没拿到模型，手填一个吧","给供应商起个名字吧":"给供应商起个名字吧",
+  "Anthropic 适配格式":"Anthropic 适配格式","价格":"价格","查看描述":"查看描述",
+  "这个工具没有提供描述。":"这个工具没有提供描述。","名称和 URL 都要填写":"名称和 URL 都要填写",
+  "保存后会清除访问密钥。":"保存后会清除访问密钥。","输入新密钥可取消清除":"输入新密钥可取消清除",
+  "已保存密钥；留空会保持不变，输入新值会替换。":"已保存密钥；留空会保持不变，输入新值会替换。",
+  "密钥只由 Morrow 后端发送，不会提供给模型。":"密钥只由 Morrow 后端发送，不会提供给模型。",
+  "用于需要认证的 MCP 服务器":"用于需要认证的 MCP 服务器","最近一次连接失败：":"最近一次连接失败：",
+  "个工具":"个工具","还没有获取工具。":"还没有获取工具。","可以先填 URL，再直接获取工具。":"可以先填 URL，再直接获取工具。",
+  "先填写服务器 URL":"先填写服务器 URL","连接中…":"连接中…","连接正常":"连接正常",
+  "正在连接 MCP…":"正在连接 MCP…","已获取":"已获取","个工具":"个工具",
+  "API URL":"API URL","OpenAI":"OpenAI","Anthropic":"Anthropic","MCP":"MCP",
+  "今日":"今日","习惯":"习惯","足迹":"足迹","一段对话":"一段对话",
+  "by the pillow":"by the pillow","调用完成":"调用完成","工具":"工具","暂无摘要":"暂无摘要",
+  "还没有摘要记录。手动或自动把旧对话折进小本本后，会在这里留下版本。":"还没有摘要记录。手动或自动把旧对话折进小本本后，会在这里留下版本。",
+  "修改供应商":"修改供应商","复制":"复制","日期不详":"日期不详",
+  "切换到白天模式":"切换到白天模式","切换到夜间模式":"切换到夜间模式"
+});
+Object.assign(UI_TRANSLATIONS.it,{
+  "选择表情":"Scegli un'espressione","表达状态：":"Espressione: ","其他":"Altro","没有其他标签":"Nessun'altra etichetta",
+  "编辑表情":"Modifica adesivo","添加表情":"Aggiungi adesivo","保存修改":"Salva modifiche","加入表情盒":"Aggiungi alla raccolta",
+  "系列名称":"Nome della serie","系列说明":"Descrizione della serie","共同画面描述":"Descrizione condivisa",
+  "系列和标签没有保存好":"Impossibile salvare serie ed etichette","选择连接":"Scegli connessione","已停用":"Disattivato",
+  "还没有 MCP 连接，请先去设置里添加。":"Nessuna connessione MCP. Aggiungine una nelle impostazioni.",
+  "还没有选择 Ombre 连接":"Nessuna connessione Ombre selezionata","还没有连接":"Nessuna connessione",
+  "正在从 Ombre 收拢记忆卡…":"Raccolta delle schede da Ombre…","正在同步":"Sincronizzazione in corso",
+  "上次没接稳":"Ultima connessione non riuscita","等待同步":"In attesa di sincronizzazione",
+  "连接已更改，需要重新同步":"Connessione modificata; sincronizza di nuovo","还没有同步过":"Mai sincronizzato",
+  "同步中…":"Sincronizzazione…","同步记忆卡":"Sincronizza schede",
+  "没有留下":"Nessuna data","这张卡没有留下正文":"Questa scheda non contiene testo","没有名字的记忆":"Ricordo senza titolo",
+  "在对话里悄悄浮现":"Affiorato nella conversazione","let it surface":"Lascia affiorare",
+  "还没有记忆自然浮上来。":"Nessun ricordo è ancora affiorato.","暂时没能打开这些痕迹。":"Impossibile aprire queste tracce per ora.",
+  "让这段记忆重新浮上来？":"Vuoi far riaffiorare questo ricordo?","这张归档记忆":"Questo ricordo archiviato",
+  "它会回到 Ombre 的日常记忆中，也能参与以后自然浮现。":"Tornerà nei ricordi quotidiani di Ombre e potrà riemergere in futuro.",
+  "先留在深处":"Lascialo in profondità","重新浮上来":"Fai riaffiorare","这段记忆重新浮上来了":"Il ricordo è riaffiorato",
+  "全部":"Tutti","归档":"Archivio","重要程度 ↓":"Importanza ↓","最新记录 ↓":"Più recenti ↓",
+  "最近活跃 ↓":"Attività recente ↓","先选择保存 Ombre 的 MCP 连接。":"Scegli prima la connessione MCP che conserva Ombre.",
+  "这里还是空的。":"È ancora vuoto.","点一下“同步记忆卡”，把 Ombre 里的卡片带回来。":"Tocca «Sincronizza schede» per importare quelle di Ombre.",
+  "这个分类里还没有记忆。":"Nessun ricordo in questa categoria.","重要程度":"Importanza",
+  "还没有动静～":"Ancora nessuna attività~","正在做一件事":"Sta facendo qualcosa",
+  "翻了翻你的小册子":"Ha consultato il tuo quaderno","在这一轮做了几件事":"Ha fatto alcune cose in questo turno",
+  "调用完成":"Chiamata completata","调用失败":"Chiamata non riuscita","没有返回内容":"Nessun contenuto restituito",
+  "查看失败记录：":"Visualizza errore:","查看工具输入与结果：":"Visualizza input e risultato dello strumento:",
+  "INPUT":"INPUT","ERROR":"ERRORE","RESULT":"RISULTATO","操作手册没有放进去":"Impossibile aggiungere il manuale",
+  "份操作手册已经放好":" manuali aggiunti","操作手册已经放进小房间":"Manuale aggiunto alla stanzetta","移除文件":"Rimuovi file",
+  "LETTERS":"LETTERE","UNDATED":"SENZA DATA","FAVORITES":"PREFERITI","SAVED":"SALVATI",
+  "收藏信匣":"Cassetta dei preferiti","返回信匣架":"Torna allo scaffale","KEPT CLOSE":"CUSTODITI",
+  "PRIVATE DRAWER":"CASSETTO PRIVATO","拖一拖，或点露出的信边":"Trascina o tocca il bordo della lettera",
+  "还没有特别夹起来的声音信。":"Nessuna lettera vocale tra i preferiti.","这只信匣还是空的。":"Questa cassetta è vuota.",
+  "收藏声音信":"Aggiungi ai preferiti","下载音频":"Scarica audio","声音文件不见了":"File audio non trovato",
+  "声音信已下载":"Lettera vocale scaricata","声音信已收藏":"Lettera vocale aggiunta ai preferiti","已取消收藏":"Rimosso dai preferiti",
+  "future notes":"biglietti futuri","等待中":"In attesa","唤醒中":"Risveglio in corso","已到达":"Consegnato",
+  "已收起":"Archiviato","已淡去":"Scaduto","收回这张未来纸条？":"Ritirare questo biglietto futuro?",
+  "Morrow还没有醒来看见它。":"Morrow non si è ancora svegliato per leggerlo.","收回":"Ritira",
+  "纸条没能收回来":"Impossibile ritirare il biglietto","纸条已经收回":"Biglietto ritirato",
+  "丢掉这张旧纸条？":"Eliminare questo vecchio biglietto?","它会从抽屉里消失。":"Scomparirà dal cassetto.",
+  "纸条没有删掉":"Impossibile eliminare il biglietto","旧纸条已经丢掉":"Vecchio biglietto eliminato",
+  "这几页还是空白的。":"Queste pagine sono ancora vuote.","在旧日子里找一找…":"Cerco nei giorni passati…",
+  "没有找到这句话":"Frase non trovata","刚才没有找回来，再试一次吧":"Non sono riuscito a trovarla. Riprova.",
+  "时光页暂时没有翻开":"La pagina dei ricordi non si apre al momento","这段时光里还没有图片":"Nessuna foto in questo periodo",
+  "回到哪一段对话？":"A quale conversazione tornare?","选择这条消息留影":"Seleziona questo messaggio come ricordo",
+  "修改日记正文":"Modifica il testo del diario","这一天没有留下足迹。":"Nessuna traccia per questo giorno.",
+  "这个月还没有足迹。":"Nessuna traccia questo mese.","这里还没有足迹。":"Non ci sono ancora tracce.",
+  "小房间里的全部记录":"Tutte le attività della stanzetta","次调用":" chiamate","段 Soliloquy":" passaggi di Soliloquy",
+  "发生于":"Avvenuto alle ","小房间暂时没有接稳。":"La stanzetta non è disponibile al momento.",
+  "回到原来的对话":"Torna alla conversazione originale","原对话摘要位置":"Posizione del riepilogo originale",
+  "在原来的窗口，小本本曾整理到这里":"Il riepilogo precedente arrivava fin qui",
+  "这条消息还没有收到回答":"Questo messaggio non ha ancora ricevuto risposta","再试一次":"Riprova",
+  "停止和Morrow一起听":"Smetti di ascoltare con Morrow","和Morrow一起听":"Ascolta con Morrow",
+  "listening quietly":"In ascolto","search results":"Risultati della ricerca","our songs":"Le nostre canzoni",
+  "recently played":"Ascoltati di recente","the day's little windows":"Finestrelle del giorno",
+  "that day's little windows":"Finestrelle di quel giorno","latest little windows":"Ultime finestrelle",
+  "this month":"Questo mese","today":"Oggi","through the day":"Durante la giornata",
+  "已加入队列":"In coda","移出队列":"Rimuovi dalla coda","加入队列":"Aggiungi alla coda",
+  "给这首歌留言":"Lascia un messaggio per questa canzone","删除这条留言":"Elimina questo messaggio",
+  "还没有写下什么":"Non è stato scritto nulla","正在翻这页唱片…":"Sfoglio questa pagina del disco…",
+  "这首歌暂时没有带来歌词":"Questa canzone non ha ancora portato il testo","留言没有打开":"Impossibile aprire i messaggi",
+  "删除摘要版本":"Elimina versione del riepilogo","展开摘要":"Espandi riepilogo","收起摘要":"Comprimi riepilogo",
+  "修改摘要":"Modifica riepilogo","重新生成":"Rigenera","回溯到上一版":"Torna alla versione precedente","恢复回溯":"Ripristina versione",
+  "使用中":"In uso","旧版本":"Versione precedente","已回溯":"Ripristinato","原文已变更":"Originale modificato",
+  "重新生成这份摘要":"Rigenerare questo riepilogo","回溯这份摘要":"Ripristinare questa versione",
+  "恢复这次回溯？":"Ripristinare questa modifica?","摘要不能是空白的":"Il riepilogo non può essere vuoto",
+  "手动修订已保存为新版本":"Modifica salvata come nuova versione",
+  "这份旧版本会从摘要账本中移除。":"Questa vecchia versione verrà rimossa dalla cronologia.",
+  "当前使用中的摘要和原始聊天不会受影响。":"Il riepilogo attivo e la chat originale non saranno modificati.",
+  "GitHub 私有备份仓库连接正常":"Connessione al repository privato GitHub riuscita",
+  "服务器尚未填写 GitHub 仓库、Token 与备份口令。":"Repository GitHub, token e password di backup non sono configurati sul server.",
+  "当前实例只手动备份；在正式服务器允许后可开启。":"Questa istanza consente solo backup manuali; abilitali sul server di produzione.",
+  "正在安静地收好今天的备份…":"Salvataggio silenzioso del backup di oggi…",
+  "今天已检查，没有新变化，不重复上传。":"Controllo completato: nessuna modifica, nessun nuovo caricamento.",
+  "每天清晨，在 Morrow 安静下来后备份一次。":"Backup automatico ogni mattina, quando Morrow si è calmato.",
+  "上次备份":"Ultimo backup","尚未留下备份。":"Nessun backup ancora.",
+  "自动备份已开启":"Backup automatico attivato","自动备份已关闭":"Backup automatico disattivato",
+  "检查中…":"Controllo…","备份中…":"Backup in corso…","正在读取最近备份…":"Lettura dell'ultimo backup…",
+  "正在恢复…":"Ripristino…","无法读取云端备份":"Impossibile leggere il backup cloud",
+  "从云端恢复":"Ripristina dal cloud","确认恢复":"Conferma ripristino",
+  "云端备份已恢复，正在重新载入…":"Backup cloud ripristinato. Ricaricamento…",
+  "还没有供应商。点右上角 ＋ 添加一个。":"Nessun provider. Tocca + in alto a destra per aggiungerne uno.",
+  "未加模型":"Nessun modello","这个模型已经加过了":"Questo modello è già stato aggiunto",
+  "手动添加模型":"Aggiungi modello manualmente","填写中转站使用的模型 ID。":"Inserisci l'ID del modello usato dal servizio.",
+  "先填 API URL":"Inserisci prima l'URL API","没拿到模型，手填一个吧":"Nessun modello trovato; inseriscine uno manualmente",
+  "给供应商起个名字吧":"Assegna un nome al provider","Anthropic 适配格式":"Formato compatibile Anthropic",
+  "价格":"Prezzi","查看描述":"Visualizza descrizione","这个工具没有提供描述。":"Questo strumento non include una descrizione.",
+  "名称和 URL 都要填写":"Nome e URL sono obbligatori","保存后会清除访问密钥。":"La chiave di accesso verrà rimossa al salvataggio.",
+  "输入新密钥可取消清除":"Inserisci una nuova chiave per annullare la rimozione",
+  "已保存密钥；留空会保持不变，输入新值会替换。":"Chiave salvata; lascia vuoto per mantenerla o inseriscine una nuova per sostituirla.",
+  "密钥只由 Morrow 后端发送，不会提供给模型。":"La chiave viene inviata solo dal backend di Morrow, mai al modello.",
+  "最近一次连接失败：":"Ultimo errore di connessione: ","个工具":"strumenti",
+  "还没有获取工具。":"Nessuno strumento recuperato.","可以先填 URL，再直接获取工具。":"Inserisci un URL per recuperare gli strumenti.",
+  "先填写服务器 URL":"Inserisci prima l'URL del server","连接中…":"Connessione…","连接正常":"Connessione riuscita",
+  "正在连接 MCP…":"Connessione a MCP…","已获取":"Recuperati","API URL":"URL API",
+  "OpenAI":"OpenAI","Anthropic":"Anthropic","MCP":"MCP","一段对话":"Una conversazione",
+  "by the pillow":"Accanto al cuscino","工具":"Strumenti","日期不详":"Data sconosciuta",
+  "原文":"Testo originale","展开":"Espandi","正在翻一翻最近的痕迹…":"Cerco le tracce più recenti…",
+  "还没有记忆自然浮上来。":"Nessun ricordo è ancora affiorato.","软匹配":"Corrispondenza approssimativa"
+});
+Object.assign(UI_TRANSLATIONS.en,{
+  "选择表情":"Choose an expression","表达状态：":"Expression: ","其他":"Other","没有其他标签":"No other tags",
+  "编辑表情":"Edit sticker","添加表情":"Add sticker","保存修改":"Save changes","加入表情盒":"Add to sticker box",
+  "系列名称":"Series name","系列说明":"Series description","共同画面描述":"Shared scene description",
+  "系列和标签没有保存好":"Could not save series and tags","选择连接":"Choose connection","已停用":"Disabled",
+  "还没有 MCP 连接，请先去设置里添加。":"No MCP connection yet. Add one in settings.",
+  "还没有选择 Ombre 连接":"No Ombre connection selected","还没有连接":"Not connected",
+  "正在从 Ombre 收拢记忆卡…":"Gathering memory cards from Ombre…","正在同步":"Syncing",
+  "上次没接稳":"Last connection failed","等待同步":"Waiting to sync","连接已更改，需要重新同步":"Connection changed; sync again",
+  "还没有同步过":"Never synced","同步中…":"Syncing…","同步记忆卡":"Sync memory cards",
+  "没有留下":"Not recorded","这张卡没有留下正文":"This card has no text","没有名字的记忆":"Untitled memory",
+  "在对话里悄悄浮现":"Surfaced in conversation","let it surface":"Let it surface",
+  "还没有记忆自然浮上来。":"No memories have surfaced yet.","暂时没能打开这些痕迹。":"Couldn't open these traces right now.",
+  "让这段记忆重新浮上来？":"Let this memory surface again?","这张归档记忆":"This archived memory",
+  "它会回到 Ombre 的日常记忆中，也能参与以后自然浮现。":"It will return to Ombre's everyday memory and may surface again later.",
+  "先留在深处":"Leave it tucked away","重新浮上来":"Let it surface","这段记忆重新浮上来了":"Memory restored",
+  "全部":"All","归档":"Archived","重要程度 ↓":"Importance ↓","最新记录 ↓":"Newest ↓",
+  "最近活跃 ↓":"Recently active ↓","先选择保存 Ombre 的 MCP 连接。":"Choose the MCP connection that stores Ombre first.",
+  "这里还是空的。":"It's still empty.","点一下“同步记忆卡”，把 Ombre 里的卡片带回来。":"Tap “Sync memory cards” to bring cards back from Ombre.",
+  "这个分类里还没有记忆。":"No memories in this category.","重要程度":"Importance",
+  "还没有动静～":"Nothing here yet~","正在做一件事":"Working on something",
+  "翻了翻你的小册子":"Looked through your notebook","在这一轮做了几件事":"Did a few things this turn",
+  "调用完成":"Call completed","调用失败":"Call failed","没有返回内容":"No result returned",
+  "查看失败记录：":"View failed call:","查看工具输入与结果：":"View tool input and result:",
+  "INPUT":"INPUT","ERROR":"ERROR","RESULT":"RESULT","操作手册没有放进去":"Couldn't add the handbook",
+  "份操作手册已经放好":" handbooks added","操作手册已经放进小房间":"Handbook added to the small room","移除文件":"Remove file",
+  "LETTERS":"LETTERS","UNDATED":"UNDATED","FAVORITES":"FAVORITES","SAVED":"SAVED",
+  "收藏信匣":"Favorites mailbox","返回信匣架":"Back to mailbox shelf","KEPT CLOSE":"KEPT CLOSE",
+  "PRIVATE DRAWER":"PRIVATE DRAWER","拖一拖，或点露出的信边":"Drag or tap an exposed letter edge",
+  "还没有特别夹起来的声音信。":"No voice letters saved as favorites yet.","这只信匣还是空的。":"This mailbox is empty.",
+  "收藏声音信":"Favorite voice letter","下载音频":"Download audio","声音文件不见了":"Audio file not found",
+  "声音信已下载":"Voice letter downloaded","声音信已收藏":"Voice letter favorited","已取消收藏":"Removed from favorites",
+  "future notes":"future notes","等待中":"waiting","唤醒中":"waking","已到达":"arrived","已收起":"folded","已淡去":"faded",
+  "收回这张未来纸条？":"Withdraw this future note?","Morrow还没有醒来看见它。":"Morrow hasn't woken up to see it yet.",
+  "收回":"Withdraw","纸条没能收回来":"Couldn't withdraw the note","纸条已经收回":"Note withdrawn",
+  "丢掉这张旧纸条？":"Discard this old note?","它会从抽屉里消失。":"It will disappear from the drawer.",
+  "纸条没有删掉":"Couldn't delete the note","旧纸条已经丢掉":"Old note discarded",
+  "这几页还是空白的。":"These pages are still blank.","在旧日子里找一找…":"Searching through old days…",
+  "没有找到这句话":"Couldn't find that phrase","刚才没有找回来，再试一次吧":"Couldn't find it just now. Try again.",
+  "时光页暂时没有翻开":"The moments page couldn't open just now","这段时光里还没有图片":"No photos from this time",
+  "回到哪一段对话？":"Which conversation should I return to?","选择这条消息留影":"Select this message as a keepsake",
+  "修改日记正文":"Edit diary entry","这一天没有留下足迹。":"No footprints were left that day.",
+  "这个月还没有足迹。":"No footprints this month.","这里还没有足迹。":"No footprints here yet.",
+  "小房间里的全部记录":"All small-room activity","次调用":" calls","段 Soliloquy":" Soliloquy entries",
+  "发生于":"Occurred at ","小房间暂时没有接稳。":"The small room is unavailable right now.",
+  "回到原来的对话":"Return to the original conversation","原对话摘要位置":"Original summary boundary",
+  "在原来的窗口，小本本曾整理到这里":"The previous summary covered messages up to here",
+  "这条消息还没有收到回答":"This message hasn't received a reply yet","再试一次":"Try again",
+  "停止和Morrow一起听":"Stop listening with Morrow","和Morrow一起听":"Listen with Morrow",
+  "listening quietly":"Listening quietly","search results":"Search results","our songs":"Our songs",
+  "recently played":"Recently played","the day's little windows":"Today's little windows",
+  "that day's little windows":"That day's little windows","latest little windows":"Latest little windows",
+  "this month":"This month","today":"Today","through the day":"Through the day",
+  "已加入队列":"Already queued","移出队列":"Remove from queue","加入队列":"Add to queue",
+  "给这首歌留言":"Leave a note on this song","删除这条留言":"Delete this comment",
+  "还没有写下什么":"Nothing written yet","正在翻这页唱片…":"Turning through this record…",
+  "这首歌暂时没有带来歌词":"No lyrics came with this song","留言没有打开":"Couldn't open comments",
+  "删除摘要版本":"Delete summary version","展开摘要":"Expand summary","收起摘要":"Collapse summary",
+  "修改摘要":"Edit summary","重新生成":"Regenerate","回溯到上一版":"Roll back to previous version","恢复回溯":"Restore rollback",
+  "使用中":"Active","旧版本":"Superseded","已回溯":"Rolled back","原文已变更":"Source changed",
+  "重新生成这份摘要":"Regenerate this summary","回溯这份摘要":"Roll back this summary",
+  "恢复这次回溯？":"Restore this rollback?","摘要不能是空白的":"Summary can't be blank",
+  "手动修订已保存为新版本":"Manual revision saved as a new version",
+  "这份旧版本会从摘要账本中移除。":"This old version will be removed from summary history.",
+  "当前使用中的摘要和原始聊天不会受影响。":"The active summary and original chat won't be affected.",
+  "GitHub 私有备份仓库连接正常":"Connected to the private GitHub backup repository",
+  "服务器尚未填写 GitHub 仓库、Token 与备份口令。":"The server hasn't configured the GitHub repository, token, and backup passphrase.",
+  "当前实例只手动备份；在正式服务器允许后可开启。":"This instance allows manual backups only; enable automatic backups on the production server.",
+  "正在安静地收好今天的备份…":"Quietly saving today's backup…",
+  "今天已检查，没有新变化，不重复上传。":"Checked today: no changes, so nothing was uploaded.",
+  "每天清晨，在 Morrow 安静下来后备份一次。":"Back up each morning after Morrow settles down.",
+  "上次备份":"Last backup","尚未留下备份。":"No backup yet.","自动备份已开启":"Automatic backup enabled",
+  "自动备份已关闭":"Automatic backup disabled","检查中…":"Checking…","备份中…":"Backing up…",
+  "正在读取最近备份…":"Reading the latest backup…","正在恢复…":"Restoring…",
+  "无法读取云端备份":"Couldn't read the cloud backup","从云端恢复":"Restore from cloud",
+  "确认恢复":"Confirm restore","云端备份已恢复，正在重新载入…":"Cloud backup restored. Reloading…",
+  "还没有供应商。点右上角 ＋ 添加一个。":"No providers yet. Click + in the upper-right to add one.",
+  "未加模型":"No models","这个模型已经加过了":"This model has already been added",
+  "手动添加模型":"Add model manually","填写中转站使用的模型 ID。":"Enter the model ID used by the relay.",
+  "先填 API URL":"Enter the API URL first","没拿到模型，手填一个吧":"No models found; add one manually",
+  "给供应商起个名字吧":"Give the provider a name","Anthropic 适配格式":"Anthropic compatibility format",
+  "价格":"Pricing","查看描述":"View description","这个工具没有提供描述。":"This tool has no description.",
+  "名称和 URL 都要填写":"Name and URL are required","保存后会清除访问密钥。":"The access key will be cleared when saved.",
+  "输入新密钥可取消清除":"Enter a new key to cancel clearing it",
+  "已保存密钥；留空会保持不变，输入新值会替换。":"Key saved; leave blank to keep it or enter a new one to replace it.",
+  "密钥只由 Morrow 后端发送，不会提供给模型。":"The key is sent only by Morrow's backend, never to the model.",
+  "最近一次连接失败：":"Last connection error: ","个工具":" tools",
+  "还没有获取工具。":"No tools fetched yet.","可以先填 URL，再直接获取工具。":"Enter a URL to fetch tools.",
+  "先填写服务器 URL":"Enter the server URL first","连接中…":"Connecting…","连接正常":"Connection successful",
+  "正在连接 MCP…":"Connecting to MCP…","已获取":"Fetched","API URL":"API URL",
+  "OpenAI":"OpenAI","Anthropic":"Anthropic","MCP":"MCP","一段对话":"A conversation",
+  "by the pillow":"By the pillow","工具":"Tools","日期不详":"Undated",
+  "原文":"Original text","展开":"Expand","正在翻一翻最近的痕迹…":"Looking through recent traces…",
+  "还没有记忆自然浮上来。":"No memories have surfaced yet.","软匹配":"Soft match"
+});
+Object.assign(UI_TRANSLATIONS.zh,{
+  "Loading Morrow":"正在载入 Morrow","Your passphrase":"你的口令","Show passphrase":"显示口令","Hide passphrase":"隐藏口令",
+  "Welcome home,":"欢迎回家，","Unable to connect. Please try again.":"无法连接，请重试。","That passphrase didn’t match. Try again.":"口令不正确，请重试。",
+  "Couldn't load tasks. Try again.":"无法读取待办，请重试。","Nothing waiting for you.":"没有待办事项。","Completed ·":"已完成 ·","Todos ·":"待办 ·",
+  "No notes on this day.":"这一天没有便签。","A quiet wall, waiting for a little word.":"安静的便签墙，等一句话。",
+  "Couldn't load notes. Please try again.":"无法读取便签，请重试。","All notes":"全部便签","Read note by":"阅读便签：",
+  "还没有收藏。在Morrow的回答 ⋮ 里「添加收藏」吧":"还没有收藏。在 Morrow 的回答 ⋮ 里点击“添加收藏”吧",
+  "归档盒还是空的":"归档盒还是空的","还没有对话，去说点什么吧":"还没有对话，去说点什么吧",
+  "没有找到相关消息":"没有找到相关消息","还没有消息":"还没有消息","回到历史对话":"回到历史对话","查看归档对话":"查看归档对话",
+  "背面没有写字":"背面没有写字","the whole letter":"整封信","INPUT / OUTPUT":"输入 / 输出",
+  "Cache Monitor":"缓存监视器","Hit Rate":"命中率","Read":"读取","Write":"写入","hits/msgs":"命中/消息",
+  "total tokens":"总 token 数","total cost":"总费用","Requests":"请求","No API requests yet.":"还没有 API 请求。",
+  "In:":"输入：","Out:":"输出：","No HTTP requests yet.":"还没有 HTTP 请求记录。","HTTP 请求记录":"HTTP 请求日志",
+  "RikkaHub 导出于":"RikkaHub 导出于","当前对话已收进归档":"当前对话已收进归档","尚未打开对话":"尚未打开对话",
+  "保存为新版本":"保存为新版本","正在整理…":"正在整理…","整理失败":"整理失败","没有找到相符的模型":"没有找到相符的模型",
+  "还没有启用的 MCP 工具":"还没有启用的 MCP 工具","暂时没读到工具展示设置":"暂时没读到工具展示设置",
+  "正在翻唱片架…":"正在翻唱片架…","没有搜到":"没有搜到","音乐服务暂时没有回应":"音乐服务暂时没有回应",
+  "没有取到新的音源":"没有取到新的音源","新音源没有接上":"新音源没有接上","新音源连接超时":"新音源连接超时",
+  "这张唱片的音源断开了，换一首试试":"这张唱片的音源断开了，换一首试试","唱片收起来了":"唱片收起来了",
+  "这首歌暂时播不了":"这首歌暂时播不了","歌词没有打开":"歌词没有打开","先粘贴酷狗/网易云的 Cookie":"先粘贴酷狗/网易云的 Cookie",
+  "连接没有保存好":"连接没有保存好","公开曲库 · 粘贴 Cookie 连接账号":"公开曲库 · 粘贴 Cookie 连接账号",
+  "已连接 · 粘贴新 Cookie 可以替换":"已连接 · 粘贴新 Cookie 可以替换","暂时没有读到连接状态":"暂时没有读到连接状态",
+  "现在和Morrow一起听":"现在和 Morrow 一起听","已经停止和Morrow一起听":"已经停止和 Morrow 一起听",
+  "留言还没有写":"留言还没有写","留言放进去了":"留言放进去了","已经从刚才的位置续上了":"已经从刚才的位置续上了",
+  "没能放进表情盒":"没能放进表情盒","表情已经改好":"表情已经改好","已经放进表情盒":"已经放进表情盒",
+  "这张留影没有收好":"这张留影没有收好","收藏状态没有收好":"收藏状态没有收好","已收藏这一页":"已收藏这一页",
+  "这一页没有删掉":"这一页没有删掉","这一页已删除":"这一页已删除","留言没有放进去":"留言没有放进去",
+  "日记本暂时没有应声":"日记本暂时没有应声","这页没有找到":"这页没有找到","取消 favorite":"取消收藏","favorite":"收藏",
+  "当天记录已清除":"当天记录已清除","周期设置已保存":"周期设置已保存","添加失败":"添加失败",
+  "选一个时间吧":"选一个时间吧","还没有在这里留下话。":"还没有在这里留下话。",
+  "你说：":"你说：","Morrow没有另外写备注，只把那一刻的念头留给了未来的自己。":"Morrow没有另外写备注，只把那一刻的念头留给了未来的自己。",
+  "这次没来得及把小房间收好。":"这次没来得及把小房间收好。",
+  "这页由首次活动留下的真实工具账本恢复；当时未保存的旁白无法补写。":"这页由首次活动留下的真实工具账本恢复；当时未保存的旁白无法补写。",
+  "小房间会在夜里自己亮灯":"小房间会在夜里自己亮灯","小房间自主唤醒已关闭":"小房间自主唤醒已关闭",
+  "自然浮现已打开":"自然浮现已打开","自然浮现已安静关闭":"自然浮现已安静关闭","自动同步已打开":"自动同步已打开",
+  "自动同步已关闭":"自动同步已关闭","自动识图开关没有保存好":"自动识图开关没有保存好",
+  "主动消息已经打开":"主动消息已经打开","主动消息已经合上":"主动消息已经合上","想念放好了":"想念放好了",
+  "想念已经轻轻放在这里":"想念已经轻轻放在这里","这份想念先收回来了":"这份想念先收回来了",
+  "闹钟已经打开":"闹钟已经打开","闹钟先合上了":"闹钟先合上了","声音实验室":"声音实验室","官方音色试听":"官方音色试听"
+});
+Object.assign(UI_TRANSLATIONS.it,{
+  "Loading Morrow":"Caricamento di Morrow","Your passphrase":"La tua passphrase","Show passphrase":"Mostra passphrase","Hide passphrase":"Nascondi passphrase",
+  "Welcome home,":"Bentornato a casa,","Unable to connect. Please try again.":"Impossibile connettersi. Riprova.",
+  "That passphrase didn’t match. Try again.":"La passphrase non corrisponde. Riprova.",
+  "Couldn't load tasks. Try again.":"Impossibile caricare le attività. Riprova.","Nothing waiting for you.":"Nessuna attività in sospeso.",
+  "Completed ·":"Completate ·","Todos ·":"Attività ·","No notes on this day.":"Nessuna nota in questo giorno.",
+  "A quiet wall, waiting for a little word.":"Una parete silenziosa, in attesa di una parola.",
+  "Couldn't load notes. Please try again.":"Impossibile caricare le note. Riprova.","All notes":"Tutte le note","Read note by":"Leggi la nota di",
+  "还没有收藏。在Morrow的回答 ⋮ 里「添加收藏」吧":"Nessun preferito. Tocca ⋮ su una risposta di Morrow e scegli «Aggiungi ai preferiti».",
+  "归档盒还是空的":"L'archivio è vuoto","还没有对话，去说点什么吧":"Nessuna conversazione. Inizia a scrivere.",
+  "没有找到相关消息":"Nessun messaggio trovato","还没有消息":"Nessun messaggio","回到历史对话":"Torna alla cronologia",
+  "查看归档对话":"Visualizza conversazioni archiviate","背面没有写字":"Il retro è vuoto","the whole letter":"la lettera intera",
+  "INPUT / OUTPUT":"INPUT / OUTPUT","Cache Monitor":"Monitor cache","Hit Rate":"Percentuale cache","Read":"Letture","Write":"Scritture",
+  "hits/msgs":"hit/messaggi","total tokens":"token totali","total cost":"costo totale","Requests":"Richieste",
+  "No API requests yet.":"Nessuna richiesta API.","In:":"Input:","Out:":"Output:","No HTTP requests yet.":"Nessuna richiesta HTTP.",
+  "HTTP 请求记录":"Registro richieste HTTP","RikkaHub 导出于":"Esportato da RikkaHub il",
+  "当前对话已收进归档":"La conversazione è archiviata","尚未打开对话":"Nessuna conversazione aperta","保存为新版本":"Salva come nuova versione",
+  "正在整理…":"Riordino…","整理失败":"Riordino non riuscito","没有找到相符的模型":"Nessun modello corrispondente",
+  "还没有启用的 MCP 工具":"Nessuno strumento MCP attivo","暂时没读到工具展示设置":"Impossibile leggere le impostazioni degli strumenti",
+  "正在翻唱片架…":"Sfoglio i dischi…","没有搜到":"Nessun risultato","音乐服务暂时没有回应":"Il servizio musicale non risponde al momento",
+  "没有取到新的音源":"Impossibile ottenere una nuova sorgente audio","新音源没有接上":"La nuova sorgente audio non si è connessa",
+  "新音源连接超时":"Timeout della nuova sorgente audio","这张唱片的音源断开了，换一首试试":"La sorgente si è interrotta. Prova un altro brano.",
+  "唱片收起来了":"Disco riposto","这首歌暂时播不了":"Impossibile riprodurre questo brano","歌词没有打开":"Impossibile caricare il testo",
+  "先粘贴酷狗/网易云的 Cookie":"Incolla prima il cookie di KuGou o NetEase","连接没有保存好":"Impossibile salvare la connessione",
+  "公开曲库 · 粘贴 Cookie 连接账号":"Catalogo pubblico · incolla il cookie per collegare l'account",
+  "已连接 · 粘贴新 Cookie 可以替换":"Connesso · incolla un nuovo cookie per sostituirlo","暂时没有读到连接状态":"Impossibile leggere lo stato della connessione",
+  "现在和Morrow一起听":"Ora ascolta con Morrow","已经停止和Morrow一起听":"Hai smesso di ascoltare con Morrow",
+  "留言还没有写":"Scrivi prima un messaggio","留言放进去了":"Messaggio aggiunto","已经从刚才的位置续上了":"Ripresa la riproduzione dal punto precedente",
+  "没能放进表情盒":"Impossibile aggiungere l'adesivo","表情已经改好":"Adesivo aggiornato","已经放进表情盒":"Adesivo aggiunto",
+  "这张留影没有收好":"Impossibile salvare il ricordo","收藏状态没有收好":"Impossibile aggiornare i preferiti",
+  "已收藏这一页":"Pagina aggiunta ai preferiti","这一页没有删掉":"Impossibile eliminare questa pagina","这一页已删除":"Pagina eliminata",
+  "留言没有放进去":"Impossibile aggiungere il messaggio","日记本暂时没有应声":"Il diario non risponde al momento",
+  "这页没有找到":"Pagina non trovata","取消 favorite":"Rimuovi dai preferiti","favorite":"Preferito",
+  "当天记录已清除":"Registro del giorno eliminato","周期设置已保存":"Impostazioni del ciclo salvate","添加失败":"Aggiunta non riuscita",
+  "选一个时间吧":"Scegli un orario","你说：":"Hai detto:",
+  "Morrow没有另外写备注，只把那一刻的念头留给了未来的自己。":"Morrow ha lasciato quel pensiero al sé futuro senza aggiungere una nota.",
+  "这次没来得及把小房间收好。":"La stanzetta non è stata riordinata in tempo.",
+  "这页由首次活动留下的真实工具账本恢复；当时未保存的旁白无法补写。":"Questa pagina è stata ricostruita dal registro degli strumenti; le narrazioni non salvate non possono essere recuperate.",
+  "小房间会在夜里自己亮灯":"La stanzetta si attiverà da sola stanotte","小房间自主唤醒已关闭":"Risveglio automatico della stanzetta disattivato",
+  "自然浮现已打开":"Richiamo naturale attivato","自然浮现已安静关闭":"Richiamo naturale disattivato",
+  "自动同步已打开":"Sincronizzazione automatica attivata","自动同步已关闭":"Sincronizzazione automatica disattivata",
+  "自动识图开关没有保存好":"Impossibile salvare l'impostazione di descrizione immagini",
+  "主动消息已经打开":"Messaggi proattivi attivati","主动消息已经合上":"Messaggi proattivi disattivati",
+  "想念放好了":"Messaggio salvato","想念已经轻轻放在这里":"Il messaggio è stato lasciato qui","这份想念先收回来了":"Messaggio ritirato",
+  "闹钟已经打开":"Promemoria attivato","闹钟先合上了":"Promemoria disattivato","声音实验室":"Laboratorio vocale","官方音色试听":"Anteprima della voce ufficiale"
+});
+Object.assign(UI_TRANSLATIONS.en,{
+  "Loading Morrow":"Loading Morrow","Your passphrase":"Your passphrase","Show passphrase":"Show passphrase","Hide passphrase":"Hide passphrase",
+  "Welcome home,":"Welcome home,","Unable to connect. Please try again.":"Unable to connect. Please try again.",
+  "That passphrase didn’t match. Try again.":"That passphrase didn’t match. Try again.",
+  "Couldn't load tasks. Try again.":"Couldn't load tasks. Try again.","Nothing waiting for you.":"Nothing waiting for you.",
+  "Completed ·":"Completed ·","Todos ·":"Todos ·","No notes on this day.":"No notes on this day.",
+  "A quiet wall, waiting for a little word.":"A quiet wall, waiting for a little word.",
+  "Couldn't load notes. Please try again.":"Couldn't load notes. Please try again.","All notes":"All notes","Read note by":"Read note by",
+  "还没有收藏。在Morrow的回答 ⋮ 里「添加收藏」吧":"No favorites yet. Select ⋮ on a Morrow reply and choose “Add favorite”.",
+  "归档盒还是空的":"The archive is empty","还没有对话，去说点什么吧":"No conversations yet. Start a chat.",
+  "没有找到相关消息":"No matching messages","还没有消息":"No messages yet","回到历史对话":"Back to history",
+  "查看归档对话":"View archived conversations","背面没有写字":"Nothing written on the back",
+  "the whole letter":"the whole letter","INPUT / OUTPUT":"INPUT / OUTPUT",
+  "Cache Monitor":"Cache Monitor","Hit Rate":"Hit Rate","Read":"Read","Write":"Write","hits/msgs":"hits/msgs",
+  "total tokens":"total tokens","total cost":"total cost","Requests":"Requests","No API requests yet.":"No API requests yet.",
+  "In:":"In:","Out:":"Out:","No HTTP requests yet.":"No HTTP requests yet.","HTTP 请求记录":"HTTP request log",
+  "RikkaHub 导出于":"Exported from RikkaHub on","当前对话已收进归档":"Current conversation is archived","尚未打开对话":"No conversation is open",
+  "保存为新版本":"Save as new version","正在整理…":"Organizing…","整理失败":"Organization failed",
+  "没有找到相符的模型":"No matching models found","还没有启用的 MCP 工具":"No MCP tools enabled",
+  "暂时没读到工具展示设置":"Couldn't load tool display settings","正在翻唱片架…":"Browsing the record shelf…",
+  "没有搜到":"No results found","音乐服务暂时没有回应":"The music service isn't responding",
+  "没有取到新的音源":"Couldn't get a new audio source","新音源没有接上":"The new audio source didn't connect",
+  "新音源连接超时":"New audio source timed out","这张唱片的音源断开了，换一首试试":"This record's audio source disconnected. Try another song.",
+  "唱片收起来了":"Record put away","这首歌暂时播不了":"This song can't be played right now","歌词没有打开":"Couldn't load lyrics",
+  "先粘贴酷狗/网易云的 Cookie":"Paste a KuGou or NetEase cookie first","连接没有保存好":"Couldn't save the connection",
+  "公开曲库 · 粘贴 Cookie 连接账号":"Public library · paste a cookie to connect your account",
+  "已连接 · 粘贴新 Cookie 可以替换":"Connected · paste a new cookie to replace it","暂时没有读到连接状态":"Couldn't read connection status",
+  "现在和Morrow一起听":"Listening with Morrow now","已经停止和Morrow一起听":"Stopped listening with Morrow",
+  "留言还没有写":"Write a note first","留言放进去了":"Note added","已经从刚才的位置续上了":"Resumed from where playback stopped",
+  "没能放进表情盒":"Couldn't add sticker","表情已经改好":"Sticker updated","已经放进表情盒":"Sticker added",
+  "这张留影没有收好":"Couldn't save this keepsake","收藏状态没有收好":"Couldn't update favorite status",
+  "已收藏这一页":"Page added to favorites","这一页没有删掉":"Couldn't delete this page","这一页已删除":"Page deleted",
+  "留言没有放进去":"Couldn't add the note","日记本暂时没有应声":"The journal isn't responding right now",
+  "这页没有找到":"Page not found","取消 favorite":"Remove favorite","favorite":"Favorite",
+  "当天记录已清除":"Today's record cleared","周期设置已保存":"Cycle settings saved","添加失败":"Couldn't add item",
+  "选一个时间吧":"Choose a time","你说：":"You said:",
+  "Morrow没有另外写备注，只把那一刻的念头留给了未来的自己。":"Morrow left that thought for the future without adding a separate note.",
+  "这次没来得及把小房间收好。":"The small room didn't get tidied up in time.",
+  "这页由首次活动留下的真实工具账本恢复；当时未保存的旁白无法补写。":"This page was restored from the original tool log; unsaved narration can't be recovered.",
+  "小房间会在夜里自己亮灯":"The small room will wake itself tonight","小房间自主唤醒已关闭":"Automatic small-room wake-up is off",
+  "自然浮现已打开":"Natural recall enabled","自然浮现已安静关闭":"Natural recall disabled","自动同步已打开":"Automatic sync enabled",
+  "自动同步已关闭":"Automatic sync disabled","自动识图开关没有保存好":"Couldn't save automatic image description settings",
+  "主动消息已经打开":"Proactive messages enabled","主动消息已经合上":"Proactive messages disabled","想念放好了":"The note is ready",
+  "想念已经轻轻放在这里":"The note has been left here","这份想念先收回来了":"The note was withdrawn",
+  "闹钟已经打开":"Alarm enabled","闹钟先合上了":"Alarm disabled","声音实验室":"Voice studio","官方音色试听":"Official voice preview"
+});
+Object.assign(UI_TRANSLATIONS.it,{
+  "这天还没有记录":"Nessun dato per questo giorno",
+  "还没有留影。从聊天里挑几句话，把那一刻留下来。":"Nessun ricordo ancora. Scegli qualche messaggio dalla chat per conservare il momento.",
+  "还没有声音信。以后收好的声音，会安静放在这里。":"Nessuna lettera vocale ancora. Le lettere salvate verranno custodite qui.",
+  "还没有一起听的记录。下一次并肩听歌，会从这里留下一小段时间。":"Nessuna sessione d'ascolto condivisa. La prossima volta resterà qui un piccolo ricordo.",
+  "从 Together 里选一首歌吧":"Scegli una canzone da Together","从上面选一首吧":"Scegli una canzone qui sopra","还没有放唱片":"Nessun disco in riproduzione",
+  "设置没有保存":"Impossibile salvare le impostazioni","经期记录暂时没读到":"Impossibile leggere il registro del ciclo",
+  "今天记录已清除":"Registro di oggi eliminato","闹钟设置已保存":"Impostazioni del promemoria salvate",
+  "小房间设置保存失败":"Impossibile salvare le impostazioni della stanzetta","还没有放入文件":"Nessun file aggiunto",
+  "支持 UTF-8 的 .md / .markdown，合计最多 10 万字":"Supporta file .md / .markdown UTF-8, fino a 100.000 caratteri in totale",
+  "没有摘要，这次可以从较早的记录里整理一份。":"Nessun riepilogo. Puoi crearne uno dai messaggi meno recenti.",
+  "尚未生成":"Non ancora generato","摘要和这":"Riepilogo e questi","这段对话还不长，最近":"La conversazione è breve; gli ultimi"
+});
+Object.assign(UI_TRANSLATIONS.en,{
+  "这天还没有记录":"No record for this day",
+  "还没有留影。从聊天里挑几句话，把那一刻留下来。":"No keepsakes yet. Pick a few lines from a chat to save the moment.",
+  "还没有声音信。以后收好的声音，会安静放在这里。":"No voice letters yet. Saved letters will be kept here.",
+  "还没有一起听的记录。下一次并肩听歌，会从这里留下一小段时间。":"No shared listening sessions yet. Your next listening moment will be saved here.",
+  "从 Together 里选一首歌吧":"Choose a song from Together","从上面选一首吧":"Choose a song above","还没有放唱片":"No record playing",
+  "设置没有保存":"Couldn't save settings","经期记录暂时没读到":"Couldn't load cycle records",
+  "今天记录已清除":"Today's record cleared","闹钟设置已保存":"Alarm settings saved",
+  "小房间设置保存失败":"Couldn't save small-room settings","还没有放入文件":"No files added",
+  "支持 UTF-8 的 .md / .markdown，合计最多 10 万字":"Supports UTF-8 .md / .markdown files, up to 100,000 characters total",
+  "没有摘要，这次可以从较早的记录里整理一份。":"No summary yet. Organize older messages to create one.",
+  "尚未生成":"Not generated yet","摘要和这":"Summary and these","这段对话还不长，最近":"This conversation is short; the latest"
+});
 const uiTextNodeState=new WeakMap(),uiAttributeState=new WeakMap();
 const uiLocaleRefreshers=[];
 function uiLanguage(){
@@ -5651,20 +6346,258 @@ function uiDateTimeLabel(value,options={month:"short",day:"numeric",hour:"2-digi
 }
 function uiTextShouldSkip(node){
   const parent=node.parentElement;
+  if(parent?.id==="windowSummaryText"&&node.nodeValue.trim()==="正在翻小本本…")return false;
+  if(parent?.closest(".window-origin,.window-summary-boundary,.boundary-closed-label,.boundary-open-label,.retry-answer,.ombre-library-empty"))return false;
+  if(parent?.closest("#cycleIntimacyList .cycle-empty")&&node.nodeValue.trim()==="这天还没有记录")return false;
+  if(parent?.id==="cycleAssistantReplyText"&&parent.classList.contains("empty"))return false;
+  if(parent?.classList.contains("diary-empty")&&["这几页还是空白的。","turning the pages…","日记本暂时没有应声","Couldn't load notes. Please try again."].includes(node.nodeValue.trim()))return false;
+  if(parent?.classList.contains("wall-empty")&&["No notes on this day.","A quiet wall, waiting for a little word.","Couldn't load notes. Please try again."].includes(node.nodeValue.trim()))return false;
+  if(parent?.id==="wallBody"&&node.nodeValue.trim()==="Couldn't load notes. Please try again.")return false;
+  if(parent?.classList.contains("d-empty")&&["加载中…","归档盒还是空的","还没有对话，去说点什么吧","还没有收藏。在Morrow的回答 ⋮ 里「添加收藏」吧","没有找到相关消息","还没有消息"].includes(node.nodeValue.trim()))return false;
+  if(parent?.classList.contains("todo-empty")&&node.nodeValue.trim()==="Nothing waiting for you.")return false;
+  if(parent?.dataset.uiDefaultNote==="true")return false;
+  if(parent?.dataset.uiSourceLabel==="true")return false;
   if(parent&&(["musicDetailTitle","musicSheetSong"].includes(parent.id)&&node.nodeValue.trim()==="还没有放唱片"||
     ["musicDetailArtist","musicSheetArtist"].includes(parent.id)&&["从 Together 里选一首吧","从上面选一首吧"].includes(node.nodeValue.trim())||
     parent.classList.contains("music-note-empty")&&["正在翻歌词…","还没有写下什么"].includes(node.nodeValue.trim())||
     parent.classList.contains("diary-empty")&&["这几页还是空白的。","turning the pages…"].includes(node.nodeValue.trim())))return false;
   return !parent||!!parent.closest('script,style,textarea,input,select,[contenteditable="true"],#log,#modelName,#dailyModelName,#provModels,#deleteSessionName,#todoDeleteText,.todo-text,.task-text,.study-handbook-file-name,.keepsake-comment-text,.model-name,.model-id,.pname,.pn,.mp-model,.item-model-name,[data-model-name],#noteReaderBody,.note-reading-body,.notes-preview-body,.wall-body,.music-note-body,.music-row-title,.music-row-artist,.music-title,.music-artist,.listening-archive-copy,.keepsake-face,.keepsake-window,.keepsake-caption,#voiceTranscript,#keepsakeComposePreview,#keepsakeReplyPreview,#prevBody,#histBody,#favBody,#momentsResults,#windowSummaryText,#importPreviewFile,#rikkahubPreviewName,#entriesList,#memRecentList,#memRecentDetailText,#ombreCards,#ombreDetailText,#diaryStream,#diaryPaper,#diaryReplyPreview,#diaryEntryActionPreview,#cycleAssistantReplyText,#mainNavPostcard,#greeting,#greetingPreview,.alarm-note-body,.alarm-note-source,[data-no-translate]');
 }
-function uiAttributeShouldSkip(element){
-  return !!element.closest('script,style,#log,#modelName,#dailyModelName,#provModels,#deleteSessionName,#todoDeleteText,.todo-text,.task-text,.study-handbook-file-name,.keepsake-comment-text,.model-name,.model-id,.pname,.pn,.mp-model,.item-model-name,[data-model-name],#noteReaderBody,.note-reading-body,.notes-preview-body,.wall-body,.music-note-body,.music-row-title,.music-row-artist,.music-title,.music-artist,.listening-archive-copy,.keepsake-face,.keepsake-window,.keepsake-caption,#voiceTranscript,#keepsakeComposePreview,#keepsakeReplyPreview,#prevBody,#histBody,#favBody,#momentsResults,#windowSummaryText,#importPreviewFile,#rikkahubPreviewName,#entriesList,#memRecentList,#memRecentDetailText,#ombreCards,#ombreDetailText,#diaryStream,#diaryPaper,#diaryReplyPreview,#diaryEntryActionPreview,#cycleAssistantReplyText,#mainNavPostcard,#greeting,#greetingPreview,.alarm-note-body,.alarm-note-source,[data-no-translate]');
+function uiAttributeShouldSkip(element,name){
+  if(element.closest("#log")){
+    if(name==="title"&&element.matches(".window-origin"))return false;
+    if(name==="aria-label"&&element.matches(".window-origin,.window-summary-boundary,.keepsake-check,.photo-deck,.photo-card,.retry-answer"))return false;
+    return true;
+  }
+  return !!element.closest('script,style,#modelName,#dailyModelName,#provModels,#deleteSessionName,#todoDeleteText,.todo-text,.task-text,.study-handbook-file-name,.keepsake-comment-text,.model-name,.model-id,.pname,.pn,.mp-model,.item-model-name,[data-model-name],#noteReaderBody,.note-reading-body,.notes-preview-body,.wall-body,.music-note-body,.music-row-title,.music-row-artist,.music-title,.music-artist,.listening-archive-copy,.keepsake-face,.keepsake-window,.keepsake-caption,#voiceTranscript,#keepsakeComposePreview,#keepsakeReplyPreview,#prevBody,#histBody,#favBody,#momentsResults,#windowSummaryText,#importPreviewFile,#rikkahubPreviewName,#entriesList,#memRecentList,#memRecentDetailText,#ombreCards,#ombreDetailText,#diaryStream,#diaryPaper,#diaryReplyPreview,#diaryEntryActionPreview,#cycleAssistantReplyText,#mainNavPostcard,#greeting,#greetingPreview,.alarm-note-body,.alarm-note-source,[data-no-translate]');
 }
 function uiTranslateValue(source,context){
   const scoped=UI_SCOPED_TRANSLATIONS[source.trim()];
   if(scoped&&(!context||!context.closest(scoped)))return source;
   const language=uiLanguage(),value=source.trim();
   let translation=UI_TRANSLATIONS[language]?.[value];
+  if(translation===undefined&&context?.dataset.assistantPronoun){
+    const template=context.dataset.assistantPronoun,pronoun=["他","她","ta"].find(item=>value===template.replaceAll("{ta}",item));
+    if(pronoun){
+      translation=UI_TRANSLATIONS[language]?.[template];
+      if(translation&&translation.includes("{ta}")){
+        const localizedPronoun=language==="it"?(pronoun==="她"?"lei":pronoun==="ta"?"loro":"lui"):
+          language==="en"?(template==="{ta}的轮廓"?(pronoun==="她"?"her":pronoun==="ta"?"their":"his"):
+            pronoun==="她"?"she":pronoun==="ta"?"they":"he"):pronoun;
+        translation=translation.replaceAll("{ta}",localizedPronoun);
+      }
+    }
+  }
+  if(translation===undefined){
+    let match=value.match(/^(\d+) summary$/);
+    if(match&&context?.id==="autoSummaryTarget")translation=language==="zh"?`${match[1]} 摘要`:language==="it"?`${match[1]} riepilogo`:`${match[1]} summary`;
+    match=value.match(/^(\d+) recent$/);
+    if(translation===undefined&&match&&context?.id==="autoSummaryRecent")translation=language==="zh"?`${match[1]} 条最近消息`:language==="it"?`${match[1]} recenti`:`${match[1]} recent`;
+    match=value.match(/^(\d+) (ready|missed|pending)$/);
+    if(translation===undefined&&match&&context?.closest("#autoVisionStatus")){
+      const label=match[2];
+      translation=language==="zh"?`${match[1]} ${label==="ready"?"就绪":label==="missed"?"错过":"待处理"}`:
+        language==="it"?`${match[1]} ${label==="ready"?"pronte":label==="missed"?"non riuscite":"in attesa"}`:`${match[1]} ${label}`;
+    }
+    match=value.match(/^tomorrow (\d{2}:\d{2})$/);
+    if(translation===undefined&&match&&context?.id==="proactiveState")
+      translation=language==="zh"?`明天 ${match[1]}`:language==="it"?`domani ${match[1]}`:`tomorrow ${match[1]}`;
+    match=value.match(/^透明度 (\d+)%$/);
+    if(translation===undefined&&match)
+      translation=language==="zh"?`透明度 ${match[1]}%`:language==="it"?`Opacità ${match[1]}%`:`Opacity ${match[1]}%`;
+  }
+  if(translation===undefined){
+    let match=value.match(/^关闭时只显示“(.+)发来一条消息”$/);
+    if(match)translation=language==="it"?`Quando è disattivato, mostra solo “${match[1]} ti ha inviato un messaggio”`:
+      language==="en"?`When off, show only “${match[1]} sent you a message”`:value;
+    match=value.match(/^允许(.+)使用这个服务器的工具$/);
+    if(translation===undefined&&match)translation=language==="it"?`Consenti a ${match[1]} di usare gli strumenti di questo server`:
+      language==="en"?`Allow ${match[1]} to use this server's tools`:value;
+    match=value.match(/^例如 (.+)在整理思路$/);
+    if(translation===undefined&&match)translation=language==="it"?`Es. ${match[1]} sta riordinando i pensieri`:
+      language==="en"?`e.g. ${match[1]} is organizing thoughts`:value;
+    match=value.match(/^(.+)使用这个服务器时，在聊天与整理页显示的文字；留空会按服务器名称自动生成。$/);
+    if(translation===undefined&&match)translation=language==="it"?`Testo mostrato nelle chat e nel riordino quando ${match[1]} usa questo server; lascia vuoto per generarlo dal nome del server.`:
+      language==="en"?`Text shown in chat and organizing views when ${match[1]} uses this server; leave blank to generate it from the server name.`:value;
+    match=value.match(/^(.+)可以给未来的自己夹一张纸条：提醒一件事，也可以只是觉得你会离开很久，想过一会儿再来问问。模型与图片设置会安静跟随 Chat。$/);
+    if(translation===undefined&&match)translation=language==="it"?`${match[1]} può lasciare un biglietto al sé futuro: un promemoria o un modo per chiederti come stai se starai via a lungo. Modello e immagini seguiranno Chat in silenzio.`:
+      language==="en"?`${match[1]} can leave a note for the future: a reminder, or simply a way to check in if you'll be away for a while. Model and image settings quietly follow Chat.`:value;
+    match=value.match(/^藏一句话在这里，等(.+)路过…$/);
+    if(translation===undefined&&match)translation=language==="it"?`Lascia un pensiero qui, per quando passerà ${match[1]}…`:
+      language==="en"?`Leave a note here for when ${match[1]} passes by…`:value;
+    match=value.match(/^\[softly\] 没事的(?:，(.+?))?……我陪着你。$/);
+    if(translation===undefined&&match)translation=language==="it"?`[softly] Va tutto bene${match[1]?`, ${match[1]}`:""}… sono qui con te.`:
+      language==="en"?`[softly] It's okay${match[1]?`, ${match[1]}`:""}… I'm here with you.`:value;
+    if(translation===undefined&&context&&["diaryReplyIdentityLabel","keepsakeReplyIdentityLabel","cycleReplyIdentityLabel"].includes(context.id)){
+      match=value.match(/^(.+)的留言$/);
+      if(match)translation=language==="it"?`Messaggio di ${match[1]}`:`Comment from ${match[1]}`;
+    }
+  }
+  if(translation===undefined&&context?.id==="diaryDayFilter"){
+    const match=value.match(/^只看 (.+)  ×$/);
+    if(match)translation=language==="it"?`Solo ${match[1]}  ×`:language==="en"?`Only ${match[1]}  ×`:value;
+  }
+  if(translation===undefined&&context?.id==="windowSummaryText"&&value==="这份摘要是空的")
+    translation=language==="it"?"Questo riepilogo è vuoto":language==="en"?"This summary is empty":value;
+  if(translation===undefined&&context?.closest(".window-origin")){
+    let match=value.match(/^从「(.+)」带着行李来到这里$/);
+    if(match)translation=language==="it"?`Da «${match[1]}» arrivi qui con i tuoi bagagli`:
+      language==="en"?`You arrived here from “${match[1]}” with your luggage`:value;
+  }
+  if(translation===undefined&&context?.closest(".boundary-closed-label,.boundary-open-label")){
+    let match=value.match(/^(?:—— )?(.+)把前面的记录折进小本本了(?: ——)?$/);
+    if(match)translation=language==="it"?`${match[1]} ha raccolto i messaggi precedenti nel taccuino`:
+      language==="en"?`${match[1]} folded the earlier messages into the notebook`:value;
+  }
+  if(translation===undefined&&context?.id==="cycleAssistantReplyText"&&context.classList.contains("empty")){
+    const match=value.match(/^(.+)还没有在这里留下话。$/);
+    if(match)translation=language==="it"?`${match[1]} non ha ancora lasciato un messaggio qui.`:
+      language==="en"?`${match[1]} hasn't left a message here yet.`:value;
+  }
+  if(translation===undefined&&context?.classList.contains("alarm-note-source")){
+    let match=value.match(/^那时你说：(.*)$/);
+    if(match)translation=language==="it"?`Hai detto: ${match[1]}`:language==="en"?`You said: ${match[1]}`:value;
+    if(value==="没有留下触发它的那句话")translation=language==="it"?"Non è stata lasciata la frase che l'ha attivato":
+      language==="en"?"No triggering phrase was left":value;
+  }
+  if(translation===undefined&&context?.id==="ombreCardCount"){
+    const match=value.match(/^(\d+) 张$/);
+    if(match)translation=language==="it"?`${match[1]} schede`:language==="en"?`${match[1]} cards`:`${match[1]} 张`;
+  }
+  if(translation===undefined&&context?.closest("#ombreTypeFilters")){
+    let match=value.match(/^全部 · (\d+)$/);
+    if(match)translation=language==="it"?`Tutti · ${match[1]}`:language==="en"?`All · ${match[1]}`:value;
+    match=value.match(/^归档 · (\d+)$/);
+    if(translation===undefined&&match)translation=language==="it"?`Archiviati · ${match[1]}`:language==="en"?`Archived · ${match[1]}`:value;
+  }
+  if(translation===undefined&&context?.closest("#ombreLibraryLine")){
+    let match=value.match(/^(\d+) 张记忆 · (.+)$/);
+    if(match)translation=language==="it"?`${match[1]} ricordi · ${match[2]}`:language==="en"?`${match[1]} memories · ${match[2]}`:value;
+    match=value.match(/^Ombre · (.+)$/);
+    if(translation===undefined&&match){
+      const labels={"还没有同步":"Not synced yet","正在同步":"Syncing","上次没接稳":"Last connection failed","等待同步":"Waiting to sync"};
+      const translated=labels[match[1]];
+      if(translated)translation=language==="it"?`Ombre · ${({ "还没有同步":"Mai sincronizzato","正在同步":"Sincronizzazione","上次没接稳":"Ultima connessione non riuscita","等待同步":"In attesa di sincronizzazione" })[match[1]]}`:
+        language==="en"?`Ombre · ${translated}`:value;
+    }
+  }
+  if(translation===undefined&&context?.id==="todoBtn"){
+    const match=value.match(/^Todos · (\d+) unfinished$/);
+    if(match)translation=language==="it"?`Attività · ${match[1]} da completare`:language==="en"?`Todos · ${match[1]} unfinished`:value;
+  }
+  if(translation===undefined&&context?.id==="todoDoneLabel"){
+    const match=value.match(/^Completed · (\d+)$/);
+    if(match)translation=language==="it"?`Completate · ${match[1]}`:language==="en"?`Completed · ${match[1]}`:value;
+  }
+  if(translation===undefined&&context?.closest(".wall-note")){
+    const match=value.match(/^Read note by (.+)$/);
+    if(match)translation=language==="it"?`Leggi la nota di ${match[1]}`:language==="en"?`Read note by ${match[1]}`:value;
+  }
+  if(translation===undefined&&context?.id==="rikkahubPreviewTime"){
+    const match=value.match(/^RikkaHub 导出于 (.+)$/);
+    if(match)translation=language==="it"?`Esportato da RikkaHub il ${match[1]}`:
+      language==="en"?`Exported from RikkaHub on ${match[1]}`:value;
+  }
+  if(translation===undefined&&context?.closest("#usageRows")){
+    const match=value.match(/^(In:|Out:) (.+)$/);
+    if(match)translation=language==="zh"?(match[1]==="In:"?"输入：":"输出：")+match[2]:
+      language==="it"?(match[1]==="In:"?"Input: ":"Output: ")+match[2]:value;
+  }
+  if(translation===undefined&&context?.closest(".voice-mailbox-card,.voice-detail-title,.voice-stack-counter")){
+    let match=value.match(/^(.+) · (\d+) (LETTERS?)$/);
+    if(match){
+      const label=match[1]==="SAVED"?(language==="it"?"SALVATI":language==="en"?"SAVED":"已收藏"):match[1];
+      translation=language==="it"?`${label} · ${match[2]} ${+match[2]===1?"lettera vocale":"lettere vocali"}`:
+        language==="en"?`${label} · ${match[2]} voice ${+match[2]===1?"letter":"letters"}`:`${label} · ${match[2]} 封声音信`;
+    }
+    match=value.match(/^(\d+) (LETTERS?)$/);
+    if(translation===undefined&&match)translation=language==="it"?`${match[1]} ${+match[1]===1?"lettera vocale":"lettere vocali"}`:
+      language==="en"?`${match[1]} voice ${+match[1]===1?"letter":"letters"}`:`${match[1]} 封声音信`;
+    match=value.match(/^(.+)，(\d+)封声音信$/);
+    if(translation===undefined&&match){
+      const category=match[1]==="收藏"?(language==="it"?"Preferiti":language==="en"?"Favorites":"收藏"):match[1];
+      translation=language==="zh"?value:`${category} · ${match[2]} ${language==="it"?(+match[2]===1?"lettera vocale":"lettere vocali"):(+match[2]===1?"voice letter":"voice letters")}`;
+    }
+  }
+  if(translation===undefined&&context?.closest(".voice-stack-bin-label")){
+    if(value==="KEPT CLOSE")translation=language==="it"?"CUSTODITI":language==="en"?"KEPT CLOSE":value;
+    else if(value.endsWith(" · PRIVATE DRAWER"))translation=value.replace(" · PRIVATE DRAWER",language==="zh"?" · 私人抽屉":language==="it"?" · CASSETTO PRIVATO":" · PRIVATE DRAWER");
+  }
+  if(translation===undefined&&context?.closest("#compressSettingText")){
+    let match=value.match(/^(\d+) folded · (\d+) recent$/);
+    if(match)translation=language==="it"?`${match[1]} raccolti · ${match[2]} recenti`:
+      language==="en"?`${match[1]} folded · ${match[2]} recent`:value;
+    match=value.match(/^(\d+) folded · Summary only$/);
+    if(translation===undefined&&match)translation=language==="it"?`${match[1]} raccolti · Solo riepilogo`:
+      language==="en"?`${match[1]} folded · Summary only`:value;
+    if(value==="No summary")translation=language==="it"?"Nessun riepilogo":language==="en"?"No summary":value;
+  }
+  if(translation===undefined&&context?.closest(".study-runs-empty,.footprint-note,.footprint-run-state")){
+    let match=value.match(/^(.+)正往小房间走……$/);
+    if(match)translation=language==="it"?`${match[1]} sta andando nella stanzetta…`:language==="en"?`${match[1]} is heading to the small room…`:value;
+    match=value.match(/^(.+)在小房间里待一会儿……$/);
+    if(translation===undefined&&match)translation=language==="it"?`${match[1]} resterà un po' nella stanzetta…`:language==="en"?`${match[1]} is spending a little time in the small room…`:value;
+    match=value.match(/^(.+)这次没有留下公开足迹。$/);
+    if(translation===undefined&&match)translation=language==="it"?`${match[1]} questa volta non ha lasciato tracce pubbliche.`:
+      language==="en"?`${match[1]} left no public footprint this time.`:value;
+    match=value.match(/^这里还没有足迹。手动叫醒一次后，(.+)可以读一会儿、做点什么，也可以安静地回去睡。$/);
+    if(translation===undefined&&match)translation=language==="it"?`Non ci sono ancora tracce. Dopo un risveglio manuale, ${match[1]} può leggere, fare qualcosa o tornare a dormire in silenzio.`:
+      language==="en"?`No footprints yet. After a manual wake-up, ${match[1]} can read, do something, or quietly go back to sleep.`:value;
+  }
+  if(translation===undefined&&context?.closest("#ombreSyncState")){
+    const match=value.match(/^上次没接稳：(.*)$/);
+    if(match)translation=language==="it"?`Ultima connessione non riuscita: ${match[1]}`:
+      language==="en"?`Last connection failed: ${match[1]}`:value;
+  }
+  if(translation===undefined&&context?.closest("#log")){
+    let match=value.match(/^铺开 (\d+) 张图片$/);
+    if(match&&context.matches(".photo-deck"))translation=language==="it"?`Apri il gruppo di ${match[1]} foto`:
+      language==="en"?`Spread ${match[1]} photos`:value;
+    match=value.match(/^查看第 (\d+) 张图片$/);
+    if(translation===undefined&&match&&context.matches(".photo-card"))translation=language==="it"?`Visualizza la foto ${match[1]}`:
+      language==="en"?`View photo ${match[1]}`:value;
+  }
+  if(translation===undefined&&context?.closest(".voice-stack-letter")){
+    let match=value.match(/^(已收藏，)?声音信 (.+)$/);
+    if(match)translation=language==="it"?`${match[1]?"Preferito, ":""}lettera vocale ${match[2]}`:
+      language==="en"?`${match[1]?"Favorited, ":""}voice letter ${match[2]}`:value;
+  }
+  if(translation===undefined&&context?.id==="mcpTransportNote"){
+    const match=value.match(/^已自动识别为 (.+)$/);
+    if(match)translation=language==="it"?`Rilevato automaticamente: ${match[1]}`:
+      language==="en"?`Automatically detected: ${match[1]}`:value;
+  }
+  if(translation===undefined&&context?.id==="ttsResultMeta"){
+    let match=value.match(/^官方音色试听 · (.+)$/);
+    if(match)translation=language==="it"?`Anteprima della voce ufficiale · ${match[1]}`:
+      language==="en"?`Official voice preview · ${match[1]}`:value;
+    match=value.match(/^(.+ · .+ · )(\d+) credits$/);
+    if(translation===undefined&&match)translation=language==="it"?`${match[1]}${match[2]} crediti`:
+      language==="zh"?`${match[1]}${match[2]} 额度`:value;
+    match=value.match(/^(.+ · .+ · )(\d+) 字符$/);
+    if(translation===undefined&&match)translation=language==="it"?`${match[1]}${match[2]} caratteri`:
+      language==="en"?`${match[1]}${match[2]} characters`:value;
+  }
+  if(translation===undefined&&context?.id==="toast"){
+    let match=value.match(/^(.+)进小房间了$/);
+    if(match)translation=language==="it"?`${match[1]} è entrato nella stanzetta`:language==="en"?`${match[1]} went into the small room`:value;
+    match=value.match(/^拿到了 (\d+) 个 TTS 模型$/);
+    if(translation===undefined&&match)translation=language==="it"?`Recuperati ${match[1]} modelli TTS`:
+      language==="en"?`Fetched ${match[1]} TTS models`:value;
+    match=value.match(/^(\d+) 份操作手册已经放好$/);
+    if(translation===undefined&&match)translation=language==="it"?`${match[1]} manuali aggiunti`:
+      language==="en"?`${match[1]} handbooks added`:value;
+    match=value.match(/^(.+)(闹钟已经打开|闹钟先合上了)$/);
+    if(translation===undefined&&match)translation=language==="it"?`${match[1]}: promemoria ${match[2]==="闹钟已经打开"?"attivato":"disattivato"}`:
+      language==="en"?`${match[1]}'s alarm ${match[2]==="闹钟已经打开"?"enabled":"disabled"}`:value;
+    match=value.match(/^已获取 (\d+) 个工具$/);
+    if(translation===undefined&&match)translation=language==="it"?`Recuperati ${match[1]} strumenti`:
+      language==="en"?`Fetched ${match[1]} tools`:value;
+  }
+  if(translation===undefined&&context?.closest("#ombreLibraryLine")){
+    const match=value.match(/^Ombre · 还没有同步$/);
+    if(match)translation=language==="it"?"Ombre · Mai sincronizzato":language==="en"?"Ombre · Not synced yet":value;
+  }
   if(translation===undefined&&context?.closest("#histSelectCount")){
     const match=value.match(/^已选择 (\d+) 个对话$/);
     if(match)translation=language==="it"?`${match[1]} conversazioni selezionate`:language==="en"?`${match[1]} conversations selected`:`已选择 ${match[1]} 个对话`;
@@ -5733,7 +6666,7 @@ function uiTranslateTextNode(node){
   uiTextNodeState.set(node,{source,output});
 }
 function uiTranslateAttribute(element,name){
-  if(uiAttributeShouldSkip(element))return;
+  if(uiAttributeShouldSkip(element,name))return;
   let state=uiAttributeState.get(element);
   if(!state){state=new Map();uiAttributeState.set(element,state);}
   const current=element.getAttribute(name),previous=state.get(name);
@@ -6248,7 +7181,7 @@ const GREET={
 const GREETING_FIELDS={morning:"#greetingMorning",noon:"#greetingNoon",evening:"#greetingEvening",common:"#greetingCommon"};
 const defaultGreetingPrefs=()=>({mode:"timed",morning:"",noon:"",evening:"",common:""});
 let GREETING_PREFS=defaultGreetingPrefs(),greetingsLoaded=false,focusedGreetingField="#greetingCommon";
-let currentGreeting="",greetingSet=false;
+let currentGreeting="",currentGreetingPreview="",greetingSet=false;
 function greetBucket(h){return h<5?"night":h<9?"dawn":h<12?"morning":h<18?"noon":h<23?"evening":"night";}
 const greetingLines=value=>String(value||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
 function greetingPool(prefs,h,longAway=false){
@@ -6266,12 +7199,16 @@ function rollGreeting(longAway=false,prefs=GREETING_PREFS){
   const choices=alternatives.length?alternatives:pool;
   return choices[Math.floor(Math.random()*choices.length)];
 }
-function greetingText(line){
+function formatGreetingLine(line,prefs){
   const name=greetingName();
-  const custom=Object.keys(GREETING_FIELDS).some(field=>greetingLines(GREETING_PREFS[field]).includes(line));
-  return line.replaceAll("{你的名字}",name)+(!custom&&["早上好。","下午好。","晚上好。","欢迎回来。"].includes(line)?name:"");
+  const custom=Object.keys(GREETING_FIELDS).some(field=>greetingLines(prefs[field]).includes(line));
+  const text=(custom?line:uiTranslateValue(line,null)).replaceAll("{你的名字}",name);
+  return text+(!custom&&["早上好。","下午好。","晚上好。","欢迎回来。"].includes(line)?name:"");
 }
+function greetingText(line){return formatGreetingLine(line,GREETING_PREFS);}
 function renderGreeting(){if(currentGreeting){const greeting=$("#greeting");greeting.textContent=greetingText(currentGreeting);greeting.title=greeting.textContent;}}
+function renderGreetingPreview(){if(currentGreetingPreview)$("#greetingPreview").textContent=formatGreetingLine(currentGreetingPreview,readGreetingForm());}
+uiLocaleRefreshers.push(()=>{if(greetingSet)renderGreeting();renderGreetingPreview();});
 async function loadVisit(){
   if(greetingSet)return; greetingSet=true;
   let longAway=false;
@@ -6283,9 +7220,8 @@ function readGreetingForm(){return {mode:$("#greetingMode").value,...Object.from
 function previewGreeting(){
   const prefs=readGreetingForm();
   const pool=greetingPool(prefs,new Date().getHours());
-  const line=pool[Math.floor(Math.random()*pool.length)];
-  const custom=Object.keys(GREETING_FIELDS).some(field=>greetingLines(prefs[field]).includes(line));
-  $("#greetingPreview").textContent=line.replaceAll("{你的名字}",greetingName())+(!custom&&["早上好。","下午好。","晚上好。","欢迎回来。"].includes(line)?greetingName():"");
+  currentGreetingPreview=pool[Math.floor(Math.random()*pool.length)];
+  renderGreetingPreview();
 }
 function renderGreetingForm(){
   $("#greetingMode").value=GREETING_PREFS.mode;
@@ -6325,9 +7261,10 @@ function renderPostcardForm(){
 }
 function renderNavigationPostcard(){
   const quote=$("#mainNavPostcard"),saved=POSTCARD_PREFS.quotes.tomorrow;
-  quote.textContent=!saved||saved==="明天，也留一点时间给我们。"?POSTCARDS.tomorrow.quote:saved;
+  quote.textContent=!saved||saved==="明天，也留一点时间给我们。"?uiTranslateValue(POSTCARDS.tomorrow.quote,null):saved;
   quote.title=quote.textContent;quote.hidden=!POSTCARD_PREFS.enabled;
 }
+uiLocaleRefreshers.push(()=>renderNavigationPostcard());
 async function loadPostcardSettings(){
   if(postcardLoaded)return;
   try{const r=await api("/api/home-postcard");if(!r.ok)throw new Error();POSTCARD_PREFS=await r.json();postcardLoaded=true;
@@ -6357,7 +7294,8 @@ function togetherDays(start=TOGETHER_DATE||legacyTogetherDate(),now=new Date()){
   return Math.max(0,Math.round((today-first)/86400000)+1);
 }
 function togetherDaysLabel(days=togetherDays()){
-  return uiLanguage()==="it"?`${days} giorni insieme`:uiLanguage()==="en"?`${days} days together`:`在一起 ${days} 天`;
+  return uiLanguage()==="it"?`${days} ${days===1?"giorno":"giorni"} insieme`:
+    uiLanguage()==="en"?`${days} ${days===1?"day":"days"} together`:`在一起 ${days} 天`;
 }
 function previewTogether(){
   const value=$("#togetherDate").value,date=value?parseDateKey(value):null;
@@ -6455,6 +7393,7 @@ function tickClock(){
   const date=d.toLocaleDateString(uiLocale(),{month:"short",day:"numeric",weekday:"short"});
   $("#dateLine").textContent=date+(homeWeatherText?" · "+homeWeatherText:"");
 }
+uiLocaleRefreshers.push(()=>tickClock());
 setInterval(()=>{if($("#mainNavPage").classList.contains("open"))tickClock();},60*1000);
 function refreshMainNavigationOverview(){
   tickClock();
@@ -9815,7 +10754,7 @@ async function loadAlarmDrawer(){
   let items=[];try{const r=await api("/api/alarms");items=r.ok?await r.json():[];}catch{}
   empty.querySelector("strong").textContent="future notes";empty.querySelector("span").textContent="还没有未来纸条。等"+assistantName()+"想在之后再来找你时，它们会夹在这里。";empty.hidden=items.length>0;list.hidden=!items.length;if(!items.length)return;
   const wrap=document.createElement("div");wrap.className="alarm-notes";
-  items.forEach(item=>{const card=document.createElement("article");card.className="alarm-note "+item.status;card.innerHTML='<div class="alarm-note-head"><span></span><time></time></div><div class="alarm-note-body"></div><div class="alarm-note-source"></div>';card.querySelector("span").textContent=ALARM_STATUS[item.status]||item.status;card.querySelector("time").textContent=uiDateTimeLabel(item.earliest_at)+(item.latest_at&&item.latest_at!==item.earliest_at?" — "+uiDateTimeLabel(item.latest_at,{hour:"2-digit",minute:"2-digit",hour12:false}):"");card.querySelector(".alarm-note-body").textContent=item.note||"Morrow没有另外写备注，只把那一刻的念头留给了未来的自己。";const source=(item.source_text||"").trim();const sourceBox=card.querySelector(".alarm-note-source");sourceBox.textContent=source?"那时你说："+source:"没有留下触发它的那句话";attachLongPress(card,()=>alarmCardAction(item));wrap.appendChild(card);});
+  items.forEach(item=>{const card=document.createElement("article");card.className="alarm-note "+item.status;card.innerHTML='<div class="alarm-note-head"><span></span><time></time></div><div class="alarm-note-body"></div><div class="alarm-note-source"></div>';card.querySelector("span").textContent=ALARM_STATUS[item.status]||item.status;card.querySelector("time").textContent=uiDateTimeLabel(item.earliest_at)+(item.latest_at&&item.latest_at!==item.earliest_at?" — "+uiDateTimeLabel(item.latest_at,{hour:"2-digit",minute:"2-digit",hour12:false}):"");const noteBody=card.querySelector(".alarm-note-body");noteBody.textContent=item.note||"Morrow没有另外写备注，只把那一刻的念头留给了未来的自己。";if(!item.note)noteBody.dataset.uiDefaultNote="true";const source=(item.source_text||"").trim();const sourceBox=card.querySelector(".alarm-note-source");sourceBox.textContent=source?"那时你说："+source:"没有留下触发它的那句话";sourceBox.dataset.uiSourceLabel="true";attachLongPress(card,()=>alarmCardAction(item));wrap.appendChild(card);});
   list.appendChild(wrap);
 }
 let DRAWER_KIND="keepsake",KEEPSAKES=[],CURRENT_KEEPSAKE=null,KEEPSAKE_FILTER="all",KEEPSAKE_QUERY="",KEEPSAKE_REPLY_TARGET=null,KEEPSAKE_ALBUM_SCROLL=0,KEEPSAKE_DETAIL_SCROLL=0;
