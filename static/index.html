@@ -7134,6 +7134,7 @@ async function showLogin(){
 async function enterApp(fromLogin=false){
   await loadUiPreviewState();
   await loadIdentity();
+  if(!UI_EMPTY_PREVIEW)await loadChatSettings();
   $("#app").style.display="block";
   initAppNavigation();
   suppressChatAutofocus=true;
@@ -8797,6 +8798,7 @@ async function send(){
   sending=true;setSendPreparing(true);
   try{
     if(editingMsg){await submitEdit(text);return;}   // edit mode: update the message, don't reply
+    if(!await syncChatSettingsForSend())return;
     if(attachments.some(a=>!a.isImg&&!a.isText&&!a.isSticker))toast("这里只能发图片、表情和 txt/md 文本");
     let uploaded=[];
     if(sendable.length){
@@ -8820,20 +8822,28 @@ async function send(){
   }
 }
 async function regenerate(wrap){
-  if(streaming){toast("等这次回答收好后再重新生成");return;}
-  await streamInto("/api/chat/regenerate",{session_id:sessionId,model:getModel(),provider_id:getProviderId(),
-    message_id:wrap._id||null,
-    think:getThink(),context_limit:getContextLimit(),
-    image_limit:getImageLimit(),latest_images_only:getLatestImagesOnly(),cache_ttl:getChatCacheTtl(),music_context:musicChatContext()},
-    {versionTarget:wrap,retryUnsaved:!wrap._id});
+  if(streaming||sending){toast("等这次回答收好后再重新生成");return;}
+  sending=true;
+  try{
+    if(!await syncChatSettingsForSend())return;
+    await streamInto("/api/chat/regenerate",{session_id:sessionId,model:getModel(),provider_id:getProviderId(),
+      message_id:wrap._id||null,
+      think:getThink(),context_limit:getContextLimit(),
+      image_limit:getImageLimit(),latest_images_only:getLatestImagesOnly(),cache_ttl:getChatCacheTtl(),music_context:musicChatContext()},
+      {versionTarget:wrap,retryUnsaved:!wrap._id});
+  }finally{sending=false;}
 }
 async function retryUserReply(wrap){
-  if(streaming||!wrap)return;
-  clearReplyFailed(wrap);
-  await streamInto("/api/chat/regenerate",{session_id:sessionId,model:getModel(),provider_id:getProviderId(),
-    message_id:null,think:getThink(),context_limit:getContextLimit(),
-    image_limit:getImageLimit(),latest_images_only:getLatestImagesOnly(),cache_ttl:getChatCacheTtl(),music_context:musicChatContext()},
-    {retryUserEl:wrap});
+  if(streaming||sending||!wrap)return;
+  sending=true;
+  try{
+    if(!await syncChatSettingsForSend())return;
+    clearReplyFailed(wrap);
+    await streamInto("/api/chat/regenerate",{session_id:sessionId,model:getModel(),provider_id:getProviderId(),
+      message_id:null,think:getThink(),context_limit:getContextLimit(),
+      image_limit:getImageLimit(),latest_images_only:getLatestImagesOnly(),cache_ttl:getChatCacheTtl(),music_context:musicChatContext()},
+      {retryUserEl:wrap});
+  }finally{sending=false;}
 }
 // 分支: fork the whole context up to this message into a separately named session，
 // leaving this conversation untouched. Find it later in 历史对话.
@@ -9187,9 +9197,62 @@ function applyModel(){const name=modelDisplayName(getActive());
   $("#modelName").textContent=name;const daily=$("#dailyModelName");if(daily)daily.textContent=name;}
 function readModelChoice(key){try{return JSON.parse(localStorage.getItem(key));}catch{return null;}}
 function writeModelChoice(key,choice){localStorage.setItem(key,JSON.stringify(choice));}
+let chatSettingsQueue=Promise.resolve(),chatSettingsPending=0,chatSettingsReady=false;
+function applyServerChatSettings(settings){
+  const choice=settings.model_choice;
+  if(choice)writeModelChoice("activeModel",{pid:choice.provider_id,id:choice.model,name:choice.model_name});
+  else localStorage.removeItem("activeModel");
+  localStorage.setItem("deepThink",settings.think?"1":"0");
+  localStorage.setItem("contextLimit",settings.context_limit===null?"unlimited":String(settings.context_limit));
+  localStorage.setItem("imgLimitOn",settings.image_limit_on?"1":"0");
+  localStorage.setItem("imageLimit",String(settings.image_limit));
+  localStorage.setItem("latestImagesOnly",settings.latest_images_only?"1":"0");
+  applyModel();applyThink();applyContextLimit();applyImageStrategy();applyChatCache();
+}
+function refreshChatSettings(){
+  const operation=chatSettingsQueue.then(async()=>{
+    const response=await api("/api/chat/settings");
+    if(!response.ok)throw new Error("读取聊天设置失败");
+    const settings=await response.json();
+    if(!chatSettingsPending)applyServerChatSettings(settings);
+    chatSettingsReady=true;
+  });
+  chatSettingsQueue=operation.catch(()=>{});
+  return operation;
+}
+function saveChatSettings(patch){
+  chatSettingsPending++;
+  const operation=chatSettingsQueue.then(async()=>{
+    const response=await api("/api/chat/settings",{method:"PUT",body:JSON.stringify(patch)});
+    if(!response.ok)throw new Error("保存聊天设置失败");
+    return response.json();
+  });
+  chatSettingsQueue=operation.then(settings=>{
+    chatSettingsPending--;
+    if(!chatSettingsPending)applyServerChatSettings(settings);
+  },()=>{
+    chatSettingsPending--;
+    toast("聊天设置未保存到服务器");
+    if(!chatSettingsPending)void loadChatSettings();
+  });
+}
+async function loadChatSettings(){
+  try{await refreshChatSettings();}
+  catch(error){toast("无法读取服务器聊天设置，当前显示本地缓存");}
+  finally{chatSettingsReady=true;}
+}
+async function syncChatSettingsForSend(){
+  try{do{await refreshChatSettings();}while(chatSettingsPending);return true;}
+  catch(error){toast("无法同步聊天设置，请稍后重试");return false;}
+}
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden&&chatSettingsReady)void loadChatSettings();
+});
+window.addEventListener("focus",()=>{if(chatSettingsReady)void loadChatSettings();});
 const getThink=()=>localStorage.getItem("deepThink")==="1";
 function applyThink(){const t=$("#thinkToggle");if(t)t.checked=getThink();}
 $("#thinkToggle").onclick=()=>{localStorage.setItem("deepThink",getThink()?"0":"1");applyThink();
+  saveChatSettings({think:getThink()});
   toast(getThink()?"深度思考 已开":"深度思考 已关");};
 const getChatCacheTtl=()=>{
   const v=localStorage.getItem("chatCacheTtl")||"off";
@@ -9241,7 +9304,7 @@ $("#ctxLimitRange").addEventListener("input",e=>{
   const v=parseInt(e.target.value,10);
   if(v>=501)localStorage.setItem("contextLimit","unlimited");
   else localStorage.setItem("contextLimit",String(Math.max(1,Math.min(500,v))));
-  applyContextLimit();
+  applyContextLimit();saveChatSettings({context_limit:getContextLimit()});
 });
 const getImgLimitOn=()=>localStorage.getItem("imgLimitOn")==="1";
 const getImageLimit=()=>{
@@ -9260,14 +9323,17 @@ $("#imgLimitToggle").onchange=e=>{
   localStorage.setItem("imgLimitOn",e.target.checked?"1":"0");
   if(e.target.checked)localStorage.setItem("latestImagesOnly","0");
   applyImageStrategy();
+  saveChatSettings(e.target.checked?{image_limit_on:true,latest_images_only:false}:{image_limit_on:false});
 };
 $("#imgLimitRange").addEventListener("input",e=>{
   localStorage.setItem("imageLimit",String(e.target.value));applyImageStrategy();
+  saveChatSettings({image_limit:getImageLimit()});
 });
 $("#latestImagesOnly").onchange=e=>{
   localStorage.setItem("latestImagesOnly",e.target.checked?"1":"0");
   if(e.target.checked)localStorage.setItem("imgLimitOn","0");
   applyImageStrategy();
+  saveChatSettings(e.target.checked?{image_limit_on:false,latest_images_only:true}:{latest_images_only:false});
 };
 const chatSetDrawer=$("#chatSetDrawer"),chatSetMask=$("#chatSetMask");
 function openChatSettings(){applyThink();applyChatCache();applyContextLimit();applyImageStrategy();applyChatBg();loadCompressionStatus();
@@ -9527,7 +9593,8 @@ function openModelPicker(storageKey,onPicked){
 }
 function openActiveModelPicker(){
   openModelPicker("activeModel",choice=>{
-    applyModel();applyChatCache();toast("已切到 "+choice.name);
+    applyModel();applyChatCache();saveChatSettings({model_choice:{provider_id:choice.pid,model:choice.id}});
+    toast("已切到 "+choice.name);
   });
 }
 $("#modelSwitch").onclick=openActiveModelPicker;

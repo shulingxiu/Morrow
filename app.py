@@ -4299,6 +4299,90 @@ def set_setting(key, value):
     db.commit()
 
 
+CHAT_SETTINGS_DEFAULTS = {
+    "model_choice": None,
+    "think": False,
+    "context_limit": None,
+    "image_limit_on": False,
+    "image_limit": 4,
+    "latest_images_only": False,
+}
+
+
+def _chat_settings(db):
+    row = db.execute("SELECT value FROM settings WHERE key='chat_settings'").fetchone()
+    settings = dict(CHAT_SETTINGS_DEFAULTS)
+    if row:
+        saved = json.loads(row["value"])
+        if not isinstance(saved, dict):
+            raise ValueError("Invalid stored chat settings")
+        settings.update(saved)
+    choice = settings["model_choice"]
+    if choice is not None:
+        provider = db.execute(
+            "SELECT models FROM providers WHERE id=?", (choice["provider_id"],)
+        ).fetchone()
+        models = json.loads(provider["models"] or "[]") if provider else []
+        model = next((item for item in models if item.get("id") == choice["model"]), None)
+        settings["model_choice"] = (
+            {"provider_id": choice["provider_id"], "model": model["id"],
+             "model_name": model.get("name") or model["id"]}
+            if model else None
+        )
+    return settings
+
+
+@app.route("/api/chat/settings", methods=["GET", "PUT"])
+@require_auth
+def chat_settings():
+    db = get_db()
+    if request.method == "GET":
+        return jsonify(_chat_settings(db))
+
+    incoming = request.get_json(silent=True)
+    if not isinstance(incoming, dict) or not incoming or set(incoming) - set(CHAT_SETTINGS_DEFAULTS):
+        return jsonify({"error": "聊天设置无效"}), 400
+    for key in ("think", "image_limit_on", "latest_images_only"):
+        if key in incoming and not isinstance(incoming[key], bool):
+            return jsonify({"error": "聊天设置无效"}), 400
+    for key, maximum in (("context_limit", 500), ("image_limit", 10)):
+        if key not in incoming:
+            continue
+        value = incoming[key]
+        if key == "context_limit" and value is None:
+            continue
+        if type(value) is not int or not 1 <= value <= maximum:
+            return jsonify({"error": "聊天设置无效"}), 400
+    if "model_choice" in incoming and incoming["model_choice"] is not None:
+        choice = incoming["model_choice"]
+        if (not isinstance(choice, dict) or type(choice.get("provider_id")) is not int
+                or choice["provider_id"] < 1 or not isinstance(choice.get("model"), str)
+                or not choice["model"].strip() or len(choice["model"]) > 200):
+            return jsonify({"error": "聊天设置无效"}), 400
+        incoming["model_choice"] = {
+            "provider_id": choice["provider_id"], "model": choice["model"].strip()
+        }
+
+    try:
+        db.execute("BEGIN IMMEDIATE")
+        settings = _chat_settings(db)
+        settings.update(incoming)
+        if settings["image_limit_on"] and settings["latest_images_only"]:
+            db.rollback()
+            return jsonify({"error": "图片设置不能同时启用"}), 400
+        db.execute(
+            "INSERT INTO settings(key,value) VALUES ('chat_settings',?) "
+            "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+            (json.dumps(settings, ensure_ascii=False),),
+        )
+        settings = _chat_settings(db)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    return jsonify(settings)
+
+
 @app.route("/api/together-date", methods=["GET", "PUT"])
 @require_auth
 def together_date_settings():
