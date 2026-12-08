@@ -5312,7 +5312,7 @@ function navigateMain(name,options={}){
 }
 function navigateSetPanel(name){
   showSetPanel(name);
-  history.pushState(appRoute(2,"settings",{panel:name}),"");
+  history.replaceState(appRoute(1,"settings",{panel:name}),"");
 }
 function navigateSettingsDetail(detail){
   history.pushState(appRoute(3,"settings",{panel:detail.panel,detail}),"");
@@ -9477,7 +9477,7 @@ async function loadNookVersion(){
   }catch{target.textContent="Morrow · 暂时没有读到版本";}
 }
 $$(".set-entry").forEach(b=>b.onclick=()=>navigateSetPanel(b.dataset.panel));
-$$(".set-back").forEach(b=>b.onclick=()=>backToAppLevel(1,()=>showSetPanel(null)));
+$$(".set-back").forEach(b=>b.onclick=()=>{history.replaceState(appRoute(1,"settings"),"");showSetPanel(null);});
 desktopSettingsQuery.addEventListener("change",()=>{
   if(!$("#view-settings").classList.contains("active"))return;
   const current=$(".set-panel:not([hidden])");
