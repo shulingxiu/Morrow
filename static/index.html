@@ -3994,6 +3994,9 @@
       <div class="set-panel" id="set-panel-prefs" hidden>
         <div class="sub-head"><button class="set-back" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg></button><span class="t">偏好设置</span></div>
         <div class="glass-card">
+          <div class="field"><label for="uiLanguage">语言</label>
+            <select id="uiLanguage"><option value="zh">中文</option><option value="it">Italiano</option><option value="en">English</option></select>
+          </div>
           <div class="field"><label>背景</label>
             <div class="bg-actions">
               <button id="appBgPick">上传图片</button>
@@ -4969,6 +4972,805 @@
 
 <script>
 const $=(s)=>document.querySelector(s), $$=(s)=>document.querySelectorAll(s);
+const UI_LANGUAGE_KEY="morrowLanguage";
+const UI_TRANSLATIONS={
+  zh:{
+    "Daily chat":"日常聊天","On: Daily · Off: Paper":"开启：日常聊天 · 关闭：纸感","Chat font":"聊天字体",
+    "Home":"聊天","Notes":"便签","Memory":"记忆","Kept":"日记","Tide":"潮汐","Room":"小房间",
+    "Cabinet":"收纳柜","Tool":"工具","Abstract":"摘要","Together":"一起","Drawer":"抽屉",
+    "Voice":"语音信","Alarm":"提醒","Keepsake":"留影","Settings":"设置","Navigation":"导航",
+    "Main navigation":"主导航","Back to Home":"返回首页","Return to chat":"返回聊天",
+    "on the wall":"在墙上","A new note":"一张新便签","a little word for you":"留给你的一句话",
+    "Open the wall":"打开便签墙","blank":"空白","消息预览":"消息预览","更多":"更多",
+    "Todos":"待办","Close todos":"关闭待办",
+    "Add a task…":"添加待办…","New task":"新待办","已完成":"已完成","回到最新":"回到最新",
+    "修改这条消息 · 改完点发送":"修改这条消息 · 改完点发送","取消":"取消",
+    "这次没接到Morrow的回答":"这次没接到Morrow的回答","复制错误信息":"复制错误信息",
+    "What's on your mind... ":"此刻在想什么…","全篇":"展开全文","添加":"添加","发送":"发送",
+    "camera":"相机","photo":"照片","file":"文件","sticker":"贴纸","together":"一起听","phone":"电话",
+    "‹ 返回":"‹ 返回","管理":"管理","✦ 系列":"✦ 系列","＋ 添加系列":"＋ 添加系列",
+    "✦ 情绪标签":"✦ 情绪标签","例如：委屈":"例如：委屈","Open navigation":"打开导航",
+    "Switch to night mode":"切换到夜间模式","Switch to day mode":"切换到白天模式"
+  },
+  it:{
+    "偏好设置":"Preferenze","语言":"Lingua","背景":"Sfondo","上传图片":"Carica immagine",
+    "恢复主题渐变":"Ripristina la sfumatura del tema","Daily chat":"Chat quotidiana",
+    "On: Daily · Off: Paper":"Attivo: Daily · Disattivo: Paper","显示彼此头像":"Mostra gli avatar reciproci",
+    "在每轮对话开始时露个脸":"Mostra un avatar all'inizio di ogni turno","文字导航":"Navigazione testuale",
+    "侧栏只显示入口名称，隐藏图标":"Mostra solo i nomi delle voci nella barra laterale",
+    "Chat font":"Carattere della chat","系统":"Sistema","衬线":"Serif","黑体":"Sans serif",
+    "聊天字号":"Dimensione del testo della chat","小":"Piccolo","标准":"Standard","大":"Grande","特大":"Molto grande",
+    "回到底部按钮":"Pulsante Torna in fondo",
+    "翻看旧消息时，右下角出现一键回到最新":"Mostra un pulsante in basso a destra per tornare ai messaggi più recenti",
+    "后台消息通知":"Notifiche in background",
+    "回复完成或Morrow来找你时，会轻轻提醒":"Ricevi una notifica quando la risposta è pronta o Morrow ti cerca",
+    "显示消息预览":"Mostra l'anteprima dei messaggi",
+    "关闭时只显示“Morrow发来一条消息”":"Quando è disattivato, mostra solo “Morrow ti ha inviato un messaggio”",
+    "测试通知":"Invia una notifica di prova","天气城市":"Città per il meteo",
+    "填写城市，留空关闭天气":"Inserisci una città; lascia vuoto per disattivare il meteo",
+    "保存":"Salva","侧栏天气只显示天气、不显示地名。":"La barra laterale mostra il meteo, non il nome della città.",
+    "Home":"Chat","Notes":"Note","Memory":"Ricordi","Kept":"Diario","Tide":"Ciclo","Room":"Stanza",
+    "Cabinet":"Archivio","Tool":"Strumenti","Abstract":"Sintesi","Together":"Insieme","Drawer":"Cassetto",
+    "Voice":"Voce","Alarm":"Promemoria","Keepsake":"Ricordi","Settings":"Impostazioni","Navigation":"Navigazione",
+    "Main navigation":"Navigazione principale","Back to Home":"Torna alla home","Return to chat":"Torna alla chat",
+    "on the wall":"sulla parete","A new note":"Una nuova nota","a little word for you":"Una parola per te",
+    "Open the wall":"Apri la parete","blank":"vuoto","消息预览":"Anteprima messaggi","更多":"Altro",
+    "Todos":"Attività","Close todos":"Chiudi le attività",
+    "Add a task…":"Aggiungi un'attività…","New task":"Nuova attività","已完成":"Completati",
+    "回到最新":"Torna ai più recenti","修改这条消息 · 改完点发送":"Modifica questo messaggio · poi invia",
+    "取消":"Annulla","这次没接到Morrow的回答":"Morrow non ha risposto questa volta",
+    "复制错误信息":"Copia i dettagli dell'errore","What's on your mind... ":"A cosa stai pensando? ",
+    "全篇":"Espandi","添加":"Aggiungi","发送":"Invia","camera":"fotocamera","photo":"foto","file":"file",
+    "sticker":"adesivo","together":"insieme","phone":"telefono","‹ 返回":"‹ Indietro","管理":"Gestisci",
+    "✦ 系列":"✦ Collezioni","＋ 添加系列":"＋ Aggiungi collezione","✦ 情绪标签":"✦ Etichette emotive",
+    "例如：委屈":"Es. tristezza","Open navigation":"Apri la navigazione",
+    "Switch to night mode":"Attiva la modalità notturna","Switch to day mode":"Attiva la modalità diurna"
+  },
+  en:{
+    "偏好设置":"Preferences","语言":"Language","背景":"Background","上传图片":"Upload image",
+    "恢复主题渐变":"Restore theme gradient","Daily chat":"Daily chat",
+    "On: Daily · Off: Paper":"On: Daily · Off: Paper","显示彼此头像":"Show both avatars",
+    "在每轮对话开始时露个脸":"Show an avatar at the start of each turn","文字导航":"Text navigation",
+    "侧栏只显示入口名称，隐藏图标":"Show sidebar labels without icons","Chat font":"Chat font",
+    "系统":"System","衬线":"Serif","黑体":"Sans serif","聊天字号":"Chat text size",
+    "小":"Small","标准":"Standard","大":"Large","特大":"Extra large",
+    "回到底部按钮":"Back-to-bottom button",
+    "翻看旧消息时，右下角出现一键回到最新":"Show a button at the bottom right to jump to the latest messages",
+    "后台消息通知":"Background notifications",
+    "回复完成或Morrow来找你时，会轻轻提醒":"Get a quiet notification when a reply is ready or Morrow reaches out",
+    "显示消息预览":"Show message previews",
+    "关闭时只显示“Morrow发来一条消息”":"When off, show only “Morrow sent you a message”",
+    "测试通知":"Test notification","天气城市":"Weather city",
+    "填写城市，留空关闭天气":"Enter a city; leave blank to turn weather off",
+    "保存":"Save","侧栏天气只显示天气、不显示地名。":"The sidebar shows the weather, not the city name.",
+    "Home":"Chat","Notes":"Notes","Memory":"Memory","Kept":"Journal","Tide":"Cycle","Room":"Room",
+    "Cabinet":"Cabinet","Tool":"Tools","Abstract":"Summary","Together":"Together","Drawer":"Drawer",
+    "Voice":"Voice","Alarm":"Reminders","Keepsake":"Keepsakes","Settings":"Settings","Navigation":"Navigation",
+    "Main navigation":"Main navigation","Back to Home":"Back to home","Return to chat":"Return to chat",
+    "on the wall":"on the wall","A new note":"A new note","a little word for you":"a little word for you",
+    "Open the wall":"Open the wall","blank":"blank","消息预览":"Message preview","更多":"More",
+    "Todos":"Tasks","Close todos":"Close tasks",
+    "Add a task…":"Add a task…","New task":"New task","已完成":"Completed",
+    "回到最新":"Back to latest","修改这条消息 · 改完点发送":"Edit this message · send when done",
+    "取消":"Cancel","这次没接到Morrow的回答":"Morrow didn’t reply this time",
+    "复制错误信息":"Copy error details","What's on your mind... ":"What's on your mind... ",
+    "全篇":"Expand","添加":"Add","发送":"Send","camera":"camera","photo":"photo","file":"file",
+    "sticker":"sticker","together":"together","phone":"phone","‹ 返回":"‹ Back","管理":"Manage",
+    "✦ 系列":"✦ Collections","＋ 添加系列":"＋ Add collection","✦ 情绪标签":"✦ Mood tags",
+    "例如：委屈":"e.g. feeling hurt","Open navigation":"Open navigation",
+    "Switch to night mode":"Switch to night mode","Switch to day mode":"Switch to day mode"
+  }
+};
+const UI_SCOPED_TRANSLATIONS={"系统":"#set-panel-prefs","小":"#fontChips","标准":"#fontChips","大":"#fontChips","特大":"#fontChips"};
+Object.assign(UI_TRANSLATIONS.zh,{
+  "CONFIG":"设置","AFTER THE LITTLE ROOM":"小房间收尾后","TARGET CONVERSATION":"目标对话",
+  "TARGET CONVERSATIONS":"目标对话","TARGET SUMMARY SIZE":"目标摘要长度","RECENT RAW MESSAGES":"最近原文消息",
+  "PRIMARY MODEL":"主模型","WAKE PROMPT":"唤醒提示","AUTO-DESCRIBE IMAGES":"自动描述图片",
+  "A RIPPLE FROM THE FISH":"来自小鱼的涟漪","NOTES FOR HER FUTURE SELF":"写给未来自己的纸条",
+  "WAKE THE SMALL ROOM":"唤醒小房间","Recent 20":"最近 20 条","PROMPT":"提示词",
+  "提供商":"提供商","助手模型":"助手模型","TTS语音":"TTS 语音","MCP 连接":"MCP 连接","开关":"开关",
+  "花销与统计":"花销与统计","HTTP 请求日志":"HTTP 请求日志","数据与账号":"数据与账号",
+  "添加供应商":"添加供应商","添加模型供应商":"添加模型供应商","兼容格式":"兼容格式","名称":"名称",
+  "提示缓存适配":"提示缓存适配","选择这个供应商支持的缓存参数格式":"选择此供应商支持的缓存参数格式",
+  "适配格式":"适配格式","Anthropic 显式断点 + 稳定 user_id":"Anthropic 显式断点 + 稳定 user_id",
+  "Anthropic 显式断点":"Anthropic 显式断点","Anthropic 自动缓存":"Anthropic 自动缓存",
+  "模型":"模型","获取":"获取","保存":"保存","标题命名":"标题命名","用于为新对话生成标题":"用于为新对话生成标题",
+  "摘要整理":"摘要整理","用于整理较早的对话历史":"用于整理较早的对话历史","识图":"识图",
+  "用于为历史图片生成文字描述":"用于为历史图片生成文字描述","小房间备用":"小房间备用",
+  "小房间、主动消息与闹钟接不稳时换一条通道":"小房间、主动消息或闹钟不稳定时使用的备用通道",
+  "选择模型":"选择模型","TTS语音":"TTS 语音","API Key":"API Key","填写 ElevenLabs API Key":"填写 ElevenLabs API Key",
+  "音色 ID":"音色 ID","高级选项":"高级选项","稳定性":"稳定性","相似度":"相似度","风格夸张度":"风格夸张度",
+  "语速":"语速","音色增强":"音色增强","尽量贴近原音色，可能稍微增加延迟":"尽量贴近原音色，可能稍微增加延迟",
+  "这些参数会随试听请求发送；不同模型可能忽略其中一部分，实际效果以耳朵听到的为准。":"这些参数会随试听请求发送；不同模型可能忽略部分参数，实际效果以试听为准。",
+  "密钥只由 Morrow 后端送往语音服务；这里暂时只生成试听，不会进入聊天或长期保存。":"密钥只由 Morrow 后端发送至语音服务；这里只生成试听，不会进入聊天或长期保存。",
+  "还没有检查连接":"还没有检查连接","检查连接":"检查连接","声音实验室":"声音实验室",
+  "直接写完整朗读稿；Eleven v3 的语气标签可以放在需要改变表演的位置。":"直接输入完整朗读稿；可在需要改变表达的位置加入 Eleven v3 语气标签。",
+  "生成即会消耗 ElevenLabs 额度":"生成会消耗 ElevenLabs 额度","标签参考":"标签参考",
+  "标签是表演提示，实际效果会随模型和音色变化；标点与省略号也会影响停顿。":"标签是表演提示，效果取决于模型与音色；标点和省略号也会影响停顿。",
+  "生成并播放":"生成并播放","MCP 连接":"MCP 连接","添加 MCP":"添加 MCP","基础":"基础","工具":"工具",
+  "启用":"启用","允许Morrow使用这个服务器的工具":"允许 Morrow 使用此服务器的工具",
+  "服务器名称":"服务器名称","服务器 URL":"服务器 URL","调用叙事":"调用叙事",
+  "用于需要认证的 MCP 服务器":"用于需要身份验证的 MCP 服务器","清除已保存密钥":"清除已保存的密钥",
+  "连接时会自动适配 HTTP / SSE。":"连接时会自动适配 HTTP / SSE。","测试连接":"测试连接","删除":"删除",
+  "保存后获取工具。":"保存服务器后获取工具。","获取工具":"获取工具","保存工具设置":"保存工具设置",
+  "睡眠整理":"睡眠整理","自动识图":"自动识图","主动消息":"主动消息","CONFIG":"设置",
+  "启用睡眠整理":"启用睡眠整理","启用自动识图":"启用自动识图","启用主动消息":"启用主动消息",
+  "启用小房间自主唤醒":"启用小房间自主唤醒","目标对话":"目标对话","上下文":"上下文",
+  "最近原文":"最近原文","唤醒提示":"唤醒提示","查看与修改":"查看与修改",
+  "现在手动唤醒一次":"立即手动唤醒一次","保存设置":"保存设置","花销与统计":"花销与统计",
+  "读取中…":"正在读取…","数据与账号":"数据与账号","导出完整备份":"导出完整备份",
+  "对话、记忆、设置与附件打包为 ZIP":"将对话、记忆、设置与附件打包为 ZIP",
+  "从备份恢复":"从备份恢复","导入 ZIP，并替换当前的完整数据":"导入 ZIP 并替换当前全部数据",
+  "导出对话":"导出对话","选择一个或多个对话保存为 Markdown":"选择一个或多个对话并保存为 Markdown",
+  "从 RikkaHub 导入":"从 RikkaHub 导入","把 RikkaHub 导出的 Markdown 接回聊天":"导入 RikkaHub 导出的 Markdown 对话",
+  "GitHub 云端备份":"GitHub 云端备份","聊天和生活数据完整，仅包含最近部分图片。":"包含完整聊天和生活数据，以及最近的部分图片。",
+  "正在读取状态…":"正在读取状态…","自动备份":"自动备份",
+  "每天清晨，在 Morrow 安静下来后备份一次。":"每天清晨，在 Morrow 安静下来后自动备份。",
+  "启用 GitHub 自动备份":"启用 GitHub 自动备份","立即备份":"立即备份",
+  "从最近备份恢复…":"从最近的备份恢复…","检查连接":"检查连接","退出登录":"退出登录"
+});
+Object.assign(UI_TRANSLATIONS.it,{
+  "CONFIG":"CONFIGURAZIONE","AFTER THE LITTLE ROOM":"DOPO LA STANZETTA","TARGET CONVERSATION":"CONVERSAZIONE OBIETTIVO",
+  "TARGET CONVERSATIONS":"CONVERSAZIONI OBIETTIVO","TARGET SUMMARY SIZE":"DIMENSIONE RIEPILOGO",
+  "RECENT RAW MESSAGES":"MESSAGGI RECENTI","PRIMARY MODEL":"MODELLO PRINCIPALE","WAKE PROMPT":"PROMPT DI RISVEGLIO",
+  "AUTO-DESCRIBE IMAGES":"DESCRIZIONE AUTOMATICA IMMAGINI","A RIPPLE FROM THE FISH":"UN'ONDA DAL PESCE",
+  "NOTES FOR HER FUTURE SELF":"NOTE PER IL SUO FUTURO","WAKE THE SMALL ROOM":"SVEGLIA LA STANZETTA",
+  "Recent 20":"Ultimi 20","PROMPT":"PROMPT","提供商":"Fornitori","助手模型":"Modelli dell'assistente",
+  "TTS语音":"Voce TTS","MCP 连接":"Connessioni MCP","开关":"Opzioni","花销与统计":"Costi e statistiche",
+  "HTTP 请求日志":"Registro richieste HTTP","数据与账号":"Dati e account","添加供应商":"Aggiungi fornitore",
+  "兼容格式":"Formato compatibile","名称":"Nome","提示缓存适配":"Compatibilità cache prompt",
+  "选择这个供应商支持的缓存参数格式":"Scegli il formato cache supportato dal fornitore","适配格式":"Formato",
+  "Anthropic 显式断点 + 稳定 user_id":"Checkpoint esplicito Anthropic + user_id stabile",
+  "Anthropic 显式断点":"Checkpoint esplicito Anthropic","Anthropic 自动缓存":"Cache automatica Anthropic",
+  "模型":"Modello","获取":"Carica","保存":"Salva","标题命名":"Titoli delle conversazioni",
+  "用于为新对话生成标题":"Genera titoli per le nuove conversazioni","摘要整理":"Riepilogo",
+  "用于整理较早的对话历史":"Riassume la cronologia meno recente","识图":"Descrizione immagini",
+  "用于为历史图片生成文字描述":"Descrive le immagini nella cronologia","小房间备用":"Riserva stanzetta",
+  "小房间、主动消息与闹钟接不稳时换一条通道":"Canale alternativo per stanzetta, messaggi proattivi e promemoria",
+  "选择模型":"Scegli modello","填写 ElevenLabs API Key":"Inserisci la chiave API ElevenLabs","音色 ID":"ID voce",
+  "高级选项":"Opzioni avanzate","稳定性":"Stabilità","相似度":"Somiglianza","风格夸张度":"Intensità stile",
+  "语速":"Velocità","音色增强":"Potenziamento voce",
+  "尽量贴近原音色，可能稍微增加延迟":"Mantiene la voce originale, con possibile lieve aumento della latenza",
+  "这些参数会随试听请求发送；不同模型可能忽略其中一部分，实际效果以耳朵听到的为准。":"Questi parametri vengono inviati con l'anteprima; alcuni modelli potrebbero ignorarli. L'effetto dipende dall'ascolto.",
+  "密钥只由 Morrow 后端送往语音服务；这里暂时只生成试听，不会进入聊天或长期保存。":"La chiave viene inviata al servizio vocale solo dal backend Morrow. Qui si genera un'anteprima, senza salvarla nelle chat.",
+  "还没有检查连接":"Connessione non ancora verificata","检查连接":"Verifica connessione","声音实验室":"Laboratorio vocale",
+  "直接写完整朗读稿；Eleven v3 的语气标签可以放在需要改变表演的位置。":"Scrivi il testo completo; aggiungi i tag vocali Eleven v3 nei punti in cui vuoi cambiare interpretazione.",
+  "生成即会消耗 ElevenLabs 额度":"La generazione consuma credito ElevenLabs","标签参考":"Riferimento tag",
+  "标签是表演提示，实际效果会随模型和音色变化；标点与省略号也会影响停顿。":"I tag guidano l'interpretazione e variano in base al modello e alla voce; anche la punteggiatura influisce sulle pause.",
+  "生成并播放":"Genera e riproduci","添加 MCP":"Aggiungi MCP","基础":"Base","工具":"Strumenti","启用":"Attiva",
+  "允许Morrow使用这个服务器的工具":"Consenti a Morrow di usare gli strumenti di questo server",
+  "服务器名称":"Nome server","服务器 URL":"URL server","调用叙事":"Descrizione chiamata",
+  "用于需要认证的 MCP 服务器":"Per server MCP che richiedono autenticazione","清除已保存密钥":"Rimuovi chiave salvata",
+  "连接时会自动适配 HTTP / SSE。":"Il protocollo HTTP / SSE viene rilevato automaticamente.","测试连接":"Prova connessione",
+  "删除":"Elimina","保存后获取工具。":"Salva il server per caricare gli strumenti.","获取工具":"Carica strumenti",
+  "保存工具设置":"Salva impostazioni strumenti","睡眠整理":"Riepilogo notturno","自动识图":"Descrizione automatica immagini",
+  "主动消息":"Messaggi proattivi","启用睡眠整理":"Attiva il riepilogo notturno","启用自动识图":"Attiva la descrizione automatica",
+  "启用主动消息":"Attiva i messaggi proattivi","启用小房间自主唤醒":"Attiva il risveglio automatico della stanzetta",
+  "目标对话":"Conversazione obiettivo","上下文":"Contesto","最近原文":"Messaggi recenti",
+  "唤醒提示":"Prompt di risveglio","查看与修改":"Visualizza e modifica","现在手动唤醒一次":"Avvia un risveglio manuale",
+  "保存设置":"Salva impostazioni","读取中…":"Caricamento…","导出完整备份":"Esporta backup completo",
+  "对话、记忆、设置与附件打包为 ZIP":"Esporta chat, ricordi, impostazioni e allegati in un file ZIP",
+  "从备份恢复":"Ripristina da backup","导入 ZIP，并替换当前的完整数据":"Importa un ZIP e sostituisci tutti i dati attuali",
+  "导出对话":"Esporta conversazioni","选择一个或多个对话保存为 Markdown":"Seleziona una o più conversazioni da salvare in Markdown",
+  "从 RikkaHub 导入":"Importa da RikkaHub","把 RikkaHub 导出的 Markdown 接回聊天":"Importa le conversazioni Markdown esportate da RikkaHub",
+  "GitHub 云端备份":"Backup cloud GitHub","聊天和生活数据完整，仅包含最近部分图片。":"Include chat e dati completi, con solo una parte delle immagini recenti.",
+  "正在读取状态…":"Lettura stato…","自动备份":"Backup automatico",
+  "每天清晨，在 Morrow 安静下来后备份一次。":"Backup automatico ogni mattina, quando Morrow è inattivo.",
+  "启用 GitHub 自动备份":"Attiva backup automatico GitHub","立即备份":"Esegui backup",
+  "从最近备份恢复…":"Ripristina dal backup più recente…","退出登录":"Esci"
+});
+Object.assign(UI_TRANSLATIONS.en,{
+  "CONFIG":"SETTINGS","AFTER THE LITTLE ROOM":"AFTER THE SMALL ROOM","TARGET CONVERSATION":"TARGET CONVERSATION",
+  "TARGET CONVERSATIONS":"TARGET CONVERSATIONS","TARGET SUMMARY SIZE":"TARGET SUMMARY SIZE",
+  "RECENT RAW MESSAGES":"RECENT RAW MESSAGES","PRIMARY MODEL":"PRIMARY MODEL","WAKE PROMPT":"WAKE PROMPT",
+  "AUTO-DESCRIBE IMAGES":"AUTO-DESCRIBE IMAGES","A RIPPLE FROM THE FISH":"A RIPPLE FROM THE FISH",
+  "NOTES FOR HER FUTURE SELF":"NOTES FOR HER FUTURE SELF","WAKE THE SMALL ROOM":"WAKE THE SMALL ROOM",
+  "Recent 20":"Recent 20","PROMPT":"PROMPT","提供商":"Providers","助手模型":"Assistant models",
+  "TTS语音":"TTS voice","MCP 连接":"MCP connections","开关":"Options","花销与统计":"Usage and costs",
+  "HTTP 请求日志":"HTTP request log","数据与账号":"Data and account","添加供应商":"Add provider",
+  "兼容格式":"Compatible format","名称":"Name","提示缓存适配":"Prompt cache compatibility",
+  "选择这个供应商支持的缓存参数格式":"Choose the cache format supported by this provider","适配格式":"Format",
+  "Anthropic 显式断点 + 稳定 user_id":"Anthropic explicit breakpoints + stable user_id",
+  "Anthropic 显式断点":"Anthropic explicit breakpoints","Anthropic 自动缓存":"Anthropic automatic caching",
+  "模型":"Model","获取":"Fetch","保存":"Save","标题命名":"Conversation titles",
+  "用于为新对话生成标题":"Generate titles for new conversations","摘要整理":"Summaries",
+  "用于整理较早的对话历史":"Summarize earlier conversation history","识图":"Image descriptions",
+  "用于为历史图片生成文字描述":"Describe images in conversation history","小房间备用":"Small room fallback",
+  "小房间、主动消息与闹钟接不稳时换一条通道":"Fallback for the small room, proactive messages, and alarms",
+  "选择模型":"Choose a model","填写 ElevenLabs API Key":"Enter the ElevenLabs API key","音色 ID":"Voice ID",
+  "高级选项":"Advanced options","稳定性":"Stability","相似度":"Similarity","风格夸张度":"Style exaggeration",
+  "语速":"Speed","音色增强":"Voice enhancement",
+  "尽量贴近原音色，可能稍微增加延迟":"Stay closer to the original voice; may add slight latency",
+  "这些参数会随试听请求发送；不同模型可能忽略其中一部分，实际效果以耳朵听到的为准。":"These settings are sent with previews. Models may ignore some values; listen to the result.",
+  "密钥只由 Morrow 后端送往语音服务；这里暂时只生成试听，不会进入聊天或长期保存。":"Only the Morrow server sends this key to the voice service. This page creates previews and does not store it in chats.",
+  "还没有检查连接":"Connection not checked","检查连接":"Check connection","声音实验室":"Voice lab",
+  "直接写完整朗读稿；Eleven v3 的语气标签可以放在需要改变表演的位置。":"Write the full script; add Eleven v3 voice tags wherever you want to change the delivery.",
+  "生成即会消耗 ElevenLabs 额度":"Generation uses ElevenLabs credits","标签参考":"Tag reference",
+  "标签是表演提示，实际效果会随模型和音色变化；标点与省略号也会影响停顿。":"Tags guide delivery and vary by model and voice; punctuation also affects pauses.",
+  "生成并播放":"Generate and play","添加 MCP":"Add MCP","基础":"General","工具":"Tools","启用":"Enable",
+  "允许Morrow使用这个服务器的工具":"Allow Morrow to use this server's tools",
+  "服务器名称":"Server name","服务器 URL":"Server URL","调用叙事":"Tool narration",
+  "用于需要认证的 MCP 服务器":"For MCP servers that require authentication","清除已保存密钥":"Clear saved key",
+  "连接时会自动适配 HTTP / SSE。":"HTTP / SSE is detected automatically when connecting.","测试连接":"Test connection",
+  "删除":"Delete","保存后获取工具。":"Save the server to load its tools.","获取工具":"Fetch tools",
+  "保存工具设置":"Save tool settings","睡眠整理":"Sleep summary","自动识图":"Automatic image descriptions",
+  "主动消息":"Proactive messages","启用睡眠整理":"Enable sleep summary","启用自动识图":"Enable automatic image descriptions",
+  "启用主动消息":"Enable proactive messages","启用小房间自主唤醒":"Enable automatic small-room wake-up",
+  "目标对话":"Target conversation","上下文":"Context","最近原文":"Recent messages",
+  "唤醒提示":"Wake prompt","查看与修改":"View and edit","现在手动唤醒一次":"Wake once now",
+  "保存设置":"Save settings","读取中…":"Loading…","导出完整备份":"Export full backup",
+  "对话、记忆、设置与附件打包为 ZIP":"Package conversations, memories, settings, and attachments as a ZIP",
+  "从备份恢复":"Restore from backup","导入 ZIP，并替换当前的完整数据":"Import a ZIP and replace all current data",
+  "导出对话":"Export conversations","选择一个或多个对话保存为 Markdown":"Select conversations to export as Markdown",
+  "从 RikkaHub 导入":"Import from RikkaHub","把 RikkaHub 导出的 Markdown 接回聊天":"Import Markdown conversations exported from RikkaHub",
+  "GitHub 云端备份":"GitHub cloud backup","聊天和生活数据完整，仅包含最近部分图片。":"Includes all chat and life data, with only some recent images.",
+  "正在读取状态…":"Loading status…","自动备份":"Automatic backup",
+  "每天清晨，在 Morrow 安静下来后备份一次。":"Back up each morning when Morrow is quiet.",
+  "启用 GitHub 自动备份":"Enable GitHub automatic backup","立即备份":"Back up now",
+  "从最近备份恢复…":"Restore from latest backup…","退出登录":"Sign out"
+});
+Object.assign(UI_TRANSLATIONS.zh,{
+  "设置":"设置","返回":"返回","添加供应商":"添加供应商","添加 MCP":"添加 MCP",
+  "还没有供应商。点右上角 ＋ 添加一个。":"还没有供应商。点右上角 ＋ 添加一个。",
+  "编辑提供商":"编辑提供商","删除":"删除","兼容格式":"兼容格式","提示缓存适配":"提示缓存适配",
+  "选择此供应商支持的缓存参数格式":"选择此供应商支持的缓存参数格式","适配格式":"适配格式",
+  "摘要整理":"摘要整理","小房间备用":"小房间备用","助手模型":"助手模型","TTS语音":"TTS 语音",
+  "还没有可以选择的对话。":"还没有可以选择的对话。","自动识图":"自动识图",
+  "主动消息":"主动消息","睡眠整理":"睡眠整理","花销与统计":"花销与统计","HTTP 请求日志":"HTTP 请求日志",
+  "数据与账号":"数据与账号","GitHub 云端备份":"GitHub 云端备份",
+  "备份会在服务器端加密后存进独立的 GitHub 私有仓库；不会改动本地原件。":"备份会在服务器端加密后存入独立的 GitHub 私有仓库，不会改动本地原件。",
+  "完整备份包含供应商 API Key 与 MCP 配置，请把它当作私密文件保存。":"完整备份包含供应商 API Key 与 MCP 配置，请作为私密文件保存。",
+  "Morrow · 读取版本中…":"Morrow · 正在读取版本…","读取中…":"正在读取…",
+  "正在找对话…":"正在查找对话…","对话":"对话","最近":"最近","目标摘要":"目标摘要",
+  "摘要":"摘要","备用":"备用","PROMPT":"提示词","voice_id":"voice_id",
+  "密钥只由 Morrow 后端送往语音服务；这里暂时只生成试听，不会进入聊天或长期保存。":"密钥只由 Morrow 后端发送至语音服务；这里只生成试听，不会进入聊天或长期保存。",
+  "允许 Morrow 使用此服务器的工具":"允许 Morrow 使用此服务器的工具","连接时会自动适配 HTTP / SSE。":"连接时会自动适配 HTTP / SSE。",
+  "从最近的备份恢复…":"从最近的备份恢复…","检查连接":"检查连接","等待中":"等待中"
+});
+Object.assign(UI_TRANSLATIONS.it,{
+  "设置":"Impostazioni","返回":"Indietro","还没有供应商。点右上角 ＋ 添加一个。":"Nessun fornitore. Tocca ＋ in alto a destra per aggiungerne uno.",
+  "编辑提供商":"Modifica fornitore","还没有可以选择的对话。":"Nessuna conversazione disponibile.",
+  "备份会在服务器端加密后存进独立的 GitHub 私有仓库；不会改动本地原件。":"Il backup viene cifrato sul server e salvato in un repository GitHub privato separato; gli originali locali restano invariati.",
+  "完整备份包含供应商 API Key 与 MCP 配置，请把它当作私密文件保存。":"Il backup completo include le chiavi API dei fornitori e la configurazione MCP. Conservalo in modo sicuro.",
+  "Morrow · 读取版本中…":"Morrow · Lettura versione…","正在找对话…":"Ricerca conversazioni…",
+  "对话":"Conversazione","最近":"Recenti","目标摘要":"Riepilogo obiettivo","摘要":"Riepilogo",
+  "密钥只由 Morrow 后端送往语音服务；这里暂时只生成试听，不会进入聊天或长期保存。":"Solo il backend Morrow invia la chiave al servizio vocale. Qui si generano anteprime senza salvarle nelle chat.",
+  "从最近的备份恢复…":"Ripristina dal backup più recente…"
+});
+Object.assign(UI_TRANSLATIONS.en,{
+  "设置":"Settings","返回":"Back","还没有供应商。点右上角 ＋ 添加一个。":"No providers yet. Select ＋ at the top right to add one.",
+  "编辑提供商":"Edit provider","还没有可以选择的对话。":"No conversations available to select.",
+  "备份会在服务器端加密后存进独立的 GitHub 私有仓库；不会改动本地原件。":"Backups are encrypted on the server and stored in a separate private GitHub repository; local originals are unchanged.",
+  "完整备份包含供应商 API Key 与 MCP 配置，请把它当作私密文件保存。":"Full backups include provider API keys and MCP configuration. Store them securely.",
+  "Morrow · 读取版本中…":"Morrow · Loading version…","正在找对话…":"Looking for conversations…",
+  "对话":"Conversation","最近":"Recent","目标摘要":"Target summary","摘要":"Summary",
+  "密钥只由 Morrow 后端送往语音服务；这里暂时只生成试听，不会进入聊天或长期保存。":"Only the Morrow server sends this key to the voice service. This page creates previews and does not store it in chats.",
+  "从最近的备份恢复…":"Restore from latest backup…"
+});
+Object.assign(UI_TRANSLATIONS.zh,{
+  "We":"我们","Inner":"内心","We · 我们的称呼":"我们 · 彼此的称呼",
+  "怎么称呼你":"怎么称呼你","对方的名字":"对方的名字","如何称呼 ta":"如何称呼 ta",
+  "保存称呼":"保存称呼","Our portraits":"我们的头像","选择图片":"选择图片","恢复默认":"恢复默认",
+  "在一起":"在一起","从哪一天开始":"从哪一天开始","选择日期":"选择日期",
+  "开始当天算第 1 天，侧栏会按日历日期更新。保存后，其他设备也会读取这个日期。":"从开始当天算第 1 天。侧栏会按日历日期更新，保存后其他设备也会同步。",
+  "保存日期":"保存日期","Sidebar greeting":"侧栏问候语","轮换方式":"轮换方式","按时段":"按时段",
+  "每行一句，留空使用默认。每天 05:00–12:00 为早晨，12:00–18:00 为白天，18:00–23:00 为晚上；深夜使用通用句。问候语在本次打开期间保持不变。":"每行填写一句，留空则使用默认内容。05:00–12:00 为早晨，12:00–18:00 为白天，18:00–23:00 为晚上；深夜使用通用句。问候语在本次打开期间保持不变。",
+  "随机模式只从通用句中抽取；按时段时，自定义通用句也会加入句池。自定义句子不会自动加称呼，可点击下方按钮插入 {你的名字}。":"随机模式只从通用句中抽取；按时段模式也会把自定义通用句加入句池。自定义句子不会自动添加称呼，可用下方按钮插入 {你的名字}。",
+  "插入你的名字":"插入你的名字","换一句预览":"换一句预览","恢复默认":"恢复默认",
+  "保存问候语":"保存问候语","Sidebar quote":"侧栏便签","Show in sidebar":"在侧栏显示",
+  "Custom quote":"自定义便签","Save quote":"保存便签","他的轮廓":"他的轮廓","kept quietly inside":"安静地收在心里",
+  "收好":"收好","已保存 ✓":"已保存 ✓","最近浮上来的":"最近浮现的记忆",
+  "Forever":"长久记忆","Fragment":"片段","新增记忆":"新增记忆","连接与同步":"连接与同步",
+  "在记忆里找一找…":"在记忆里找一找…","recently surfaced":"最近浮现","最近活跃 ↓":"最近活跃 ↓",
+  "选择连接":"选择连接","还没有选择 Ombre 连接":"还没有选择 Ombre 连接","同步记忆卡":"同步记忆卡",
+  "natural recall":"自然回忆","让相关旧记忆在聊天前安静浮现":"在聊天前安静呈现相关旧记忆",
+  "automatic sync":"自动同步","在小房间收尾、打开这里或偶尔聊天前检查变化":"在小房间收尾、打开此页或偶尔聊天前检查更新",
+  "收回去":"收回去","Pinned memory":"固定记忆","tags":"标签","press Enter":"按回车键",
+  "搜索留影":"搜索留影","抽屉还是空的。以后收好的声音信和其他小东西，会安静放在这里。":"这里还是空的。以后收好的声音信和其他小物件会安静放在这里。",
+  "留言":"留言","门边的话":"门边的话","把话留在门边":"把话留在门边","小房间操作手册":"小房间操作手册",
+  "上一個有足迹的月份":"上一个有足迹的月份","上一个有足迹的月份":"上一个有足迹的月份",
+  "查看整月足迹":"查看整月足迹","按日期筛选足迹":"按日期筛选足迹","周期设置":"周期设置",
+  "返回小窝":"返回小窝","经期":"经期","预测经期":"预测经期","排卵期":"排卵期","排卵日":"排卵日",
+  "有症状":"有症状","记录类型":"记录类型","经期记录":"经期记录","亲密记录":"亲密记录","月经":"月经",
+  "来了":"来了","流量":"流量","流量少":"流量少","流量中等":"流量中等","流量多":"流量多",
+  "痛感":"痛感","轻微痛感":"轻微痛感","明显痛感":"明显痛感","强烈痛感":"强烈痛感",
+  "症状":"症状","选择症状":"选择症状","清除当天经期记录":"清除当天经期记录",
+  "一天可以记录多个时间":"一天可以记录多个时间","添加亲密时间":"添加亲密时间",
+  "kept":"日记","anyway":"依然","打开日记月历":"打开日记月历","筛选日记标签":"筛选日记标签",
+  "全部":"全部","light":"日常","thoughts":"思绪","anchor":"锚点","favorite":"收藏",
+  "search kept…":"搜索日记…","搜索日记":"搜索日记","写日记":"写日记","返回日记流":"返回日记列表",
+  "Notes":"便签","little words, left for us.":"留给我们的几句话。","a little closer, one note at a time.":"一张便签，让我们靠近一点。",
+  "按日期查询":"按日期查询","上个月":"上个月","下个月":"下个月",
+  "小":"小","标准":"标准","大":"大","一":"一","二":"二","三":"三","四":"四","五":"五","六":"六","日":"日"
+});
+Object.assign(UI_TRANSLATIONS.it,{
+  "We":"Noi","Inner":"Dentro","We · 我们的称呼":"Noi · Come ci chiamiamo",
+  "怎么称呼你":"Come vuoi essere chiamato","对方的名字":"Nome dell'altra persona","如何称呼 ta":"Come chiamarlo/a",
+  "保存称呼":"Salva i nomi","Our portraits":"I nostri avatar","选择图片":"Scegli immagine","恢复默认":"Ripristina predefinito",
+  "在一起":"Insieme","从哪一天开始":"Da quale giorno","选择日期":"Scegli una data",
+  "开始当天算第 1 天，侧栏会按日历日期更新。保存后，其他设备也会读取这个日期。":"Il giorno iniziale conta come giorno 1. La barra laterale si aggiorna ogni giorno; la data salvata è condivisa con gli altri dispositivi.",
+  "保存日期":"Salva data","Sidebar greeting":"Saluto laterale","轮换方式":"Modalità di rotazione","按时段":"Per fascia oraria",
+  "每行一句，留空使用默认。每天 05:00–12:00 为早晨，12:00–18:00 为白天，18:00–23:00 为晚上；深夜使用通用句。问候语在本次打开期间保持不变。":"Scrivi una frase per riga; lascia vuoto per usare i valori predefiniti. Mattina 05:00–12:00, giorno 12:00–18:00, sera 18:00–23:00; di notte si usa la frase generica. Il saluto resta invariato durante questa sessione.",
+  "随机模式只从通用句中抽取；按时段时，自定义通用句也会加入句池。自定义句子不会自动加称呼，可点击下方按钮插入 {你的名字}。":"La modalità casuale usa solo le frasi generiche; quella per fascia oraria include anche le frasi generiche personalizzate. I nomi non vengono aggiunti automaticamente: usa il pulsante qui sotto per inserire {你的名字}.",
+  "插入你的名字":"Inserisci il tuo nome","换一句预览":"Anteprima successiva","保存问候语":"Salva saluto",
+  "Sidebar quote":"Citazione laterale","Show in sidebar":"Mostra nella barra laterale","Custom quote":"Citazione personalizzata",
+  "Save quote":"Salva citazione","他的轮廓":"Il suo profilo","kept quietly inside":"custodito con cura",
+  "收好":"Salva","已保存 ✓":"Salvato ✓","最近浮上来的":"Ricordi emersi di recente",
+  "Forever":"Sempre","Fragment":"Frammento","新增记忆":"Aggiungi ricordo","连接与同步":"Connessione e sincronizzazione",
+  "在记忆里找一找…":"Cerca nei ricordi…","recently surfaced":"Emersi di recente","最近活跃 ↓":"Attività recente ↓",
+  "选择连接":"Scegli connessione","还没有选择 Ombre 连接":"Nessuna connessione Ombre selezionata","同步记忆卡":"Sincronizza ricordi",
+  "natural recall":"richiamo naturale","让相关旧记忆在聊天前安静浮现":"Mostra con discrezione i ricordi pertinenti prima della chat",
+  "automatic sync":"sincronizzazione automatica","在小房间收尾、打开这里或偶尔聊天前检查变化":"Controlla gli aggiornamenti dopo la stanzetta, all'apertura o prima di alcune chat",
+  "收回去":"Chiudi","Pinned memory":"Ricordo fissato","tags":"etichette","press Enter":"premi Invio",
+  "搜索留影":"Cerca ricordi","抽屉还是空的。以后收好的声音信和其他小东西，会安静放在这里。":"Il cassetto è vuoto. Le lettere vocali e gli altri piccoli ricordi verranno conservati qui.",
+  "留言":"Messaggio","门边的话":"Parole sulla soglia","把话留在门边":"Lascia un messaggio sulla soglia","小房间操作手册":"Manuale della stanzetta",
+  "查看整月足迹":"Visualizza il mese","按日期筛选足迹":"Filtra per data","周期设置":"Impostazioni ciclo",
+  "返回小窝":"Torna alla home","经期":"Mestruazioni","预测经期":"Mestruazioni previste","排卵期":"Periodo fertile",
+  "排卵日":"Giorno dell'ovulazione","有症状":"Con sintomi","记录类型":"Tipo di registrazione","经期记录":"Registro ciclo",
+  "亲密记录":"Momenti insieme","月经":"Mestruazioni","来了":"Iniziato","流量":"Flusso","流量少":"Leggero",
+  "流量中等":"Moderato","流量多":"Abbondante","痛感":"Dolore","轻微痛感":"Lieve","明显痛感":"Moderato",
+  "强烈痛感":"Intenso","症状":"Sintomi","选择症状":"Seleziona sintomi","清除当天经期记录":"Cancella il registro di oggi",
+  "一天可以记录多个时间":"Puoi registrare più orari al giorno","添加亲密时间":"Aggiungi un momento",
+  "kept":"Diario","anyway":"Comunque","打开日记月历":"Apri calendario","筛选日记标签":"Filtra etichette",
+  "全部":"Tutti","light":"quotidiano","thoughts":"pensieri","anchor":"àncora","favorite":"preferiti",
+  "search kept…":"Cerca nel diario…","搜索日记":"Cerca nel diario","写日记":"Scrivi nel diario","返回日记流":"Torna al diario",
+  "Notes":"Note","little words, left for us.":"Piccole parole, lasciate per noi.","a little closer, one note at a time.":"Un po' più vicini, una nota alla volta.",
+  "按日期查询":"Cerca per data","上个月":"Mese precedente","下个月":"Mese successivo",
+  "一":"Lun","二":"Mar","三":"Mer","四":"Gio","五":"Ven","六":"Sab","日":"Dom"
+});
+Object.assign(UI_TRANSLATIONS.en,{
+  "We":"We","Inner":"Inner","We · 我们的称呼":"We · What we call each other",
+  "怎么称呼你":"What should we call you","对方的名字":"Their name","如何称呼 ta":"How to refer to them",
+  "保存称呼":"Save names","Our portraits":"Our portraits","选择图片":"Choose image","恢复默认":"Restore default",
+  "在一起":"Together","从哪一天开始":"Starting date","选择日期":"Choose date",
+  "开始当天算第 1 天，侧栏会按日历日期更新。保存后，其他设备也会读取这个日期。":"The start date is day 1. The sidebar updates each day, and the saved date is shared with your other devices.",
+  "保存日期":"Save date","Sidebar greeting":"Sidebar greeting","轮换方式":"Rotation","按时段":"By time of day",
+  "每行一句，留空使用默认。每天 05:00–12:00 为早晨，12:00–18:00 为白天，18:00–23:00 为晚上；深夜使用通用句。问候语在本次打开期间保持不变。":"Enter one greeting per line; leave blank to use defaults. Morning is 05:00–12:00, day 12:00–18:00, evening 18:00–23:00; the general greeting is used overnight. Greetings stay fixed for this session.",
+  "随机模式只从通用句中抽取；按时段时，自定义通用句也会加入句池。自定义句子不会自动加称呼，可点击下方按钮插入 {你的名字}。":"Random mode selects from general greetings only; time-based mode also includes custom general greetings. Names are not added automatically. Use the button below to insert {你的名字}.",
+  "插入你的名字":"Insert your name","换一句预览":"Preview another","保存问候语":"Save greetings",
+  "Sidebar quote":"Sidebar quote","Show in sidebar":"Show in sidebar","Custom quote":"Custom quote",
+  "Save quote":"Save quote","他的轮廓":"His profile","kept quietly inside":"kept quietly inside",
+  "收好":"Save","已保存 ✓":"Saved ✓","最近浮上来的":"Recently surfaced",
+  "Forever":"Forever","Fragment":"Fragment","新增记忆":"Add memory","连接与同步":"Connect and sync",
+  "在记忆里找一找…":"Search memories…","recently surfaced":"Recently surfaced","最近活跃 ↓":"Recently active ↓",
+  "选择连接":"Choose connection","还没有选择 Ombre 连接":"No Ombre connection selected","同步记忆卡":"Sync memory cards",
+  "natural recall":"natural recall","让相关旧记忆在聊天前安静浮现":"Quietly surface relevant memories before chatting",
+  "automatic sync":"automatic sync","在小房间收尾、打开这里或偶尔聊天前检查变化":"Check for updates after the small room, when opening this page, or before some chats",
+  "收回去":"Close","Pinned memory":"Pinned memory","tags":"tags","press Enter":"press Enter",
+  "搜索留影":"Search keepsakes","抽屉还是空的。以后收好的声音信和其他小东西，会安静放在这里。":"The drawer is empty. Voice letters and other keepsakes will be saved here.",
+  "留言":"Note","门边的话":"Words at the door","把话留在门边":"Leave a note at the door","小房间操作手册":"Small room handbook",
+  "查看整月足迹":"View full month","按日期筛选足迹":"Filter traces by date","周期设置":"Cycle settings",
+  "返回小窝":"Back to home","经期":"Period","预测经期":"Predicted period","排卵期":"Fertile window",
+  "排卵日":"Ovulation day","有症状":"Symptoms recorded","记录类型":"Record type","经期记录":"Period log",
+  "亲密记录":"Intimacy log","月经":"Period","来了":"Started","流量":"Flow","流量少":"Light",
+  "流量中等":"Medium","流量多":"Heavy","痛感":"Pain","轻微痛感":"Mild","明显痛感":"Moderate",
+  "强烈痛感":"Severe","症状":"Symptoms","选择症状":"Select symptoms","清除当天经期记录":"Clear today's period record",
+  "一天可以记录多个时间":"You can record multiple times per day","添加亲密时间":"Add a time",
+  "kept":"Journal","anyway":"Anyway","打开日记月历":"Open journal calendar","筛选日记标签":"Filter journal tags",
+  "全部":"All","light":"everyday","thoughts":"thoughts","anchor":"anchor","favorite":"favorite",
+  "search kept…":"Search journal…","搜索日记":"Search journal","写日记":"Write a journal entry","返回日记流":"Back to journal",
+  "Notes":"Notes","little words, left for us.":"little words, left for us.","a little closer, one note at a time.":"a little closer, one note at a time.",
+  "按日期查询":"Search by date","上个月":"Previous month","下个月":"Next month",
+  "一":"Mon","二":"Tue","三":"Wed","四":"Thu","五":"Fri","六":"Sat","日":"Sun"
+});
+Object.assign(UI_SCOPED_TRANSLATIONS,{"一":".cycle-weekdays,.diary-calendar-week,.wall-calendar-week,.we-calendar-weekdays","二":".cycle-weekdays,.diary-calendar-week,.wall-calendar-week,.we-calendar-weekdays","三":".cycle-weekdays,.diary-calendar-week,.wall-calendar-week,.we-calendar-weekdays","四":".cycle-weekdays,.diary-calendar-week,.wall-calendar-week,.we-calendar-weekdays","五":".cycle-weekdays,.diary-calendar-week,.wall-calendar-week,.we-calendar-weekdays","六":".cycle-weekdays,.diary-calendar-week,.wall-calendar-week,.we-calendar-weekdays","日":".cycle-weekdays,.diary-calendar-week,.wall-calendar-week,.we-calendar-weekdays"});
+Object.assign(UI_TRANSLATIONS.zh,{
+  "A LITTLE VOICE, JUST FOR YOU":"一封只给你的声音信","Morrow的行李":"Morrow 的行李","最近一次摘要":"最近一次摘要",
+  "随身带走最近消息":"随身带走最近消息","从这里开始":"从这里开始","到这里为止":"到这里为止",
+  "正在看看…":"正在看看…","正在整理行李范围…":"正在整理行李范围…","整理好再走":"整理好再走",
+  "把中间的记录收进行李摘要":"把中间的记录收进行李摘要","轻装出发":"轻装出发","只带旧摘要和最近消息":"只带旧摘要和最近消息",
+  "确认换窗":"确认换窗","导出对话":"导出对话","导出范围":"导出范围","当前对话":"当前对话","尚未选择对话":"尚未选择对话",
+  "选择多个对话":"选择多个对话","从历史记录中选择":"从历史记录中选择","包含 think...":"包含 think...","包含图片和附件":"包含图片和附件",
+  "导出格式":"导出格式","导出":"导出","确认恢复":"确认恢复","恢复会替换当前的对话、记忆、设置和附件。开始前会自动保存当前服务器数据。":"恢复会替换当前的对话、记忆、设置和附件。开始前会自动保存当前服务器数据。",
+  "这个备份包含供应商 API Key，请确认文件来源可信。":"这个备份包含供应商 API Key，请确认文件来源可信。",
+  "添加表情":"添加表情","选择表情":"选择表情","✦ 名字":"✦ 名字","其他":"其他","✦ 画面":"✦ 画面","✦ 表达状态":"✦ 表达状态","✦ 专属":"✦ 专属","双方":"双方","加入表情盒":"加入表情盒",
+  "从 RikkaHub 导入":"从 RikkaHub 导入","段思考":"段思考","张图片":"张图片","个新对话":"个新对话",
+  "RikkaHub 没有逐条消息时间。导入后会统一使用文件里的导出时间，不会改动 Morrow 现有对话。":"RikkaHub 没有逐条消息时间。导入后会统一使用文件里的导出时间，不会改动 Morrow 现有对话。",
+  "说点什么…":"说点什么…","preview":"预览","搜索这段对话…":"搜索这段对话…","history":"历史","where we've been":"我们走过的路",
+  "查看归档对话":"查看归档对话","moments":"时光","all our days":"我们一起的日子","在所有聊天里找一句话…":"在所有聊天里找一句话…",
+  "today":"今天","all messages":"所有消息","words together":"一起说过的字","this month":"这个月","little windows":"小小窗口","to that day":"回到那一天","查看整月":"查看整月","saved":"收藏",
+  "A moment, kept":"留住这一刻","A note on the back…":"在背面写一句…","再看看":"再看看","保存留影":"保存留影","留一句话":"留一句话","keepsake":"留影","Leave a note as you look back…":"回望时，留下一句话…","你的留言":"你的留言","放进去":"放进去","made for us":"为我们而设",
+  "Model":"模型","Thinking":"思考","Prompt cache":"提示缓存","Off":"关闭","Context":"上下文","All messages":"所有消息","Image limit":"图片上限","All images":"所有图片","Latest image only":"仅使用最新图片","Tools":"工具","Fold history":"整理历史","No summary":"没有摘要","Continue chat":"继续聊天",
+  "正在整理备份…":"正在整理备份…","正在检查备份…":"正在检查备份…","无法读取备份":"无法读取备份","完整备份已导出":"完整备份已导出","未记录导出时间":"未记录导出时间"
+});
+Object.assign(UI_TRANSLATIONS.it,{
+  "A LITTLE VOICE, JUST FOR YOU":"Una lettera vocale, solo per te","Morrow的行李":"La valigia di Morrow","最近一次摘要":"Ultimo riepilogo",
+  "随身带走最近消息":"Porta con te i messaggi più recenti","从这里开始":"Da qui","到这里为止":"Fino a qui","正在看看…":"Sto dando un'occhiata…","正在整理行李范围…":"Sto preparando la valigia…",
+  "整理好再走":"Riordina prima di partire","把中间的记录收进行李摘要":"Riassumi i messaggi intermedi nella valigia","轻装出发":"Parti leggero","只带旧摘要和最近消息":"Porta solo il riepilogo precedente e i messaggi recenti","确认换窗":"Conferma il nuovo spazio",
+  "导出对话":"Esporta conversazione","导出范围":"Intervallo di esportazione","当前对话":"Conversazione corrente","尚未选择对话":"Nessuna conversazione selezionata","选择多个对话":"Seleziona più conversazioni","从历史记录中选择":"Scegli dalla cronologia","包含 think...":"Includi think...","包含图片和附件":"Includi immagini e allegati","导出格式":"Formato di esportazione","导出":"Esporta","确认恢复":"Conferma ripristino",
+  "恢复会替换当前的对话、记忆、设置和附件。开始前会自动保存当前服务器数据。":"Il ripristino sostituirà conversazioni, ricordi, impostazioni e allegati attuali. I dati del server verranno salvati prima di iniziare.","这个备份包含供应商 API Key，请确认文件来源可信。":"Questo backup contiene chiavi API dei provider. Verifica che il file provenga da una fonte attendibile.",
+  "添加表情":"Aggiungi adesivo","选择表情":"Scegli un adesivo","✦ 名字":"✦ Nome","其他":"Altro","✦ 画面":"✦ Scena","✦ 表达状态":"✦ Espressione","✦ 专属":"✦ Per","双方":"Entrambi","加入表情盒":"Aggiungi alla raccolta","从 RikkaHub 导入":"Importa da RikkaHub",
+  "段思考":" passaggi di ragionamento","张图片":" immagini","个新对话":" nuova conversazione","RikkaHub 没有逐条消息时间。导入后会统一使用文件里的导出时间，不会改动 Morrow 现有对话。":"RikkaHub non registra l'orario di ogni messaggio. Dopo l'importazione verrà usato l'orario di esportazione del file; le conversazioni Morrow esistenti non cambieranno.",
+  "说点什么…":"Scrivi qualcosa…","preview":"Anteprima","搜索这段对话…":"Cerca in questa conversazione…","history":"Cronologia","where we've been":"Il nostro percorso","查看归档对话":"Mostra conversazioni archiviate","moments":"Momenti","all our days":"Tutti i nostri giorni","在所有聊天里找一句话…":"Cerca una frase in tutte le chat…",
+  "today":"oggi","all messages":"tutti i messaggi","words together":"parole insieme","this month":"questo mese","little windows":"piccoli momenti","to that day":"a quel giorno","查看整月":"Mostra il mese intero","saved":"Salvati",
+  "A moment, kept":"Un momento da custodire","A note on the back…":"Una nota sul retro…","再看看":"Riguarda","保存留影":"Salva ricordo","留一句话":"Lascia un messaggio","keepsake":"ricordo","Leave a note as you look back…":"Lascia un messaggio mentre ricordi…","你的留言":"Il tuo messaggio","放进去":"Aggiungi","made for us":"Fatto per noi",
+  "Model":"Modello","Thinking":"Ragionamento","Prompt cache":"Cache del prompt","Off":"Disattivato","Context":"Contesto","All messages":"Tutti i messaggi","Image limit":"Limite immagini","All images":"Tutte le immagini","Latest image only":"Solo l'immagine più recente","Tools":"Strumenti","Fold history":"Riassumi la cronologia","No summary":"Nessun riepilogo","Continue chat":"Continua la chat",
+  "正在整理备份…":"Preparazione del backup…","正在检查备份…":"Verifica del backup…","无法读取备份":"Impossibile leggere il backup","完整备份已导出":"Backup completo esportato","未记录导出时间":"Orario di esportazione non registrato"
+});
+Object.assign(UI_TRANSLATIONS.en,{
+  "A LITTLE VOICE, JUST FOR YOU":"A little voice, just for you","Morrow的行李":"Morrow's suitcase","最近一次摘要":"Latest summary","随身带走最近消息":"Take recent messages along","从这里开始":"From here","到这里为止":"Up to here","正在看看…":"Taking a look…","正在整理行李范围…":"Preparing the suitcase…",
+  "整理好再走":"Tidy up before leaving","把中间的记录收进行李摘要":"Fold the messages in between into a summary","轻装出发":"Travel light","只带旧摘要和最近消息":"Bring only the previous summary and recent messages","确认换窗":"Confirm new conversation",
+  "导出对话":"Export conversation","导出范围":"Export range","当前对话":"Current conversation","尚未选择对话":"No conversation selected","选择多个对话":"Select multiple conversations","从历史记录中选择":"Choose from history","包含 think...":"Include think...","包含图片和附件":"Include images and attachments","导出格式":"Export format","导出":"Export","确认恢复":"Confirm restore",
+  "恢复会替换当前的对话、记忆、设置和附件。开始前会自动保存当前服务器数据。":"Restoring replaces current conversations, memories, settings, and attachments. Current server data is saved automatically first.","这个备份包含供应商 API Key，请确认文件来源可信。":"This backup contains provider API keys. Make sure the file comes from a trusted source.",
+  "添加表情":"Add sticker","选择表情":"Choose a sticker","✦ 名字":"✦ Name","其他":"Other","✦ 画面":"✦ Scene","✦ 表达状态":"✦ Expression","✦ 专属":"✦ For","双方":"Both","加入表情盒":"Add to sticker box","从 RikkaHub 导入":"Import from RikkaHub",
+  "段思考":" reasoning segments","张图片":" images","个新对话":" new conversation","RikkaHub 没有逐条消息时间。导入后会统一使用文件里的导出时间，不会改动 Morrow 现有对话。":"RikkaHub does not provide per-message timestamps. Imported messages use the file's export time; existing Morrow conversations are unchanged.",
+  "说点什么…":"Say something…","preview":"Preview","搜索这段对话…":"Search this conversation…","history":"History","where we've been":"Where we've been","查看归档对话":"View archived conversations","moments":"Moments","all our days":"All our days","在所有聊天里找一句话…":"Find a phrase in all chats…",
+  "today":"today","all messages":"all messages","words together":"words together","this month":"this month","little windows":"little windows","to that day":"to that day","查看整月":"View the full month","saved":"Saved",
+  "A moment, kept":"A moment, kept","A note on the back…":"A note on the back…","再看看":"Take another look","保存留影":"Save keepsake","留一句话":"Leave a note","keepsake":"Keepsake","Leave a note as you look back…":"Leave a note as you look back…","你的留言":"Your note","放进去":"Add","made for us":"Made for us",
+  "Model":"Model","Thinking":"Thinking","Prompt cache":"Prompt cache","Off":"Off","Context":"Context","All messages":"All messages","Image limit":"Image limit","All images":"All images","Latest image only":"Latest image only","Tools":"Tools","Fold history":"Fold history","No summary":"No summary","Continue chat":"Continue chat",
+  "正在整理备份…":"Preparing backup…","正在检查备份…":"Checking backup…","无法读取备份":"Unable to read backup","完整备份已导出":"Full backup exported","未记录导出时间":"Export time not recorded"
+});
+Object.assign(UI_TRANSLATIONS.zh,{
+  "Loading Morrow":"正在打开 Morrow","Just a moment…":"稍等片刻…","A LETTER TO YOURSELF":"写给自己的信",
+  "A little room for today.":"留一间今天的小房间。","Your passphrase":"输入通行短语","Show passphrase":"显示通行短语",
+  "Come in":"进入","JUST FOR YOU":"只为你","Welcome home":"欢迎回家",
+  "listening quietly":"安静地听着","our songs":"我们的歌",
+  "还没有放唱片":"还没有放唱片","从 Together 里选一首吧":"从一起听里选一首吧","从上面选一首吧":"从上面选一首吧",
+  "歌词会轻轻落在这里":"歌词会轻轻落在这里","关闭播放器":"关闭播放器","停下音乐，保留收藏和队列":"停下音乐，保留收藏和队列",
+  "正在读取音乐连接…":"正在读取音乐连接…","粘贴酷狗/网易云的 Cookie":"粘贴酷狗/网易云的 Cookie","连接":"连接",
+  "搜一首歌":"搜一首歌","recently played":"最近播放","还没有一起听过的歌":"还没有一起听过的歌",
+  "打开播放详情":"打开播放详情","正在一起听":"正在一起听","和Morrow一起听":"和 Morrow 一起听",
+  "播放位置":"播放位置","顺序播放":"顺序播放","上一首":"上一首","下一首":"下一首","播放或暂停":"播放或暂停",
+  "当前队列":"当前队列","我们的收藏":"我们的收藏","一起听设置":"一起听设置","收起队列":"收起队列",
+  "歌曲留言":"歌曲留言","notes":"便签","our song":"我们的歌","正在翻歌词…":"正在翻歌词…",
+  "WORDS LEFT WITH THIS SONG":"留给这首歌的话","还没有写下什么":"还没有写下什么","leave a little echo…":"留下一点回声…","发送留言":"发送留言",
+  "available in chat":"可在聊天中使用","只影响日常聊天，不改变小房间。":"只影响日常聊天，不改变小房间。",
+  "NOTES FOR HER FUTURE SELF":"写给未来自己的纸条","future notes":"未来纸条","0 waiting":"等待中：0",
+  "A RIPPLE FROM THE FISH":"来自小鱼的涟漪","2h silence · 75%":"安静 2 小时 · 75%","sleeping":"休息中",
+  "WAKE THE SMALL ROOM":"唤醒小房间","Solid color":"纯色","Upload":"上传","Remove":"移除","Opacity 35%":"不透明度 35%",
+  "search results":"搜索结果","队列还是空的":"队列还是空的","停止和Morrow一起听":"停止和 Morrow 一起听"
+});
+Object.assign(UI_TRANSLATIONS.it,{
+  "Loading Morrow":"Caricamento di Morrow","Just a moment…":"Solo un momento…","A LETTER TO YOURSELF":"UNA LETTERA PER TE",
+  "A little room for today.":"Una piccola stanza per oggi.","Your passphrase":"La tua passphrase","Show passphrase":"Mostra passphrase",
+  "Come in":"Entra","JUST FOR YOU":"SOLO PER TE","Welcome home":"Bentornato a casa",
+  "listening quietly":"in ascolto","our songs":"Le nostre canzoni","还没有放唱片":"Nessun disco in riproduzione",
+  "从 Together 里选一首吧":"Scegli un brano da Insieme","从上面选一首吧":"Scegli un brano qui sopra",
+  "歌词会轻轻落在这里":"I testi appariranno qui","关闭播放器":"Chiudi il lettore","停下音乐，保留收藏和队列":"Interrompi la musica, mantenendo preferiti e coda",
+  "正在读取音乐连接…":"Lettura della connessione musicale…","粘贴酷狗/网易云的 Cookie":"Incolla il cookie di KuGou/NetEase Cloud","连接":"Connetti",
+  "搜一首歌":"Cerca un brano","recently played":"Riprodotti di recente","还没有一起听过的歌":"Non abbiamo ancora ascoltato brani insieme",
+  "打开播放详情":"Apri i dettagli di riproduzione","正在一起听":"In ascolto insieme","和Morrow一起听":"Ascolta con Morrow",
+  "播放位置":"Posizione di riproduzione","顺序播放":"Riproduzione in sequenza","上一首":"Brano precedente","下一首":"Brano successivo","播放或暂停":"Riproduci o metti in pausa",
+  "当前队列":"Coda corrente","我们的收藏":"I nostri preferiti","一起听设置":"Impostazioni di Insieme","收起队列":"Chiudi la coda",
+  "歌曲留言":"Note del brano","notes":"note","our song":"la nostra canzone","正在翻歌词…":"Caricamento del testo…",
+  "WORDS LEFT WITH THIS SONG":"PAROLE LASCIATE CON QUESTA CANZONE","还没有写下什么":"Non hai ancora scritto nulla","leave a little echo…":"Lascia una piccola eco…","发送留言":"Invia nota",
+  "available in chat":"Disponibile nella chat","只影响日常聊天，不改变小房间。":"Influisce solo sulla chat quotidiana, non sulla stanzetta.",
+  "NOTES FOR HER FUTURE SELF":"NOTE PER IL SUO FUTURO","future notes":"note future","0 waiting":"0 in attesa",
+  "A RIPPLE FROM THE FISH":"UN'ONDA DAL PESCE","2h silence · 75%":"2h di silenzio · 75%","sleeping":"in pausa",
+  "WAKE THE SMALL ROOM":"SVEGLIA LA STANZETTA","Solid color":"Colore uniforme","Upload":"Carica","Remove":"Rimuovi","Opacity 35%":"Opacità 35%",
+  "search results":"Risultati di ricerca","队列还是空的":"La coda è vuota","停止和Morrow一起听":"Smetti di ascoltare con Morrow"
+});
+Object.assign(UI_TRANSLATIONS.en,{
+  "Loading Morrow":"Loading Morrow","Just a moment…":"Just a moment…","A LETTER TO YOURSELF":"A LETTER TO YOURSELF",
+  "A little room for today.":"A little room for today.","Your passphrase":"Your passphrase","Show passphrase":"Show passphrase",
+  "Come in":"Come in","JUST FOR YOU":"JUST FOR YOU","Welcome home":"Welcome home",
+  "listening quietly":"listening quietly","our songs":"our songs","还没有放唱片":"No record is playing",
+  "从 Together 里选一首吧":"Choose a song from Together","从上面选一首吧":"Choose a song above",
+  "歌词会轻轻落在这里":"Lyrics will settle here","关闭播放器":"Close player","停下音乐，保留收藏和队列":"Stop the music while keeping favorites and queue",
+  "正在读取音乐连接…":"Loading music connection…","粘贴酷狗/网易云的 Cookie":"Paste a KuGou/NetEase Cloud cookie","连接":"Connect",
+  "搜一首歌":"Search for a song","recently played":"Recently played","还没有一起听过的歌":"No songs have been played together yet",
+  "打开播放详情":"Open playback details","正在一起听":"Listening together","和Morrow一起听":"Listen with Morrow",
+  "播放位置":"Playback position","顺序播放":"Play in order","上一首":"Previous track","下一首":"Next track","播放或暂停":"Play or pause",
+  "当前队列":"Current queue","我们的收藏":"Our favorites","一起听设置":"Together settings","收起队列":"Close queue",
+  "歌曲留言":"Song notes","notes":"Notes","our song":"Our song","正在翻歌词…":"Loading lyrics…",
+  "WORDS LEFT WITH THIS SONG":"WORDS LEFT WITH THIS SONG","还没有写下什么":"Nothing written yet","leave a little echo…":"Leave a little echo…","发送留言":"Send note",
+  "available in chat":"Available in chat","只影响日常聊天，不改变小房间。":"Affects daily chat only, not the small room.",
+  "NOTES FOR HER FUTURE SELF":"NOTES FOR HER FUTURE SELF","future notes":"Future notes","0 waiting":"0 waiting",
+  "A RIPPLE FROM THE FISH":"A RIPPLE FROM THE FISH","2h silence · 75%":"2h silence · 75%","sleeping":"Sleeping",
+  "WAKE THE SMALL ROOM":"WAKE THE SMALL ROOM","Solid color":"Solid color","Upload":"Upload","Remove":"Remove","Opacity 35%":"Opacity 35%",
+  "search results":"Search results","队列还是空的":"The queue is empty","停止和Morrow一起听":"Stop listening with Morrow"
+});
+Object.assign(UI_TRANSLATIONS.it,{
+  "条消息":" messaggi","条记忆":" ricordi","个对话":" conversazioni","个附件":" allegati","段思考":" passaggi di ragionamento","张图片":" immagini","个新对话":" nuova conversazione",
+  "yesterday":"ieri","Yesterday":"Ieri","UNDATED":"Senza data","LETTERS":"Lettere","KEPT CLOSE":"Custodite","PRIVATE DRAWER":"Cassetto privato",
+  "the day's little windows":"I piccoli momenti di oggi","that day's little windows":"I piccoli momenti di quel giorno","latest little windows":"Ultimi momenti",
+  "还没有未来纸条。":"Non ci sono ancora note future.","还没有一起听的记录。下一次并肩听歌，会从这里留下一小段时间。":"Non ci sono ancora ascolti condivisi. Il prossimo momento musicale insieme verrà custodito qui.",
+  "All":"Tutti","Pinned":"Fissati","SEARCH":"RICERCA","PINNED":"FISSATI","队列还是空的":"La coda è vuota"
+});
+Object.assign(UI_TRANSLATIONS.en,{
+  "条消息":" messages","条记忆":" memories","个对话":" conversations","个附件":" attachments","段思考":" reasoning segments","张图片":" images","个新对话":" new conversation",
+  "yesterday":"yesterday","Yesterday":"Yesterday","UNDATED":"Undated","LETTERS":"Letters","KEPT CLOSE":"Kept close","PRIVATE DRAWER":"Private drawer",
+  "the day's little windows":"Today's little windows","that day's little windows":"That day's little windows","latest little windows":"Latest little windows",
+  "还没有未来纸条。":"No future notes yet.","还没有一起听的记录。下一次并肩听歌，会从这里留下一小段时间。":"No shared listening sessions yet. The next time you listen together will be kept here.",
+  "All":"All","Pinned":"Pinned","SEARCH":"SEARCH","PINNED":"PINNED"
+});
+Object.assign(UI_TRANSLATIONS.zh,{
+  "abstract":"摘要","footprint":"足迹","tool":"工具","voice":"语音信","alarm":"提醒","keepsake":"留影","together":"一起听",
+  "voice letters":"声音信","future notes":"未来纸条","还没有声音信。以后收好的声音，会安静放在这里。":"还没有声音信。以后收好的声音，会安静放在这里。",
+  "还没有留影。从聊天里挑几句话，把那一刻留下来。":"还没有留影。从聊天里挑几句话，把那一刻留下来。",
+  "这几页还是空白的。":"这几页还是空白的。","turning the pages…":"正在翻页…"
+});
+Object.assign(UI_TRANSLATIONS.it,{
+  "abstract":"Riepilogo","footprint":"Impronte","tool":"Strumenti","voice":"Lettere vocali","alarm":"Promemoria","keepsake":"Ricordi","together":"Insieme",
+  "voice letters":"Lettere vocali","还没有声音信。以后收好的声音，会安静放在这里。":"Non ci sono ancora lettere vocali. Quelle che conserverai verranno custodite qui.",
+  "还没有留影。从聊天里挑几句话，把那一刻留下来。":"Non ci sono ancora ricordi. Scegli alcune frasi dalla chat per conservare un momento.",
+  "这几页还是空白的。":"Queste pagine sono ancora vuote.","turning the pages…":"Sfoglio le pagine…"
+});
+Object.assign(UI_TRANSLATIONS.en,{
+  "abstract":"Summary","footprint":"Footprints","tool":"Tools","voice":"Voice letters","alarm":"Reminders","keepsake":"Keepsakes","together":"Together",
+  "voice letters":"Voice letters","还没有声音信。以后收好的声音，会安静放在这里。":"No voice letters yet. The ones you keep will rest here.",
+  "还没有留影。从聊天里挑几句话，把那一刻留下来。":"No keepsakes yet. Pick a few lines from a conversation to hold on to a moment.",
+  "这几页还是空白的。":"These pages are still blank.","turning the pages…":"Turning the pages…"
+});
+Object.assign(UI_TRANSLATIONS.it,{"确定删掉「":"Eliminare “","」吗？":"”?","Nothing written on the back":"Non è stato scritto nulla sul retro"});
+Object.assign(UI_TRANSLATIONS.en,{"确定删掉「":"Delete “","」吗？":"”?","Nothing written on the back":"Nothing written on the back"});
+Object.assign(UI_TRANSLATIONS.it,{
+  "GitHub 私有备份仓库连接正常":"Connessione al repository privato GitHub riuscita","RikkaHub 对话已经接回来了":"Conversazione RikkaHub importata",
+  "TTS语音设置已保存":"Impostazioni TTS salvate","一张留影最多放 10 条消息":"Ogni ricordo può contenere al massimo 10 messaggi",
+  "一次最多选 9 张图片":"Puoi selezionare al massimo 9 immagini","主动消息设置已保存":"Impostazioni dei messaggi proattivi salvate",
+  "云端备份已恢复，正在重新载入…":"Backup cloud ripristinato. Ricaricamento…","云端备份已经收好":"Backup cloud salvato",
+  "便签已删除":"Nota eliminata","保存失败":"Salvataggio non riuscito","先从 Together 里选一首歌":"Scegli prima un brano da Insieme",
+  "先写一点想试听的话":"Scrivi prima qualcosa da ascoltare in anteprima","先发条消息再收藏":"Invia prima un messaggio per aggiungerlo ai preferiti",
+  "先填 API URL":"Inserisci prima l'URL API","先填一点内容":"Inserisci prima del testo","先填写服务器 URL":"Inserisci prima l'URL del server",
+  "先打开主动消息":"Attiva prima i messaggi proattivi","先粘贴酷狗/网易云的 Cookie":"Incolla prima il cookie KuGou/NetEase Cloud",
+  "先聊几句，再一起换个窗口":"Scambiamo qualche messaggio prima di aprire una nuova conversazione",
+  "先聊几句，再来整理这段对话":"Scambiamo qualche messaggio prima di riassumere questa conversazione",
+  "先落一点字吧":"Scrivi prima qualche parola","先选一条想留下的消息":"Seleziona prima un messaggio da conservare",
+  "先选择一个目标对话":"Seleziona prima una conversazione obiettivo","先选择目标对话":"Seleziona una conversazione obiettivo",
+  "先选至少一个目标对话":"Seleziona almeno una conversazione obiettivo","取消失败":"Annullamento non riuscito",
+  "名称和 API URL 都要填写":"Inserisci sia il nome sia l'URL API","名称和 URL 都要填写":"Inserisci sia il nome sia l'URL",
+  "周期设置已保存":"Impostazioni del ciclo salvate","唤醒提示已保存":"Prompt di risveglio salvato","唱片收起来了":"Disco riposto",
+  "在一起的日期已保存":"Data di inizio salvata","在一起的日期暂时没有读到，本次保留设备上的日期":"Impossibile leggere la data di inizio; per ora viene mantenuta quella sul dispositivo",
+  "声音信已下载":"Lettera vocale scaricata","声音信能力没有保存好":"Impossibile salvare le impostazioni delle lettere vocali",
+  "声音好了，点播放就能听":"Audio pronto. Premi Riproduci per ascoltare","复制失败":"Copia non riuscita",
+  "头像保存失败，换张小一点的试试":"Impossibile salvare l'avatar. Prova con un'immagine più piccola",
+  "头像已换好":"Avatar aggiornato","完整备份已导出":"Backup completo esportato","对话已删除":"Conversazione eliminata",
+  "对话已导出":"Conversazione esportata","小房间唤醒设置已保存":"Impostazioni di risveglio della stanzetta salvate",
+  "工具设置已保存":"Impostazioni degli strumenti salvate","已保存":"Salvato","已修改（下次发送用这条）":"Modificato (verrà usato al prossimo invio)",
+  "已停止":"Interrotto","已关闭这台设备的主动消息推送":"Notifiche proattive disattivate su questo dispositivo",
+  "已删除":"Eliminato","已删除这条版本":"Versione eliminata","已取消收藏":"Rimosso dai preferiti",
+  "已回到上一份摘要，并暂停这个对话的睡眠整理":"Ripristinato il riepilogo precedente; riepilogo notturno sospeso per questa conversazione",
+  "已复制":"Copiato","已恢复主题渐变":"Sfumatura del tema ripristinata","已恢复纯色背景":"Sfondo a tinta unita ripristinato",
+  "已恢复默认头像":"Avatar predefinito ripristinato","已恢复默认，保存后生效":"Valori predefiniti ripristinati; salva per applicarli",
+  "已收藏":"Aggiunto ai preferiti","已经从刚才的位置续上了":"Conversazione ripresa dal punto precedente",
+  "已经在队列里啦":"È già in coda","已经放到最前面":"Spostato in cima","已获取":"Recuperato",
+  "开发中，待开放":"In sviluppo","当天记录已清除":"Registrazione del giorno eliminata","待办已删除":"Attività eliminata",
+  "手动修订已保存为新版本":"Modifica manuale salvata come nuova versione","拿到了":"Ricevuto",
+  "摘要不能是空白的":"Il riepilogo non può essere vuoto","操作手册已移除":"Manuale rimosso","收好了":"Conservato",
+  "收藏失败":"Impossibile aggiungere ai preferiti","放进接下来的歌里了":"Aggiunto ai prossimi brani",
+  "文案已保存":"Testo salvato","新的摘要已经收好":"Nuovo riepilogo salvato","旧摘要记录已删除":"Riepilogo precedente eliminato",
+  "旧纸条已经丢掉":"Nota precedente eliminata","暂时没能置顶":"Impossibile fissare per ora","标题不能为空":"Il titolo non può essere vuoto",
+  "标题改好了":"Titolo aggiornato","正在恢复备份…":"Ripristino del backup…","正在把唱片放上去…":"Avvio del disco…",
+  "正在把对话接回来…":"Ripristino della conversazione…","正在整理对话…":"Riordino della conversazione…",
+  "恢复完成，正在重新载入…":"Ripristino completato, ricaricamento…","获取中…":"Recupero in corso…",
+  "正在读 RikkaHub 对话…":"Lettura della conversazione RikkaHub…","正在连接 MCP…":"Connessione a MCP…",
+  "正在重新整理摘要…":"Nuova elaborazione del riepilogo…","没拿到模型，手填一个吧":"Nessun modello trovato. Inseriscine uno manualmente",
+  "已改（下次回复读这条）":"Modificato (verrà usato nella prossima risposta)","这条还没存好，等一下再改":"Questo messaggio non è ancora salvato. Riprova tra poco",
+  "装饰文案暂时没有读到，请重新打开侧栏后再试":"Impossibile caricare il testo decorativo. Riapri la barra laterale e riprova",
+  "问候语设置暂时没有读到，本次使用默认问候":"Impossibile caricare i saluti. Per ora verrà usato quello predefinito",
+  "版本刚刚发生了变化，已经重新对齐":"La versione è cambiata; sincronizzazione aggiornata","留影已取下":"Ricordo rimosso",
+  "留言已删除":"Messaggio eliminato","留言放进去了":"Messaggio aggiunto","留言没有删掉":"Impossibile eliminare il messaggio",
+  "留言还没有写":"Scrivi prima un messaggio","睡眠整理设置已保存":"Impostazioni del riepilogo notturno salvate",
+  "称呼已保存":"Nomi salvati","空数据预览中，暂不保存或发送。":"Anteprima di dati vuoti; salvataggio e invio sospesi",
+  "等这次回答收好后再修改":"Attendi il completamento della risposta prima di modificarla",
+  "等这次回答收好后再切换版本":"Attendi il completamento della risposta prima di cambiare versione",
+  "等这次回答收好后再删除":"Attendi il completamento della risposta prima di eliminarla",
+  "等这次回答收好后再留影":"Attendi il completamento della risposta prima di conservare il ricordo",
+  "等这次回答收好后再重新生成":"Attendi il completamento della risposta prima di rigenerare",
+  "系列和标签没有保存好":"Impossibile salvare la raccolta e le etichette","纸条已经收回":"Nota ritirata",
+  "纸条没有删掉":"Impossibile eliminare la nota","纸条没能收回来":"Impossibile ritirare la nota",
+  "经期记录暂时没读到":"Impossibile caricare temporaneamente le registrazioni del ciclo",
+  "给供应商起个名字吧":"Assegna un nome al fornitore","背景图已更新":"Immagine di sfondo aggiornata",
+  "自动识图设置已保存":"Impostazioni di descrizione automatica immagini salvate","行李带好了，我们在新窗口继续":"Pronto per ripartire: continuiamo in una nuova conversazione",
+  "表情包能力没有保存好":"Impossibile salvare le impostazioni degli adesivi","记忆内容不能为空":"Il ricordo non può essere vuoto",
+  "还没有选择对话":"Nessuna conversazione selezionata","这一刻已经留下来了":"Momento conservato","这一页不能是空白的":"Questa pagina non può essere vuota",
+  "这一页已删除":"Pagina eliminata","这一页收好了":"Pagina conservata","这一页改好了":"Pagina aggiornata",
+  "这个模型已经加过了":"Questo modello è già stato aggiunto","这份摘要已经回到原来的位置":"Riepilogo ripristinato nella posizione originale",
+  "这句话已经留在照片里了":"Frase aggiunta alla foto","这句话已经留过影了":"Questa frase è già stata conservata",
+  "这张唱片的音源断开了，换一首试试":"Sorgente audio non disponibile. Prova un altro brano",
+  "这张留影没有删掉":"Impossibile eliminare il ricordo","这条消息还没有收好":"Messaggio non ancora conservato",
+  "这段记忆重新浮上来了":"Ricordo riemerso","这里只能发图片、表情和 txt/md 文本":"Puoi inviare solo immagini, adesivi e file di testo txt/md",
+  "选一个时间吧":"Scegli un orario","问候语已保存":"Saluto salvato","背景图已更新":"Immagine di sfondo aggiornata",
+  "背景图保存失败，换张小一点的试试":"Impossibile salvare lo sfondo. Prova con un'immagine più piccola",
+  "音乐账号连接可能过期了，重新连接后再试":"La connessione musicale potrebbe essere scaduta. Ricollegati e riprova",
+  "音源提前断开，正在悄悄续上…":"Sorgente audio interrotta; riconnessione…"
+});
+Object.assign(UI_TRANSLATIONS.en,{
+  "GitHub 私有备份仓库连接正常":"Connected to the private GitHub backup repository","RikkaHub 对话已经接回来了":"RikkaHub conversation imported",
+  "TTS语音设置已保存":"TTS settings saved","一张留影最多放 10 条消息":"A keepsake can contain up to 10 messages",
+  "一次最多选 9 张图片":"Select up to 9 images at a time","主动消息设置已保存":"Proactive message settings saved",
+  "云端备份已恢复，正在重新载入…":"Cloud backup restored. Reloading…","云端备份已经收好":"Cloud backup saved",
+  "便签已删除":"Note deleted","保存失败":"Save failed","先从 Together 里选一首歌":"Choose a song from Together first",
+  "先写一点想试听的话":"Write something to preview first","先发条消息再收藏":"Send a message before saving it",
+  "先填 API URL":"Enter the API URL first","先填一点内容":"Enter some text first","先填写服务器 URL":"Enter the server URL first",
+  "先打开主动消息":"Enable proactive messages first","先粘贴酷狗/网易云的 Cookie":"Paste the KuGou/NetEase Cloud cookie first",
+  "先聊几句，再一起换个窗口":"Exchange a few messages before starting a new conversation",
+  "先聊几句，再来整理这段对话":"Exchange a few messages before summarizing this conversation",
+  "先落一点字吧":"Write something first","先选一条想留下的消息":"Choose a message to keep first",
+  "先选择一个目标对话":"Choose a target conversation first","先选择目标对话":"Choose a target conversation",
+  "先选至少一个目标对话":"Choose at least one target conversation","取消失败":"Unable to cancel",
+  "名称和 API URL 都要填写":"Enter both a name and an API URL","名称和 URL 都要填写":"Enter both a name and a URL",
+  "周期设置已保存":"Cycle settings saved","唤醒提示已保存":"Wake prompt saved","唱片收起来了":"Record put away",
+  "在一起的日期已保存":"Start date saved","在一起的日期暂时没有读到，本次保留设备上的日期":"Couldn't load the start date; keeping the date on this device for now",
+  "声音信已下载":"Voice letter downloaded","声音信能力没有保存好":"Couldn't save voice letter settings",
+  "声音好了，点播放就能听":"Audio is ready. Press Play to listen","复制失败":"Copy failed",
+  "头像保存失败，换张小一点的试试":"Couldn't save the avatar. Try a smaller image","头像已换好":"Avatar updated",
+  "完整备份已导出":"Full backup exported","对话已删除":"Conversation deleted","对话已导出":"Conversation exported",
+  "小房间唤醒设置已保存":"Small room wake-up settings saved","工具设置已保存":"Tool settings saved","已保存":"Saved",
+  "已修改（下次发送用这条）":"Edited (will be used next time)","已改（下次回复读这条）":"Edited (will be used in the next reply)","已停止":"Stopped",
+  "已关闭这台设备的主动消息推送":"Proactive notifications turned off on this device","已删除":"Deleted","已删除这条版本":"Version deleted",
+  "已取消收藏":"Removed from favorites","已回到上一份摘要，并暂停这个对话的睡眠整理":"Previous summary restored; sleep summaries paused for this conversation",
+  "已复制":"Copied","已恢复主题渐变":"Theme gradient restored","已恢复纯色背景":"Solid background restored",
+  "已恢复默认头像":"Default avatar restored","已恢复默认，保存后生效":"Defaults restored; save to apply","已收藏":"Saved to favorites",
+  "已经从刚才的位置续上了":"Conversation resumed from where you left off","已经在队列里啦":"Already in the queue",
+  "已经放到最前面":"Moved to the top","已获取":"Fetched","开发中，待开放":"In development","当天记录已清除":"Today's record cleared",
+  "待办已删除":"Task deleted","手动修订已保存为新版本":"Manual revision saved as a new version","拿到了":"Received",
+  "摘要不能是空白的":"The summary can't be empty","操作手册已移除":"Handbook removed","收好了":"Saved",
+  "收藏失败":"Couldn't save to favorites","放进接下来的歌里了":"Added to the upcoming songs","文案已保存":"Text saved",
+  "新的摘要已经收好":"New summary saved","旧摘要记录已删除":"Previous summary deleted","旧纸条已经丢掉":"Old note discarded",
+  "暂时没能置顶":"Couldn't pin it just now","标题不能为空":"Title can't be empty","标题改好了":"Title updated",
+  "正在恢复备份…":"Restoring backup…","恢复完成，正在重新载入…":"Restore complete. Reloading…","获取中…":"Fetching…",
+  "这条还没存好，等一下再改":"This message isn't saved yet. Try again in a moment",
+  "装饰文案暂时没有读到，请重新打开侧栏后再试":"Couldn't load the decorative text. Reopen the sidebar and try again",
+  "问候语设置暂时没有读到，本次使用默认问候":"Couldn't load greeting settings; using the default greeting for now",
+  "正在把唱片放上去…":"Loading the record…","正在把对话接回来…":"Restoring conversation…",
+  "正在整理对话…":"Organizing conversation…","正在读 RikkaHub 对话…":"Reading RikkaHub conversation…",
+  "正在连接 MCP…":"Connecting to MCP…","正在重新整理摘要…":"Rebuilding summary…",
+  "没拿到模型，手填一个吧":"No models found. Enter one manually","版本刚刚发生了变化，已经重新对齐":"The version changed; everything has been resynchronized",
+  "留影已取下":"Keepsake removed","留言已删除":"Message deleted","留言放进去了":"Message added",
+  "留言没有删掉":"Couldn't delete the message","留言还没有写":"Write a message first",
+  "睡眠整理设置已保存":"Sleep summary settings saved","称呼已保存":"Names saved",
+  "空数据预览中，暂不保存或发送。":"Previewing empty data; saving and sending are paused.",
+  "等这次回答收好后再修改":"Wait for the current response to finish before editing",
+  "等这次回答收好后再切换版本":"Wait for the current response to finish before switching versions",
+  "等这次回答收好后再删除":"Wait for the current response to finish before deleting",
+  "等这次回答收好后再留影":"Wait for the current response to finish before saving a keepsake",
+  "等这次回答收好后再重新生成":"Wait for the current response to finish before regenerating",
+  "系列和标签没有保存好":"Couldn't save collections and tags","纸条已经收回":"Note withdrawn",
+  "纸条没有删掉":"Couldn't delete the note","纸条没能收回来":"Couldn't withdraw the note",
+  "经期记录暂时没读到":"Couldn't load cycle records","给供应商起个名字吧":"Give the provider a name",
+  "背景图已更新":"Background image updated","自动识图设置已保存":"Automatic image description settings saved",
+  "行李带好了，我们在新窗口继续":"All packed. Let's continue in a new conversation",
+  "表情包能力没有保存好":"Couldn't save sticker settings","记忆内容不能为空":"Memory content can't be empty",
+  "还没有选择对话":"No conversation selected","这一刻已经留下来了":"Moment saved","这一页不能是空白的":"This page can't be empty",
+  "这一页已删除":"Page deleted","这一页收好了":"Page saved","这一页改好了":"Page updated",
+  "这个模型已经加过了":"This model has already been added","这份摘要已经回到原来的位置":"Summary restored to its original position",
+  "这句话已经留在照片里了":"This line is already in the photo","这句话已经留过影了":"This line has already been saved as a keepsake",
+  "这张唱片的音源断开了，换一首试试":"Audio source disconnected. Try another track",
+  "这张留影没有删掉":"Couldn't delete the keepsake","这条消息还没有收好":"This message hasn't been saved yet",
+  "这段记忆重新浮上来了":"Memory resurfaced","这里只能发图片、表情和 txt/md 文本":"Only images, stickers, and txt/md files can be sent",
+  "选一个时间吧":"Choose a time","问候语已保存":"Greeting saved",
+  "背景图保存失败，换张小一点的试试":"Couldn't save the background. Try a smaller image",
+  "音乐账号连接可能过期了，重新连接后再试":"The music connection may have expired. Reconnect and try again",
+  "音源提前断开，正在悄悄续上…":"Audio source disconnected; reconnecting…"
+});
+const uiTextNodeState=new WeakMap(),uiAttributeState=new WeakMap();
+const uiLocaleRefreshers=[];
+function uiLanguage(){
+  const saved=localStorage.getItem(UI_LANGUAGE_KEY);
+  return saved==="it"||saved==="en"?saved:"zh";
+}
+function uiLocale(){return uiLanguage()==="it"?"it-IT":uiLanguage()==="en"?"en-US":"zh-CN";}
+function uiDateLabel(value,options={month:"short",day:"numeric"}){
+  const raw=String(value||""),date=/^\d{4}-\d{2}-\d{2}$/.test(raw)?parseDateKey(raw):new Date(raw.replace(" ","T"));
+  return Number.isNaN(date.getTime())?raw:date.toLocaleDateString(uiLocale(),options);
+}
+function uiDateTimeLabel(value,options={month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}){
+  const date=new Date(String(value||"").replace(" ","T"));
+  return Number.isNaN(date.getTime())?String(value||""):date.toLocaleString(uiLocale(),options);
+}
+function uiTextShouldSkip(node){
+  const parent=node.parentElement;
+  if(parent&&(["musicDetailTitle","musicSheetSong"].includes(parent.id)&&node.nodeValue.trim()==="还没有放唱片"||
+    ["musicDetailArtist","musicSheetArtist"].includes(parent.id)&&["从 Together 里选一首吧","从上面选一首吧"].includes(node.nodeValue.trim())||
+    parent.classList.contains("music-note-empty")&&["正在翻歌词…","还没有写下什么"].includes(node.nodeValue.trim())||
+    parent.classList.contains("diary-empty")&&["这几页还是空白的。","turning the pages…"].includes(node.nodeValue.trim())))return false;
+  return !parent||!!parent.closest('script,style,textarea,input,select,[contenteditable="true"],#log,#modelName,#dailyModelName,#provModels,#deleteSessionName,#todoDeleteText,.todo-text,.task-text,.study-handbook-file-name,.keepsake-comment-text,.model-name,.model-id,.pname,.pn,.mp-model,.item-model-name,[data-model-name],#noteReaderBody,.note-reading-body,.notes-preview-body,.wall-body,.music-note-body,.music-row-title,.music-row-artist,.music-title,.music-artist,.listening-archive-copy,.keepsake-face,.keepsake-window,.keepsake-caption,#voiceTranscript,#keepsakeComposePreview,#keepsakeReplyPreview,#prevBody,#histBody,#favBody,#momentsResults,#windowSummaryText,#importPreviewFile,#rikkahubPreviewName,#entriesList,#memRecentList,#memRecentDetailText,#ombreCards,#ombreDetailText,#diaryStream,#diaryPaper,#diaryReplyPreview,#diaryEntryActionPreview,#cycleAssistantReplyText,#mainNavPostcard,#greeting,#greetingPreview,.alarm-note-body,.alarm-note-source,[data-no-translate]');
+}
+function uiAttributeShouldSkip(element){
+  return !!element.closest('script,style,#log,#modelName,#dailyModelName,#provModels,#deleteSessionName,#todoDeleteText,.todo-text,.task-text,.study-handbook-file-name,.keepsake-comment-text,.model-name,.model-id,.pname,.pn,.mp-model,.item-model-name,[data-model-name],#noteReaderBody,.note-reading-body,.notes-preview-body,.wall-body,.music-note-body,.music-row-title,.music-row-artist,.music-title,.music-artist,.listening-archive-copy,.keepsake-face,.keepsake-window,.keepsake-caption,#voiceTranscript,#keepsakeComposePreview,#keepsakeReplyPreview,#prevBody,#histBody,#favBody,#momentsResults,#windowSummaryText,#importPreviewFile,#rikkahubPreviewName,#entriesList,#memRecentList,#memRecentDetailText,#ombreCards,#ombreDetailText,#diaryStream,#diaryPaper,#diaryReplyPreview,#diaryEntryActionPreview,#cycleAssistantReplyText,#mainNavPostcard,#greeting,#greetingPreview,.alarm-note-body,.alarm-note-source,[data-no-translate]');
+}
+function uiTranslateValue(source,context){
+  const scoped=UI_SCOPED_TRANSLATIONS[source.trim()];
+  if(scoped&&(!context||!context.closest(scoped)))return source;
+  const language=uiLanguage(),value=source.trim();
+  let translation=UI_TRANSLATIONS[language]?.[value];
+  if(translation===undefined&&context?.closest("#histSelectCount")){
+    const match=value.match(/^已选择 (\d+) 个对话$/);
+    if(match)translation=language==="it"?`${match[1]} conversazioni selezionate`:language==="en"?`${match[1]} conversations selected`:`已选择 ${match[1]} 个对话`;
+  }
+  if(translation===undefined&&context?.closest("#keepsakeSelectCount")){
+    const match=value.match(/^已选择 (\d+) 条$/);
+    if(match)translation=language==="zh"?`已选择 ${match[1]} 条`:language==="it"?`${match[1]} selezionati`:`${match[1]} selected`;
+  }
+  if(translation===undefined&&context?.closest("#alarmState")){
+    const match=value.match(/^(\d+) waiting$/);
+    if(match)translation=language==="zh"?`等待中：${match[1]}`:language==="it"?`${match[1]} in attesa`:`${match[1]} waiting`;
+  }
+  if(translation===undefined&&context?.closest(".listening-archive-more")){
+    if(value==="收起")translation=language==="zh"?"收起":language==="it"?"Mostra meno":"Show less";
+    else{
+      const match=value.match(/^还有 (\d+) 首$/);
+      if(match)translation=language==="zh"?`还有 ${match[1]} 首`:language==="it"?`Altri ${match[1]} brani`:`${match[1]} more tracks`;
+    }
+  }
+  if(translation===undefined&&context?.id==="toast"){
+    const prefixes={
+      "保存失败：":{it:"Salvataggio non riuscito: ",en:"Save failed: "},
+      "获取失败：":{it:"Recupero non riuscito: ",en:"Fetch failed: "},
+      "连接失败：":{it:"Connessione non riuscita: ",en:"Connection failed: "},
+      "附件上传失败：":{it:"Caricamento allegato non riuscito: ",en:"Attachment upload failed: "},
+      "已加 ":{it:"Aggiunto ",en:"Added "},
+      "已切到":{it:"Passato a ",en:"Switched to "},
+      "已切换为":{it:"Impostato su ",en:"Changed to "}
+    };
+    for(const [prefix,labels] of Object.entries(prefixes)){
+      if(value.startsWith(prefix)){translation=(language==="zh"?prefix:labels[language])+value.slice(prefix.length);break;}
+    }
+    if(translation===undefined){
+      const compressed=value.match(/^已经把前面的 (\d+) 条记录折进小本本了$/);
+      if(compressed)translation=language==="it"?`Ho raccolto le ${compressed[1]} voci precedenti nel taccuino`:language==="en"?`Summarized the previous ${compressed[1]} entries in the notebook`:value;
+    }
+    if(translation===undefined){
+      const song=value.match(/^Morrow把《(.*)》放进接下来的歌里了$/);
+      if(song)translation=language==="it"?`Morrow ha aggiunto «${song[1]}» alla coda`:language==="en"?`Morrow added “${song[1]}” to the queue`:value;
+    }
+    if(translation===undefined&&value.endsWith("闹钟设置已保存")){
+      const name=value.slice(0,-"闹钟设置已保存".length);
+      translation=language==="it"?`${name}: impostazioni promemoria salvate`:language==="en"?`${name}'s alarm settings saved`:value;
+    }
+  }
+  if(translation===undefined&&context?.closest("#wallNoteCount")){
+    const match=value.match(/^(\d+) (notes?)$/);
+    if(match)translation=language==="zh"?`${match[1]} 条便签`:language==="it"?`${match[1]} ${match[1]==="1"?"nota":"note"}`:`${match[1]} ${match[1]==="1"?"note":"notes"}`;
+  }
+  if(translation===undefined&&context?.closest("#momentsPhotoCount")){
+    const match=value.match(/^(\d+) photos$/);
+    if(match)translation=language==="zh"?`${match[1]} 张照片`:language==="it"?`${match[1]} foto`:`${match[1]} photos`;
+  }
+  if(translation===undefined&&context?.closest("#studyHandbookCount")){
+    const match=value.match(/^(\d+) \/ 12 files$/);
+    if(match)translation=language==="zh"?`${match[1]} / 12 个文件`:language==="it"?`${match[1]} / 12 file`:`${match[1]} / 12 files`;
+  }
+  return translation===undefined?source:source.replace(source.trim(),translation);
+}
+function uiTranslateTextNode(node){
+  if(uiTextShouldSkip(node))return;
+  const current=node.nodeValue,previous=uiTextNodeState.get(node);
+  const source=previous&&current===previous.output?previous.source:current;
+  const output=uiTranslateValue(source,node.parentElement);
+  if(current!==output)node.nodeValue=output;
+  uiTextNodeState.set(node,{source,output});
+}
+function uiTranslateAttribute(element,name){
+  if(uiAttributeShouldSkip(element))return;
+  let state=uiAttributeState.get(element);
+  if(!state){state=new Map();uiAttributeState.set(element,state);}
+  const current=element.getAttribute(name),previous=state.get(name);
+  if(current===null)return;
+  const source=previous&&current===previous.output?previous.source:current;
+  const output=uiTranslateValue(source,element);
+  if(current!==output)element.setAttribute(name,output);
+  state.set(name,{source,output});
+}
+function uiTranslateTree(root){
+  if(root.nodeType===Node.TEXT_NODE){uiTranslateTextNode(root);return;}
+  if(root.nodeType!==Node.ELEMENT_NODE&&root.nodeType!==Node.DOCUMENT_NODE)return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode())uiTranslateTextNode(walker.currentNode);
+  if(root.nodeType===Node.ELEMENT_NODE){
+    ["placeholder","title","aria-label","alt"].forEach(name=>uiTranslateAttribute(root,name));
+  }
+  root.querySelectorAll?.("*").forEach(element=>{
+    ["placeholder","title","aria-label","alt"].forEach(name=>uiTranslateAttribute(element,name));
+  });
+}
+function setUiLanguage(language,save=true){
+  const selected=language==="it"||language==="en"?language:"zh";
+  if(save)localStorage.setItem(UI_LANGUAGE_KEY,selected);
+  document.documentElement.lang=selected==="zh"?"zh-CN":selected;
+  const selector=$("#uiLanguage");if(selector)selector.value=selected;
+  uiTranslateTree(document.body);
+  if(save)uiLocaleRefreshers.forEach(refresh=>refresh());
+}
+$("#uiLanguage").value=uiLanguage();
+$("#uiLanguage").onchange=event=>setUiLanguage(event.target.value);
+setUiLanguage(uiLanguage(),false);
+new MutationObserver(records=>records.forEach(record=>{
+  if(record.type==="characterData")uiTranslateTextNode(record.target);
+  else if(record.type==="attributes")uiTranslateAttribute(record.target,record.attributeName);
+  else record.addedNodes.forEach(node=>uiTranslateTree(node));
+})).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label","alt"]});
 let sessionId=null;
 let UI_EMPTY_PREVIEW=false;
 const api=(p,o={})=>fetch(p,{headers:{"Content-Type":"application/json"},...o});
@@ -5141,7 +5943,7 @@ function setMainNavigationGroup(group,open){
 }
 function renderMainNavigationIdentity(){
   $("#mainNavNames").textContent=(hasUserName()?userName():"You")+" & "+assistantName();
-  $("#mainNavTogether").textContent=togetherDays()+" days together";
+  $("#mainNavTogether").textContent=togetherDaysLabel();
   [["#mainNavUserAvatar","dailyUserAvatar",hasUserName()?userName():"You"],
    ["#mainNavAssistantAvatar","dailyAssistantAvatar",assistantName()]].forEach(([selector,key,name])=>{
     const avatar=$(selector);
@@ -5554,7 +6356,15 @@ function togetherDays(start=TOGETHER_DATE||legacyTogetherDate(),now=new Date()){
   if(Number.isNaN(first.getTime()))return 0;
   return Math.max(0,Math.round((today-first)/86400000)+1);
 }
-function previewTogether(){ $("#togetherPreview").textContent="在一起的第 "+togetherDays($("#togetherDate").value)+" 天";$("#weDateText").textContent=$("#togetherDate").value||"选择日期";}
+function togetherDaysLabel(days=togetherDays()){
+  return uiLanguage()==="it"?`${days} giorni insieme`:uiLanguage()==="en"?`${days} days together`:`在一起 ${days} 天`;
+}
+function previewTogether(){
+  const value=$("#togetherDate").value,date=value?parseDateKey(value):null;
+  const dateLabel=date&&!Number.isNaN(date.getTime())?date.toLocaleDateString(uiLocale(),{year:"numeric",month:"long",day:"numeric"}):"选择日期";
+  $("#togetherPreview").textContent=uiLanguage()==="it"?`Giorno ${togetherDays(value)} insieme`:uiLanguage()==="en"?`Day ${togetherDays(value)} together`:`在一起的第 ${togetherDays(value)} 天`;
+  $("#weDateText").textContent=dateLabel;
+}
 async function loadTogetherDate(){
   if(togetherLoaded)return;
   try{const r=await api("/api/together-date");if(!r.ok)throw new Error();TOGETHER_DATE=(await r.json()).date;togetherLoaded=true;
@@ -5641,8 +6451,8 @@ $("#weDateOpen").onclick=()=>{
 };
 function tickClock(){
   const d=new Date();
-  $("#mainNavTogether").textContent=togetherDays()+" days together";
-  const date=d.toLocaleDateString("en-US",{month:"short",day:"numeric",weekday:"short"});
+  $("#mainNavTogether").textContent=togetherDaysLabel();
+  const date=d.toLocaleDateString(uiLocale(),{month:"short",day:"numeric",weekday:"short"});
   $("#dateLine").textContent=date+(homeWeatherText?" · "+homeWeatherText:"");
 }
 setInterval(()=>{if($("#mainNavPage").classList.contains("open"))tickClock();},60*1000);
@@ -5661,7 +6471,7 @@ async function loadDiaryHomeStatus(){
     const today=new Date(),todayKey=localDateKey(today),yesterdayKey=localDateKey(addCycleDays(today,-1));
     if(day===todayKey)label.textContent="today";
     else if(day===yesterdayKey)label.textContent="yesterday";
-    else label.textContent=new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric"}).format(parseDateKey(day));
+    else label.textContent=new Intl.DateTimeFormat(uiLocale(),{month:"short",day:"numeric"}).format(parseDateKey(day));
   }catch{label.textContent="blank";}
 }
 
@@ -5741,8 +6551,8 @@ function renderCycleCalendar(){
 }
 function selectedCycleRecord(){return (cycleData.records||[]).find(r=>r.record_date===cycleSelected)||{record_date:cycleSelected,menstruation:null,flow:0,pain:0,symptoms:[]};}
 function renderCycleDetails(){
-  const date=parseDateKey(cycleSelected),record=selectedCycleRecord(),weekday="日一二三四五六"[date.getDay()];
-  $("#cycleSelectedDate").textContent=(date.getMonth()+1)+"月"+date.getDate()+"日 · 周"+weekday;
+  const date=parseDateKey(cycleSelected),record=selectedCycleRecord();
+  $("#cycleSelectedDate").textContent=date.toLocaleDateString(uiLocale(),{month:"long",day:"numeric",weekday:"long"});
   const periodMode=cycleRecordMode==="period";$("#cyclePeriodView").hidden=!periodMode;$("#cycleIntimacyView").hidden=periodMode;
   $("#cyclePanelTitle").textContent=periodMode?"经期记录":"亲密记录";
   $("#cyclePeriodTab").classList.toggle("on",periodMode);$("#cycleIntimacyTab").classList.toggle("on",!periodMode);
@@ -5806,12 +6616,13 @@ const diaryDay=value=>diaryStamp(value).slice(0,10);
 const diaryTime=value=>diaryStamp(value).slice(11,16);
 function diaryDateLabel(key){
   const today=localDateKey(new Date()),yesterday=localDateKey(addCycleDays(new Date(),-1));
-  const parts=key.split("-").map(Number),plain=parts[1]+"月"+parts[2]+"日";
-  return key===today?"今天 · "+plain:key===yesterday?"昨天 · "+plain:plain;
+  const plain=uiDateLabel(key);
+  if(key===today)return uiLanguage()==="zh"?"今天 · "+plain:uiLanguage()==="it"?"oggi · "+plain:"Today · "+plain;
+  if(key===yesterday)return uiLanguage()==="zh"?"昨天 · "+plain:uiLanguage()==="it"?"ieri · "+plain:"Yesterday · "+plain;
+  return plain;
 }
 function diaryFullStamp(value){
-  const stamp=diaryStamp(value),p=stamp.slice(0,10).split("-").map(Number);
-  return p[0]+"年"+p[1]+"月"+p[2]+"日 · "+stamp.slice(11,16);
+  return uiDateLabel(diaryDay(value),{year:"numeric",month:"long",day:"numeric"})+" · "+diaryTime(value);
 }
 function diaryAuthorColor(author){return author==="assistant"?"var(--diary-assistant)":"var(--diary-user)";}
 function diaryTagMarkup(tag){return '<span class="diary-tag tag-'+tag+'">'+escHtml(DIARY_TAGS[tag]||tag)+'</span>';}
@@ -6225,11 +7036,11 @@ $("#todoDoneHead").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefau
 /* ---------- 便签墙 ---------- */
 function formatNoteStamp(value){
   const day=String(value||"").slice(0,10),date=parseDateKey(day);
-  return Number.isNaN(date.getTime())?"":date.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+  return Number.isNaN(date.getTime())?"":date.toLocaleDateString(uiLocale(),{month:"short",day:"numeric",year:"numeric"});
 }
 function noteAuthor(note){return note.author==="user"?userName():assistantName();}
 function noteMonth(value){const match=String(value||"").match(/^(\d{4}-\d{2})/);return match?match[1]:"undated";}
-function noteMonthLabel(month){if(month==="undated")return "Undated";const date=parseDateKey(month+"-01");return date.toLocaleDateString("en-US",{month:"long",year:"numeric"});}
+function noteMonthLabel(month){if(month==="undated")return "Undated";const date=parseDateKey(month+"-01");return date.toLocaleDateString(uiLocale(),{month:"long",year:"numeric"});}
 let latestNavNote=null,notesEntryOpen=false,notesLoadVersion=0;
 const locallyReadNotes=new Set(),wallNotesById=new Map();
 let wallSelectedDate="",wallCalendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),wallCalendarDays=new Set();
@@ -6441,18 +7252,17 @@ function updateToBottom(){
 $("#log").addEventListener("scroll",updateToBottom,{passive:true});
 toBottomBtn.onclick=()=>scrollDown(true);
 // today → just HH:MM；过去的日子 → "Jul 17 · 18:50"
-const MONTH_ABBR=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function fmtTime(ts){const t=ts?new Date(ts.replace(" ","T")):new Date(),now=new Date();
   const hm=t.toTimeString().slice(0,5);
   const sameDay=t.getFullYear()===now.getFullYear()&&t.getMonth()===now.getMonth()&&t.getDate()===now.getDate();
-  return sameDay?hm:MONTH_ABBR[t.getMonth()]+" "+t.getDate()+" · "+hm;}
+  return sameDay?hm:t.toLocaleDateString(uiLocale(),{month:"short",day:"numeric"})+" · "+hm;}
 const CHAT_PAUSE_MS=4*60*60*1000;
 function chatMessageDate(wrap){const raw=wrap?._ts;if(!raw)return null;const value=new Date(String(raw).replace(" ","T"));return Number.isNaN(value.getTime())?null:value;}
 function dailyDividerLabel(current,previous){
   const sameDay=current.getFullYear()===previous.getFullYear()&&current.getMonth()===previous.getMonth()&&current.getDate()===previous.getDate();
   if(sameDay)return current.toTimeString().slice(0,5);
-  const weekday=current.toLocaleDateString("en-US",{weekday:"long"}),year=current.getFullYear()===new Date().getFullYear()?"":" · "+current.getFullYear();
-  return MONTH_ABBR[current.getMonth()]+" "+current.getDate()+year+" · "+weekday;
+  const weekday=current.toLocaleDateString(uiLocale(),{weekday:"long"}),year=current.getFullYear()===new Date().getFullYear()?"":" · "+current.getFullYear();
+  return current.toLocaleDateString(uiLocale(),{month:"short",day:"numeric"})+year+" · "+weekday;
 }
 function refreshDailyTimeDividers(){
   const log=$("#log");if(!log)return;log.querySelectorAll(".daily-time-divider").forEach(el=>el.remove());
@@ -7335,7 +8145,7 @@ function localKeepsakeSnapshot(){return [...$("#log").querySelectorAll(".msg")].
 }));}
 function keepsakeNookMarkup(item,detail=false){const bubble=document.createElement("div");bubble.className="keepsake-bubble "+(item.role==="user"?"user":"assistant");const text=String(item.content||"").trim(),textEl=document.createElement("div");textEl.className="keepsake-bubble-text";textEl.textContent=detail||item.role==="user"?text:(text.length>135?text.slice(0,135)+"…":text);if(text)bubble.appendChild(textEl);const marks=[];(item.attachments||[]).forEach(a=>{if((a.type==="sticker"||a.type==="image")&&a.url){const img=document.createElement("img");img.className="keepsake-media-thumb";img.src=a.url;img.alt=a.sticker_name||a.name||(a.type==="sticker"?"表情":"图片");bubble.appendChild(img);}else if(a.type==="text")marks.push("附件");});(item.artifacts||[]).forEach(a=>{if(a.type!=="voice_letter")return;const chip=document.createElement("div");chip.className="keepsake-voice-chip";const title=a.source_payload?.title||a.source_payload?.subject||"一封声音信";chip.textContent="✦ "+title+(detail&&a.visible_text?"\n"+a.visible_text:"");bubble.appendChild(chip);});if(marks.length){const mark=document.createElement("div");mark.className="keepsake-media-mark";mark.textContent="［"+marks.join(" · ")+"］";bubble.appendChild(mark);}return bubble;}
 function keepsakePreviewMessages(snapshot){const items=Array.isArray(snapshot)?snapshot:[],user=items.find(item=>item.role==="user"),assistant=items.find(item=>item.role==="assistant");if(user&&assistant)return items.filter(item=>item===user||item===assistant);return items.slice(0,2);}
-function makeKeepsakePhoto(item,preview=false){const photo=document.createElement("button");photo.type="button";photo.className="keepsake-photo";photo.classList.toggle("favorite",!!item.favorite);if(item.favorite){const pin=document.createElement("span");pin.className="keepsake-pin";pin.setAttribute("aria-hidden","true");photo.appendChild(pin);}const windowEl=document.createElement("div"),visible=preview?(item.snapshot||[]):keepsakePreviewMessages(item.snapshot);windowEl.className="keepsake-window"+(visible.some(message=>message.role==="user")&&visible.some(message=>message.role==="assistant")?" conversation":"");visible.forEach(message=>windowEl.appendChild(keepsakeNookMarkup(message)));const caption=document.createElement("div");caption.className="keepsake-caption";const label=document.createElement("span");label.textContent=item.session_title||"那时的对话";const time=document.createElement("time");time.textContent=String(item.created_at||"").slice(5,16).replace("-","/");caption.append(label,time);photo.append(windowEl,caption);if(preview)photo.tabIndex=-1;return photo;}
+function makeKeepsakePhoto(item,preview=false){const photo=document.createElement("button");photo.type="button";photo.className="keepsake-photo";photo.classList.toggle("favorite",!!item.favorite);if(item.favorite){const pin=document.createElement("span");pin.className="keepsake-pin";pin.setAttribute("aria-hidden","true");photo.appendChild(pin);}const windowEl=document.createElement("div"),visible=preview?(item.snapshot||[]):keepsakePreviewMessages(item.snapshot);windowEl.className="keepsake-window"+(visible.some(message=>message.role==="user")&&visible.some(message=>message.role==="assistant")?" conversation":"");visible.forEach(message=>windowEl.appendChild(keepsakeNookMarkup(message)));const caption=document.createElement("div");caption.className="keepsake-caption";const label=document.createElement("span");label.textContent=item.session_title||"那时的对话";const time=document.createElement("time");time.textContent=uiDateTimeLabel(item.created_at);caption.append(label,time);photo.append(windowEl,caption);if(preview)photo.tabIndex=-1;return photo;}
 function openKeepsakeCompose(){if(!KEEPSAKE_SELECTED.size){toast("先选一条想留下的消息");return;}const draft={snapshot:localKeepsakeSnapshot(),note:"",session_title:$("#chatTitle").textContent||"对话",created_at:new Date().toISOString()};const box=$("#keepsakeComposePreview");box.innerHTML="";box.appendChild(makeKeepsakePhoto(draft,true));$("#keepsakeNote").value="";$("#keepsakeComposeMask").classList.add("on");$("#keepsakeCompose").classList.add("on");}
 function closeKeepsakeCompose(){$("#keepsakeComposeMask").classList.remove("on");$("#keepsakeCompose").classList.remove("on");}
 $("#keepsakeSelectCancel").onclick=stopKeepsakeSelection;$("#keepsakeSelectNext").onclick=openKeepsakeCompose;$("#keepsakeComposeCancel").onclick=closeKeepsakeCompose;$("#keepsakeComposeMask").onclick=closeKeepsakeCompose;
@@ -7652,8 +8462,9 @@ function renderWindowPreview(data){
     ("最近一次摘要 · 后"+afterSummary+"条消息"):"最近一次摘要";
   $("#windowSummaryText").textContent=data.has_summary?(data.summary||"这份摘要是空的"):
     "还没有摘要，这次可以从较早的记录里整理一份。";
-  $("#windowSummaryTime").textContent=data.has_summary&&data.summary_updated_at?
-    data.summary_updated_at.slice(5,16).replace("-","/"):"尚未生成";
+  const summaryDate=data.summary_updated_at?new Date(data.summary_updated_at):null;
+  $("#windowSummaryTime").textContent=data.has_summary&&summaryDate&&!Number.isNaN(summaryDate.getTime())?
+    summaryDate.toLocaleString(uiLocale(),{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}):"尚未生成";
   $("#windowFirst").textContent=windowMessageLabel(data.first_message);
   $("#windowLast").textContent=windowMessageLabel(data.last_message);
   const gap=Number(data.gap_message_count||0),actual=Number(data.recent_message_count||0);
@@ -7903,7 +8714,13 @@ function setMusicDockPosition(left,top,{save=false,snap=false}={}){const bounds=
 function restoreMusicDockPosition(){let saved={};try{saved=JSON.parse(localStorage.getItem("nookMusicDock")||"{}");}catch{}musicDockSide=saved.side==="left"?"left":"right";const bounds=musicDockBounds(),left=musicDockSide==="left"?bounds.minX:bounds.maxX;setMusicDockPosition(left,Number.isFinite(saved.top)?saved.top:bounds.maxY);}
 function showMusicDock(){const wasHidden=musicPlayer.hidden;musicPlayer.hidden=false;restoreMusicDockPosition();if(wasHidden){musicPlayer.classList.remove("appearing");void musicPlayer.offsetWidth;musicPlayer.classList.add("appearing");setTimeout(()=>musicPlayer.classList.remove("appearing"),540);}}
 function renderMusicSharing(){const button=$("#musicDetailShare");button.classList.toggle("on",musicSharing);button.setAttribute("aria-label",musicSharing?"停止和Morrow一起听":"和Morrow一起听");button.title=musicSharing?"正在和Morrow一起听":"和Morrow一起听";musicPlayer.classList.toggle("sharing",musicSharing);}
-function renderMusicTogetherTime(){const label=$("#musicTogetherTime");if(!musicSharing||!musicTogetherStartedAt){label.textContent="listening quietly";return;}const seconds=Math.max(0,Math.floor((Date.now()-musicTogetherStartedAt)/1000)),hours=Math.floor(seconds/3600),minutes=Math.floor(seconds%3600/60);label.textContent="together for "+(hours?hours+"h ":"")+minutes+" min";}
+function renderMusicTogetherTime(){
+  const label=$("#musicTogetherTime");if(!musicSharing||!musicTogetherStartedAt){label.textContent="listening quietly";return;}
+  const seconds=Math.max(0,Math.floor((Date.now()-musicTogetherStartedAt)/1000)),hours=Math.floor(seconds/3600),minutes=Math.floor(seconds%3600/60);
+  if(uiLanguage()==="zh")label.textContent="一起听了 "+(hours?hours+" 小时 ":"")+minutes+" 分钟";
+  else if(uiLanguage()==="it")label.textContent="In ascolto insieme da "+(hours?hours+" h ":"")+minutes+" min";
+  else label.textContent="together for "+(hours?hours+"h ":"")+minutes+" min";
+}
 function accrueMusicListening(){const now=performance.now();if(musicListeningTickAt&&musicSharing&&musicCurrent&&!musicAudio.paused&&!musicAudio.ended){const seconds=Math.max(0,Math.min(30,(now-musicListeningTickAt)/1000));if(seconds){const id=String(musicCurrent.id),existing=musicListeningTracks.get(id)||{...cleanMusicSong(musicCurrent),listened_seconds:0};existing.listened_seconds+=seconds;musicListeningTracks.set(id,existing);}}musicListeningTickAt=musicSharing&&musicCurrent&&!musicAudio.paused&&!musicAudio.ended?now:0;}
 function musicListeningPayload(){return{duration_seconds:Math.max(0,Math.floor((Date.now()-musicTogetherStartedAt)/1000)),tracks:[...musicListeningTracks.values()].map(track=>({...cleanMusicSong(track),listened_seconds:Math.floor(track.listened_seconds)}))};}
 async function beginMusicListening(){musicListeningTracks=new Map();musicListeningId=0;musicListeningTickAt=musicAudio.paused?0:performance.now();musicListeningStartPromise=api("/api/music/listening",{method:"POST",body:"{}"}).then(async response=>{const data=await response.json().catch(()=>({}));if(response.ok)musicListeningId=Number(data.id)||0;return musicListeningId;}).catch(()=>0);await musicListeningStartPromise;}
@@ -7912,7 +8729,7 @@ function startMusicListeningArchive(){void beginMusicListening();clearInterval(m
 function finishMusicListeningArchive(){accrueMusicListening();void syncMusicListening(true);}
 let musicNoteSong=null,musicNoteRequest=0,musicNoteLyricsRequest=0,musicNoteLyrics=[];
 function hideMusicNoteDeleteActions(except=null){$$('.music-note-comment.delete-ready').forEach(row=>{if(row!==except)row.classList.remove('delete-ready');});}
-function renderMusicNotes(comments){const box=$("#musicNoteList");box.innerHTML="";if(!comments.length){box.innerHTML='<div class="music-note-empty">还没有写下什么</div>';return;}comments.forEach(comment=>{const row=document.createElement("div");row.className="music-note-comment "+(comment.author==="assistant"?"assistant":"user");row.innerHTML='<div class="music-note-comment-head"><strong></strong><time></time></div><div class="music-note-comment-text"></div><button class="music-note-delete" type="button" aria-label="删除这条留言">×</button>';const author=row.querySelector("strong");author.dataset.identityCommentAuthor=comment.author==="assistant"?"assistant":"user";author.textContent=commentAuthorName(comment.author);author.setAttribute("aria-label",author.textContent);row.querySelector("time").textContent=String(comment.created_at||"").slice(0,16);row.querySelector(".music-note-comment-text").textContent=comment.content||"";row.onclick=event=>{event.stopPropagation();const reveal=!row.classList.contains("delete-ready");hideMusicNoteDeleteActions(row);row.classList.toggle("delete-ready",reveal);};const remove=row.querySelector(".music-note-delete");remove.onclick=async event=>{event.stopPropagation();if(!await bubbleConfirm({title:"删掉这句留言？",message:comment.content||"",confirmText:"删除",danger:true}))return;const response=await api("/api/music/comments/"+comment.id,{method:"DELETE"}),data=await response.json().catch(()=>({}));if(!response.ok){toast(data.error||"留言没有删掉");return;}if(musicNoteSong)await loadMusicNotes(musicNoteSong.id);};box.appendChild(row);});}
+function renderMusicNotes(comments){const box=$("#musicNoteList");box.innerHTML="";if(!comments.length){box.innerHTML='<div class="music-note-empty">还没有写下什么</div>';return;}comments.forEach(comment=>{const row=document.createElement("div");row.className="music-note-comment "+(comment.author==="assistant"?"assistant":"user");row.innerHTML='<div class="music-note-comment-head"><strong></strong><time></time></div><div class="music-note-comment-text"></div><button class="music-note-delete" type="button" aria-label="删除这条留言">×</button>';const author=row.querySelector("strong");author.dataset.identityCommentAuthor=comment.author==="assistant"?"assistant":"user";author.textContent=commentAuthorName(comment.author);author.setAttribute("aria-label",author.textContent);row.querySelector("time").textContent=uiDateTimeLabel(comment.created_at);row.querySelector(".music-note-comment-text").textContent=comment.content||"";row.onclick=event=>{event.stopPropagation();const reveal=!row.classList.contains("delete-ready");hideMusicNoteDeleteActions(row);row.classList.toggle("delete-ready",reveal);};const remove=row.querySelector(".music-note-delete");remove.onclick=async event=>{event.stopPropagation();if(!await bubbleConfirm({title:"删掉这句留言？",message:comment.content||"",confirmText:"删除",danger:true}))return;const response=await api("/api/music/comments/"+comment.id,{method:"DELETE"}),data=await response.json().catch(()=>({}));if(!response.ok){toast(data.error||"留言没有删掉");return;}if(musicNoteSong)await loadMusicNotes(musicNoteSong.id);};box.appendChild(row);});}
 async function loadMusicNotes(songId){const requestId=++musicNoteRequest;$("#musicNoteList").innerHTML='<div class="music-note-empty">正在翻这页唱片…</div>';try{const response=await api("/api/music/comments?song_id="+encodeURIComponent(songId)),comments=await response.json();if(requestId!==musicNoteRequest)return;if(!response.ok)throw new Error(comments.error||"留言没有打开");renderMusicNotes(comments);}catch(error){if(requestId===musicNoteRequest)$("#musicNoteList").innerHTML='<div class="music-note-empty"></div>',$("#musicNoteList").firstChild.textContent=error.message||"留言没有打开";}}
 function renderMusicNoteLyrics(rebuild=false){const box=$("#musicNoteLyrics");if(rebuild){box.innerHTML="";if(!musicNoteLyrics.length){box.innerHTML='<div class="music-note-empty">这首歌暂时没有带来歌词</div>';return;}musicNoteLyrics.forEach(line=>{const row=document.createElement("div");row.className="music-note-lyric";row.textContent=line.text;box.appendChild(row);});}if(!musicNoteLyrics.length||musicCurrent?.id!==musicNoteSong?.id)return;let index=-1;for(let i=0;i<musicNoteLyrics.length;i++){if(musicNoteLyrics[i].time<=musicAudio.currentTime+.18)index=i;else break;}[...box.children].forEach((row,i)=>row.classList.toggle("current",i===Math.max(0,index)));}
 async function loadMusicNoteLyrics(song){const requestId=++musicNoteLyricsRequest;$("#musicNoteLyrics").innerHTML='<div class="music-note-empty">正在翻歌词…</div>';if(musicCurrent?.id===song.id&&musicLyrics.length){musicNoteLyrics=musicLyrics;renderMusicNoteLyrics(true);return;}try{const response=await api("/api/music/lyrics?id="+encodeURIComponent(song.id)),data=await response.json().catch(()=>({}));if(requestId!==musicNoteLyricsRequest||musicNoteSong?.id!==song.id)return;if(!response.ok)throw new Error(data.error||"歌词没有打开");musicNoteLyrics=parseMusicLyrics(data.lyric);renderMusicNoteLyrics(true);}catch(error){if(requestId===musicNoteLyricsRequest){musicNoteLyrics=[];$("#musicNoteLyrics").innerHTML='<div class="music-note-empty"></div>';$("#musicNoteLyrics").firstChild.textContent=error.message||"歌词没有打开";}}}
@@ -8159,23 +8976,34 @@ function renderMomentsChart(data){
   const dayMode=!!MOMENTS_DATE,source=dayMode?data.hourly:data.daily,[year,month]=MOMENTS_MONTH.split("-").map(Number),days=new Date(year,month,0).getDate();
   const values=dayMode?Array.from({length:24},(_,i)=>source.find(x=>x.hour===i)||{hour:i}):Array.from({length:days},(_,i)=>source.find(x=>Number(x.date?.slice(-2))===i+1)||{});
   const max=Math.max(1,...values.map(momentsScore)),chart=$("#momentsChart");chart.innerHTML="";
-  values.forEach((item,i)=>{const wrap=document.createElement("div");wrap.className="moments-bar-wrap";const bar=document.createElement("span");bar.className="moments-bar";bar.style.height=(Math.max(item.message_count?5:2,momentsScore(item)/max*100))+"%";bar.title=(dayMode?String(i).padStart(2,"0")+":00":(i+1)+"日")+" · "+(item.message_count||0)+" 条";wrap.appendChild(bar);if((dayMode&&i%6===0)||(!dayMode&&[0,9,19,days-1].includes(i))){const axis=document.createElement("span");axis.className="moments-axis";axis.textContent=dayMode?i:(i+1);wrap.appendChild(axis);}chart.appendChild(wrap);});
+  values.forEach((item,i)=>{const wrap=document.createElement("div");wrap.className="moments-bar-wrap";const bar=document.createElement("span");bar.className="moments-bar";bar.style.height=(Math.max(item.message_count?5:2,momentsScore(item)/max*100))+"%";const dayLabel=uiLanguage()==="zh"?(i+1)+"日":uiDateLabel(MOMENTS_MONTH+"-"+String(i+1).padStart(2,"0"));bar.title=(dayMode?String(i).padStart(2,"0")+":00":dayLabel)+" · "+(item.message_count||0)+" "+(uiLanguage()==="zh"?"条":uiLanguage()==="it"?"messaggi":"messages");wrap.appendChild(bar);if((dayMode&&i%6===0)||(!dayMode&&[0,9,19,days-1].includes(i))){const axis=document.createElement("span");axis.className="moments-axis";axis.textContent=dayMode?i:(i+1);wrap.appendChild(axis);}chart.appendChild(wrap);});
 }
 function renderMomentsCalendar(data){
-  const [year,month]=MOMENTS_MONTH.split("-").map(Number),days=new Date(year,month,0).getDate(),active=new Set(data.daily.map(x=>x.date)),week=["sun","mon","tue","wed","thu","fri","sat"];
-  $("#momentsMonth").innerHTML=new Date(year,month-1,1).toLocaleDateString("en-US",{month:"short"})+"<br>"+year;$("#momentsMonth").classList.toggle("on",!MOMENTS_DATE);const strip=$("#momentsDays");strip.innerHTML="";
-  for(let day=1;day<=days;day++){const value=MOMENTS_MONTH+"-"+String(day).padStart(2,"0"),button=document.createElement("button");button.className="moments-day"+(active.has(value)?" has":"")+(value===MOMENTS_DATE?" on":"");button.innerHTML=day+"<small>"+week[new Date(year,month-1,day).getDay()]+"</small>";button.onclick=()=>{MOMENTS_DATE=value;loadMoments();};strip.appendChild(button);}
+  const [year,month]=MOMENTS_MONTH.split("-").map(Number),days=new Date(year,month,0).getDate(),active=new Set(data.daily.map(x=>x.date));
+  $("#momentsMonth").innerHTML=new Date(year,month-1,1).toLocaleDateString(uiLocale(),{month:"short"})+"<br>"+year;$("#momentsMonth").classList.toggle("on",!MOMENTS_DATE);const strip=$("#momentsDays");strip.innerHTML="";
+  for(let day=1;day<=days;day++){const value=MOMENTS_MONTH+"-"+String(day).padStart(2,"0"),date=new Date(year,month-1,day),button=document.createElement("button");button.className="moments-day"+(active.has(value)?" has":"")+(value===MOMENTS_DATE?" on":"");button.innerHTML=day+"<small>"+date.toLocaleDateString(uiLocale(),{weekday:"short"})+"</small>";button.onclick=()=>{MOMENTS_DATE=value;loadMoments();};strip.appendChild(button);}
   requestAnimationFrame(()=>strip.querySelector(".on")?.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"}));
 }
 function renderMomentsPhotos(data){const box=$("#momentsPhotos");box.innerHTML="";$("#momentsPhotoCount").textContent=data.images.length+" photos";if(!data.images.length){box.innerHTML='<div class="moments-empty" style="grid-column:1/-1">这段时光里还没有图片</div>';return;}const fake={_attachments:data.images.map(x=>({type:"image",url:x.url,name:x.name}))};data.images.forEach((item,index)=>{const button=document.createElement("button");button.className="moments-photo";button.innerHTML='<img loading="lazy" alt="">';button.querySelector("img").src=item.url;button.querySelector("img").alt=item.name||"聊天图片";button.onclick=()=>openPhotoViewer(fake,index,button);box.appendChild(button);});}
 async function loadMoments(){
   const url="/api/moments?month="+encodeURIComponent(MOMENTS_MONTH)+(MOMENTS_DATE?"&date="+encodeURIComponent(MOMENTS_DATE):"");
-  try{const response=await api(url),data=await response.json();if(!response.ok)throw new Error();MOMENTS_DATA=data;const selected=data.daily.find(item=>item.date===MOMENTS_DATE),today=localDateKey(new Date()),isToday=MOMENTS_DATE===today;$("#momentsDayMessages").textContent=momentsNumber(MOMENTS_DATE?(selected?.message_count||0):data.totals.month_message_count);$("#momentsDayLabel").textContent=isToday?"today":MOMENTS_DATE?MOMENTS_DATE.slice(5).replace("-","/"):"this month";$("#momentsMessages").textContent=momentsNumber(data.totals.message_count);$("#momentsWords").textContent=momentsNumber(data.totals.text_units);renderMomentsCalendar(data);renderMomentsChart(data);renderMomentsPhotos(data);$("#momentsCurveTitle").textContent=MOMENTS_DATE?MOMENTS_DATE.slice(5).replace("-","/")+" · through the day":"this month";$("#momentsPhotoTitle").textContent=isToday?"the day's little windows":MOMENTS_DATE?"that day's little windows":"latest little windows";$("#momentsToDay").hidden=!MOMENTS_DATE||isToday||!data.conversations.length;}catch{$("#momentsPhotos").innerHTML='<div class="moments-empty" style="grid-column:1/-1">时光页暂时没有翻开</div>';}
+  try{
+    const response=await api(url),data=await response.json();if(!response.ok)throw new Error();MOMENTS_DATA=data;
+    const selected=data.daily.find(item=>item.date===MOMENTS_DATE),today=localDateKey(new Date()),isToday=MOMENTS_DATE===today,dateLabel=MOMENTS_DATE?uiDateLabel(MOMENTS_DATE):"";
+    $("#momentsDayMessages").textContent=momentsNumber(MOMENTS_DATE?(selected?.message_count||0):data.totals.month_message_count);
+    $("#momentsDayLabel").textContent=isToday?"today":dateLabel||"this month";
+    $("#momentsMessages").textContent=momentsNumber(data.totals.message_count);$("#momentsWords").textContent=momentsNumber(data.totals.text_units);
+    renderMomentsCalendar(data);renderMomentsChart(data);renderMomentsPhotos(data);
+    $("#momentsCurveTitle").textContent=MOMENTS_DATE?
+      dateLabel+(uiLanguage()==="zh"?" · 白天":uiLanguage()==="it"?" · durante il giorno":" · through the day"):"this month";
+    $("#momentsPhotoTitle").textContent=isToday?"the day's little windows":MOMENTS_DATE?"that day's little windows":"latest little windows";
+    $("#momentsToDay").hidden=!MOMENTS_DATE||isToday||!data.conversations.length;
+  }catch{$("#momentsPhotos").innerHTML='<div class="moments-empty" style="grid-column:1/-1">时光页暂时没有翻开</div>';}
 }
 function appendMomentHighlight(root,text,query){const lower=text.toLocaleLowerCase(),needle=query.toLocaleLowerCase();let cursor=0,at;while(needle&&(at=lower.indexOf(needle,cursor))>=0){root.append(document.createTextNode(text.slice(cursor,at)));const mark=document.createElement("mark");mark.className="moment-hit";mark.textContent=text.slice(at,at+query.length);root.appendChild(mark);cursor=at+query.length;}root.append(document.createTextNode(text.slice(cursor)));}
 function highlightMomentMessage(element,query){if(!element||!query)return;const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT,{acceptNode:node=>node.parentElement?.closest("button,svg,mark")?NodeFilter.FILTER_REJECT:node.data.toLocaleLowerCase().includes(query.toLocaleLowerCase())?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}),nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);nodes.forEach(node=>{const fragment=document.createDocumentFragment();appendMomentHighlight(fragment,node.data,query);node.replaceWith(fragment);});}
 async function jumpToMoment(item,query=""){sessionId=Number(item.session_id);$("#chatTitle").textContent=item.title||item.session_title||"Morrow";hideMoments();if(currentAppRoute()?.drawer==="moments")history.back();suppressChatAutofocus=true;showView("chat");suppressChatAutofocus=false;$("#input").blur();const messageId=Number(item.message_id||item.first_message_id);await loadMessages(messageId);const target=[...$("#log").children].find(child=>Number(child._id)===messageId);highlightMomentMessage(target,query);if(target){const settle=()=>target.scrollIntoView({behavior:"auto",block:"center"});requestAnimationFrame(()=>requestAnimationFrame(settle));setTimeout(settle,180);}}
-async function searchMoments(query){const q=query.trim(),overview=$("#momentsOverview"),results=$("#momentsResults"),epoch=++momentsSearchEpoch;if(!q){overview.hidden=false;results.hidden=true;results.replaceChildren();return;}overview.hidden=true;results.hidden=false;results.innerHTML='<div class="moments-empty">在旧日子里找一找…</div>';try{const rows=await(await api("/api/moments/search?q="+encodeURIComponent(q))).json();if(epoch!==momentsSearchEpoch||$("#momentsSearch").value.trim()!==q)return;results.innerHTML="";if(!rows.length){results.innerHTML='<div class="moments-empty">没有找到这句话</div>';return;}rows.forEach(item=>{const button=document.createElement("button");button.className="moments-result";button.innerHTML='<span class="moments-result-meta"><span></span><time></time></span><div class="moments-result-text"></div>';button.querySelector(".moments-result-meta span").textContent=item.title||"新的聊天";button.querySelector("time").textContent=(item.created_at||"").slice(0,16);appendMomentHighlight(button.querySelector(".moments-result-text"),item.snippet,q);button.onclick=()=>jumpToMoment(item,q);results.appendChild(button);});}catch{if(epoch===momentsSearchEpoch)results.innerHTML='<div class="moments-empty">刚才没有找回来，再试一次吧</div>';}}
+async function searchMoments(query){const q=query.trim(),overview=$("#momentsOverview"),results=$("#momentsResults"),epoch=++momentsSearchEpoch;if(!q){overview.hidden=false;results.hidden=true;results.replaceChildren();return;}overview.hidden=true;results.hidden=false;results.innerHTML='<div class="moments-empty">在旧日子里找一找…</div>';try{const rows=await(await api("/api/moments/search?q="+encodeURIComponent(q))).json();if(epoch!==momentsSearchEpoch||$("#momentsSearch").value.trim()!==q)return;results.innerHTML="";if(!rows.length){results.innerHTML='<div class="moments-empty">没有找到这句话</div>';return;}rows.forEach(item=>{const button=document.createElement("button");button.className="moments-result";button.innerHTML='<span class="moments-result-meta"><span></span><time></time></span><div class="moments-result-text"></div>';button.querySelector(".moments-result-meta span").textContent=item.title||"新的聊天";button.querySelector("time").textContent=uiDateTimeLabel(item.created_at);appendMomentHighlight(button.querySelector(".moments-result-text"),item.snippet,q);button.onclick=()=>jumpToMoment(item,q);results.appendChild(button);});}catch{if(epoch===momentsSearchEpoch)results.innerHTML='<div class="moments-empty">刚才没有找回来，再试一次吧</div>';}}
 function openMoments(){MOMENTS_DATE=localDateKey(new Date());MOMENTS_MONTH=MOMENTS_DATE.slice(0,7);momentsSearchEpoch++;$("#momentsSearch").value="";$("#momentsOverview").hidden=false;$("#momentsResults").hidden=true;$("#momentsResults").replaceChildren();$("#momentsDrawer").classList.add("on");$("#momentsMask").classList.add("on");pushChatDrawerRoute("moments");loadMoments();}
 function hideMoments(){$("#momentsDrawer").classList.remove("on");$("#momentsMask").classList.remove("on");}
 function closeMoments(){closeChatDrawerRoute("moments",hideMoments);}
@@ -8463,7 +9291,11 @@ function renderOmbreStatus(){
   else if(sync.status==="syncing"){state.textContent="正在从 Ombre 收拢记忆卡…";line.textContent="Ombre · 正在同步";}
   else if(sync.status==="error"){state.textContent="上次没接稳："+(sync.error||"同步失败");line.textContent="Ombre · 上次没接稳";}
   else if(sync.status==="stale"){state.textContent="连接已更改，需要重新同步";line.textContent="Ombre · 等待同步";}
-  else if(sync.last_synced_at){state.textContent=Number(sync.card_count||0).toLocaleString()+" 张 · "+sync.last_synced_at;line.textContent=Number(sync.card_count||0).toLocaleString()+" memories · "+String(sync.last_synced_at).slice(5,16);}
+  else if(sync.last_synced_at){
+    const count=Number(sync.card_count||0).toLocaleString(uiLocale()),date=uiDateTimeLabel(sync.last_synced_at);
+    state.textContent=uiLanguage()==="zh"?count+" 张 · "+date:uiLanguage()==="it"?count+" schede · "+date:count+" cards · "+date;
+    line.textContent=uiLanguage()==="zh"?count+" 张记忆 · "+uiDateLabel(sync.last_synced_at):uiLanguage()==="it"?count+" ricordi · "+uiDateLabel(sync.last_synced_at):count+" memories · "+uiDateLabel(sync.last_synced_at);
+  }
   else{state.textContent="还没有同步过";line.textContent="Ombre · 还没有同步";}
   button.disabled=!OMBRE_LIBRARY.selected_server_id||sync.status==="syncing";button.textContent=sync.status==="syncing"?"同步中…":"同步记忆卡";
   $("#ombreNaturalRecall").checked=OMBRE_LIBRARY.natural_recall!==false;
@@ -8485,7 +9317,7 @@ function formatOmbreDate(value,fallback=""){
   if(raw)return raw.slice(0,14);
   const parsed=Date.parse(fallback||"");if(!parsed)return "";const date=new Date(parsed);return String(date.getMonth()+1).padStart(2,"0")+" · "+String(date.getDate()).padStart(2,"0");
 }
-function formatOmbreFactTime(value){const parsed=Date.parse(value||"");if(!parsed)return "没有留下";return new Date(parsed).toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});}
+function formatOmbreFactTime(value){const parsed=Date.parse(value||"");if(!parsed)return "没有留下";return new Date(parsed).toLocaleString(uiLocale(),{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});}
 function updateOmbreFilterFade(){const wrap=$("#ombreFilterFade"),scroller=$("#ombreTypeFilters");wrap.classList.toggle("at-start",scroller.scrollLeft<3);wrap.classList.toggle("at-end",scroller.scrollLeft+scroller.clientWidth>=scroller.scrollWidth-3);}
 function closeOmbreSheets(){ombreDetailCard=null;$("#ombreDetailSheet").classList.remove("open");$("#ombreSettingsSheet").classList.remove("open");$("#ombreRecentSheet").classList.remove("open");$("#ombreSheetMask").classList.remove("open");}
 function openOmbreSheet(id){closeOmbreSheets();$("#ombreSheetMask").classList.add("open");requestAnimationFrame(()=>$(id).classList.add("open"));}
@@ -8922,7 +9754,6 @@ function renderToolRun(run){
 let STUDY_SETTINGS=null,studyPollTimer=null,FOOTPRINT_RUNS=[];
 let FOOTPRINT_FILTER={month:"",day:"",initialized:false};
 let FOOTPRINT_LATEST_DAY="";
-const FOOTPRINT_MONTH_NAMES=["January","February","March","April","May","June","July","August","September","October","November","December"];
 function studyRunStamp(run){return run.started_at||run.created_at||"";}
 function studyRunDay(run){return studyRunStamp(run).slice(0,10);}
 function studyRunIsVisible(run){
@@ -8939,7 +9770,7 @@ function attachVoiceLetterActions(letter,artifact){attachLongPress(letter,()=>{l
     {label:artifact.favorite?"取消收藏":"收藏声音信",svg:artifact.favorite?SVG_STAR_SOLID:SVG_STAR_OUTLINE,fn:()=>toggleVoiceFavorite(artifact,letter)},
     {label:"下载音频",svg:'<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',fn:()=>downloadVoiceArtifact(artifact)}
   ]);});}
-function voiceDrawerMonthLabel(month){if(month==="undated")return {title:"LETTERS",year:"UNDATED",aria:"未注明日期"};const date=new Date(month+"-01T00:00:00");if(Number.isNaN(date.getTime()))return {title:"LETTERS",year:"UNDATED",aria:"未注明日期"};return {title:date.toLocaleDateString("en-US",{month:"long"}).toUpperCase(),year:String(date.getFullYear()),aria:date.getFullYear()+"年"+(date.getMonth()+1)+"月"};}
+function voiceDrawerMonthLabel(month){if(month==="undated")return {title:"LETTERS",year:"UNDATED",aria:"未注明日期"};const date=new Date(month+"-01T00:00:00");if(Number.isNaN(date.getTime()))return {title:"LETTERS",year:"UNDATED",aria:"未注明日期"};return {title:date.toLocaleDateString(uiLocale(),{month:"long"}).toUpperCase(),year:String(date.getFullYear()),aria:date.toLocaleDateString(uiLocale(),{year:"numeric",month:"long"})};}
 function voiceDrawerGroups(){const favorites=VOICE_DRAWER_ARTIFACTS.filter(item=>item.favorite),months=new Map();VOICE_DRAWER_ARTIFACTS.forEach(artifact=>{const month=String(artifact.created_at||"").slice(0,7)||"undated";if(!months.has(month))months.set(month,[]);months.get(month).push(artifact);});const groups=[{key:"favorites",title:"FAVORITES",year:"SAVED",aria:"收藏",items:favorites,favorite:true}];[...months.keys()].sort((a,b)=>a==="undated"?1:b==="undated"?-1:b.localeCompare(a)).forEach(month=>{const label=voiceDrawerMonthLabel(month);groups.push({key:month,...label,items:months.get(month),favorite:false});});return groups;}
 function voiceDrawerGroup(key){return voiceDrawerGroups().find(group=>group.key===key);}
 function makeVoiceMailboxCard(group){const card=document.createElement("button");card.type="button";card.className="voice-mailbox-card"+(group.favorite?" favorite":"");card.setAttribute("aria-label",group.aria+"，"+group.items.length+"封声音信");const paperCount=Math.max(1,Math.min(3,group.items.length));card.innerHTML='<span class="voice-mailbox-cube" aria-hidden="true"><span class="voice-mailbox-papers"></span><svg class="voice-mailbox-shell" viewBox="0 0 132 140" preserveAspectRatio="none"><ellipse class="voice-shell-shadow" cx="67" cy="132" rx="55" ry="7"/><path class="voice-shell-top" d="M14 69 31 57H125L108 69Z"/><path class="voice-shell-inner" d="M20 67 34 60h84l-11 7Z"/><path class="voice-shell-side" d="M108 69 125 57v65l-17 15Z"/><path class="voice-shell-front" d="M14 69h94v55q0 13-13 13H27q-13 0-13-13Z"/><path class="voice-shell-edge" d="M15 70h92M109 70l15-12"/></svg><span class="voice-mailbox-label"><strong></strong><small></small></span></span><span class="voice-mailbox-caption"></span>';const papers=card.querySelector(".voice-mailbox-papers");for(let i=0;i<paperCount;i++)papers.appendChild(document.createElement("i")).className="voice-mailbox-paper";card.querySelector("strong").textContent=group.title;card.querySelector("small").textContent=group.favorite?group.year+" · "+group.items.length:group.year+" · "+group.items.length+" "+(group.items.length===1?"LETTER":"LETTERS");card.querySelector(".voice-mailbox-caption").textContent=group.favorite?"收藏信匣":group.aria;card.onclick=()=>renderVoiceDrawerDetail(group.key);return card;}
@@ -8984,7 +9815,7 @@ async function loadAlarmDrawer(){
   let items=[];try{const r=await api("/api/alarms");items=r.ok?await r.json():[];}catch{}
   empty.querySelector("strong").textContent="future notes";empty.querySelector("span").textContent="还没有未来纸条。等"+assistantName()+"想在之后再来找你时，它们会夹在这里。";empty.hidden=items.length>0;list.hidden=!items.length;if(!items.length)return;
   const wrap=document.createElement("div");wrap.className="alarm-notes";
-  items.forEach(item=>{const card=document.createElement("article");card.className="alarm-note "+item.status;card.innerHTML='<div class="alarm-note-head"><span></span><time></time></div><div class="alarm-note-body"></div><div class="alarm-note-source"></div>';card.querySelector("span").textContent=ALARM_STATUS[item.status]||item.status;card.querySelector("time").textContent=String(item.earliest_at||"").slice(0,16)+(item.latest_at&&item.latest_at!==item.earliest_at?" — "+String(item.latest_at).slice(11,16):"");card.querySelector(".alarm-note-body").textContent=item.note||"Morrow没有另外写备注，只把那一刻的念头留给了未来的自己。";const source=(item.source_text||"").trim();const sourceBox=card.querySelector(".alarm-note-source");sourceBox.textContent=source?"那时你说："+source:"没有留下触发它的那句话";attachLongPress(card,()=>alarmCardAction(item));wrap.appendChild(card);});
+  items.forEach(item=>{const card=document.createElement("article");card.className="alarm-note "+item.status;card.innerHTML='<div class="alarm-note-head"><span></span><time></time></div><div class="alarm-note-body"></div><div class="alarm-note-source"></div>';card.querySelector("span").textContent=ALARM_STATUS[item.status]||item.status;card.querySelector("time").textContent=uiDateTimeLabel(item.earliest_at)+(item.latest_at&&item.latest_at!==item.earliest_at?" — "+uiDateTimeLabel(item.latest_at,{hour:"2-digit",minute:"2-digit",hour12:false}):"");card.querySelector(".alarm-note-body").textContent=item.note||"Morrow没有另外写备注，只把那一刻的念头留给了未来的自己。";const source=(item.source_text||"").trim();const sourceBox=card.querySelector(".alarm-note-source");sourceBox.textContent=source?"那时你说："+source:"没有留下触发它的那句话";attachLongPress(card,()=>alarmCardAction(item));wrap.appendChild(card);});
   list.appendChild(wrap);
 }
 let DRAWER_KIND="keepsake",KEEPSAKES=[],CURRENT_KEEPSAKE=null,KEEPSAKE_FILTER="all",KEEPSAKE_QUERY="",KEEPSAKE_REPLY_TARGET=null,KEEPSAKE_ALBUM_SCROLL=0,KEEPSAKE_DETAIL_SCROLL=0;
@@ -9000,13 +9831,13 @@ function finishKeepsakePull(){if(keepsakePullStartY===null)return;const shouldOp
 $("#view-night").addEventListener("touchend",finishKeepsakePull,{passive:true});
 $("#view-night").addEventListener("touchcancel",finishKeepsakePull,{passive:true});
 $("#keepsakeSearchInput").addEventListener("input",e=>{clearTimeout(keepsakeSearchHideTimer);clearTimeout(keepsakeSearchDebounce);KEEPSAKE_QUERY=e.target.value.trim().toLocaleLowerCase();keepsakeSearchDebounce=setTimeout(renderKeepsakeAlbum,180);if(!KEEPSAKE_QUERY)scheduleKeepsakeSearchHide();});
-function keepsakeMonthLabel(month){if(!month)return "未注明日期";const [year,value]=month.split("-");return year+" · "+Number(value)+"月";}
+function keepsakeMonthLabel(month){if(!month)return "UNDATED";const date=new Date(month+"-01T00:00:00");return Number.isNaN(date.getTime())?"UNDATED":date.toLocaleDateString(uiLocale(),{year:"numeric",month:"long"});}
 async function hideKeepsakeDetail(){document.body.classList.remove("keepsake-detail-view");CURRENT_KEEPSAKE=null;await loadKeepsakeDrawer();requestAnimationFrame(()=>{$("#view-night").scrollTop=KEEPSAKE_ALBUM_SCROLL;});}
 function closeKeepsakeDetail(){if(currentAppRoute()?.overlay==="keepsake-detail")history.back();else hideKeepsakeDetail();}
 async function returnToKeepsakeSource(item){if(!item)return;document.body.classList.remove("keepsake-detail-view");CURRENT_KEEPSAKE=null;if(currentAppRoute()?.overlay==="keepsake-detail")history.back();sessionId=item.session_id;$("#chatTitle").textContent=item.session_title||"Morrow";setTimeout(async()=>{navigateMain("chat");await loadMessages((item.message_ids||[])[0]);},0);}
 function renderKeepsakeComments(page,item){
   const comments=document.createElement("div");comments.className="keepsake-comments";
-  (item.comments||[]).forEach(comment=>{const row=document.createElement("div");row.className="keepsake-comment "+comment.author;row.innerHTML='<div class="keepsake-comment-head"><strong></strong><time></time></div><div class="keepsake-comment-text"></div><button class="keepsake-comment-delete" type="button" aria-label="删除这条留言">×</button>';const who=row.querySelector("strong");who.dataset.identityCommentAuthor=comment.author==="assistant"?"assistant":"user";who.textContent=commentAuthorName(comment.author);who.setAttribute("aria-label",who.textContent);row.querySelector("time").textContent=String(comment.created_at||"").slice(0,16);row.querySelector(".keepsake-comment-text").textContent=comment.content||"";row.onclick=e=>{e.stopPropagation();comments.querySelectorAll(".keepsake-comment.delete-ready").forEach(other=>{if(other!==row)other.classList.remove("delete-ready");});row.classList.toggle("delete-ready");};row.querySelector(".keepsake-comment-delete").onclick=async e=>{e.stopPropagation();if(!await bubbleConfirm({title:"删掉这句留言？",message:comment.content||"",confirmText:"删除",danger:true}))return;const r=await api("/api/keepsakes/comments/"+comment.id,{method:"DELETE"});if(!r.ok){toast("留言没有删掉");return;}item.comments=(item.comments||[]).filter(value=>value.id!==comment.id);openKeepsakeDetail(item,false);};comments.appendChild(row);});
+  (item.comments||[]).forEach(comment=>{const row=document.createElement("div");row.className="keepsake-comment "+comment.author;row.innerHTML='<div class="keepsake-comment-head"><strong></strong><time></time></div><div class="keepsake-comment-text"></div><button class="keepsake-comment-delete" type="button" aria-label="删除这条留言">×</button>';const who=row.querySelector("strong");who.dataset.identityCommentAuthor=comment.author==="assistant"?"assistant":"user";who.textContent=commentAuthorName(comment.author);who.setAttribute("aria-label",who.textContent);row.querySelector("time").textContent=uiDateTimeLabel(comment.created_at);row.querySelector(".keepsake-comment-text").textContent=comment.content||"";row.onclick=e=>{e.stopPropagation();comments.querySelectorAll(".keepsake-comment.delete-ready").forEach(other=>{if(other!==row)other.classList.remove("delete-ready");});row.classList.toggle("delete-ready");};row.querySelector(".keepsake-comment-delete").onclick=async e=>{e.stopPropagation();if(!await bubbleConfirm({title:"删掉这句留言？",message:comment.content||"",confirmText:"删除",danger:true}))return;const r=await api("/api/keepsakes/comments/"+comment.id,{method:"DELETE"});if(!r.ok){toast("留言没有删掉");return;}item.comments=(item.comments||[]).filter(value=>value.id!==comment.id);openKeepsakeDetail(item,false);};comments.appendChild(row);});
   page.appendChild(comments);
   const pencil=document.createElement("button");pencil.type="button";pencil.className="keepsake-comment-pencil";pencil.setAttribute("aria-label","给这张留影留言");pencil.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>';pencil.onclick=()=>openKeepsakeReply(item);page.appendChild(pencil);
 }
@@ -9015,7 +9846,7 @@ function openKeepsakeReply(item){KEEPSAKE_REPLY_TARGET=item;$("#keepsakeReplyTex
 $("#keepsakeReplyMask").onclick=()=>toggleKeepsakeReply(false);
 $("#keepsakeReplySend").onclick=async()=>{const item=KEEPSAKE_REPLY_TARGET,content=$("#keepsakeReplyText").value.trim(),button=$("#keepsakeReplySend");if(!item)return;if(!content){toast("留言还没有写");return;}button.disabled=true;const r=await api("/api/keepsakes/"+item.id+"/comments",{method:"POST",body:JSON.stringify({author:"user",content})}),data=await r.json().catch(()=>({}));button.disabled=false;if(!r.ok){toast(data.error||"留言没有收好");return;}item.comments=[...(item.comments||[]),data];toggleKeepsakeReply(false);KEEPSAKE_REPLY_TARGET=null;openKeepsakeDetail(item,false);toast("留言放进去了");};
 document.addEventListener("click",()=>$$('.keepsake-comment.delete-ready').forEach(row=>row.classList.remove("delete-ready")));
-function openKeepsakeDetail(item,recordHistory=true){CURRENT_KEEPSAKE=item;document.body.classList.add("keepsake-detail-view");if(recordHistory&&currentAppRoute()?.overlay!=="keepsake-detail"){const route=currentAppRoute()||appRoute(1,"night");history.pushState({...route,level:(route.level||1)+1,overlay:"keepsake-detail",keepsakeId:item.id},"");}const list=$("#tidyArtifactList"),empty=$("#tidyArtifactEmpty");empty.hidden=true;list.hidden=false;list.innerHTML="";const page=document.createElement("section");page.className="keepsake-page";const head=document.createElement("div");head.className="keepsake-page-head";head.innerHTML='<button class="back" type="button">‹ Back</button><button class="source" type="button">To that day ›</button>';head.querySelector(".back").onclick=closeKeepsakeDetail;head.querySelector(".source").onclick=()=>returnToKeepsakeSource(item);head.querySelector(".source").hidden=!item.session_id||!(item.message_ids||[]).length;const frame=document.createElement("div");frame.className="keepsake-full-photo";frame.setAttribute("aria-label","轻点翻看照片背面");const card=document.createElement("div");card.className="keepsake-flip-card";const front=document.createElement("div");front.className="keepsake-face front";const windowEl=document.createElement("div");windowEl.className="keepsake-full-window";(item.snapshot||[]).forEach(message=>windowEl.appendChild(keepsakeNookMarkup(message,true)));front.appendChild(windowEl);const back=document.createElement("div");back.className="keepsake-face back";const note=document.createElement("div");note.className="keepsake-back-note"+(item.note?"":" empty");note.textContent=item.note||"Nothing written on the back";back.appendChild(note);card.append(front,back);frame.appendChild(card);frame.onclick=()=>frame.classList.toggle("flipped");const meta=document.createElement("div");meta.className="keepsake-page-meta";meta.innerHTML='<span></span><time></time>';meta.querySelector("span").textContent=item.session_title||"那时的对话";meta.querySelector("time").textContent=String(item.created_at||"").slice(0,16);page.append(head,frame,meta);renderKeepsakeComments(page,item);list.appendChild(page);}
+function openKeepsakeDetail(item,recordHistory=true){CURRENT_KEEPSAKE=item;document.body.classList.add("keepsake-detail-view");if(recordHistory&&currentAppRoute()?.overlay!=="keepsake-detail"){const route=currentAppRoute()||appRoute(1,"night");history.pushState({...route,level:(route.level||1)+1,overlay:"keepsake-detail",keepsakeId:item.id},"");}const list=$("#tidyArtifactList"),empty=$("#tidyArtifactEmpty");empty.hidden=true;list.hidden=false;list.innerHTML="";const page=document.createElement("section");page.className="keepsake-page";const head=document.createElement("div");head.className="keepsake-page-head";head.innerHTML='<button class="back" type="button">‹ Back</button><button class="source" type="button">To that day ›</button>';head.querySelector(".back").onclick=closeKeepsakeDetail;head.querySelector(".source").onclick=()=>returnToKeepsakeSource(item);head.querySelector(".source").hidden=!item.session_id||!(item.message_ids||[]).length;const frame=document.createElement("div");frame.className="keepsake-full-photo";frame.setAttribute("aria-label","轻点翻看照片背面");const card=document.createElement("div");card.className="keepsake-flip-card";const front=document.createElement("div");front.className="keepsake-face front";const windowEl=document.createElement("div");windowEl.className="keepsake-full-window";(item.snapshot||[]).forEach(message=>windowEl.appendChild(keepsakeNookMarkup(message,true)));front.appendChild(windowEl);const back=document.createElement("div");back.className="keepsake-face back";const note=document.createElement("div");note.className="keepsake-back-note"+(item.note?"":" empty");note.textContent=item.note||"Nothing written on the back";back.appendChild(note);card.append(front,back);frame.appendChild(card);frame.onclick=()=>frame.classList.toggle("flipped");const meta=document.createElement("div");meta.className="keepsake-page-meta";meta.innerHTML='<span></span><time></time>';meta.querySelector("span").textContent=item.session_title||"那时的对话";meta.querySelector("time").textContent=uiDateTimeLabel(item.created_at);page.append(head,frame,meta);renderKeepsakeComments(page,item);list.appendChild(page);}
 const renderKeepsakeDetailPage=openKeepsakeDetail;
 openKeepsakeDetail=function(item,recordHistory=true){const view=$("#view-night"),entering=!CURRENT_KEEPSAKE;if(entering){KEEPSAKE_ALBUM_SCROLL=view.scrollTop;KEEPSAKE_DETAIL_SCROLL=0;}else KEEPSAKE_DETAIL_SCROLL=view.scrollTop;renderKeepsakeDetailPage(item,recordHistory);requestAnimationFrame(()=>{view.scrollTop=KEEPSAKE_DETAIL_SCROLL;});};
 async function toggleKeepsakeFavorite(item){const wanted=!item.favorite,r=await api("/api/keepsakes/"+item.id+"/favorite",{method:"PUT",body:JSON.stringify({favorite:wanted})}),data=await r.json().catch(()=>({}));if(!r.ok){toast(data.error||"珍藏状态没有收好");return;}item.favorite=!!data.favorite;toast(item.favorite?"这张留影已珍藏":"已取消珍藏");await loadKeepsakeDrawer();}
@@ -9024,25 +9855,29 @@ async function loadKeepsakeDrawer(){const list=$("#tidyArtifactList"),empty=$("#
 function makeKeepsakeFilter(){const filter=document.createElement("div");filter.className="keepsake-filter";filter.innerHTML='<button type="button" data-filter="all">All</button><button type="button" data-filter="pinned">Pinned</button>';filter.querySelectorAll("button").forEach(button=>{button.classList.toggle("on",button.dataset.filter===KEEPSAKE_FILTER);button.onclick=()=>{KEEPSAKE_FILTER=button.dataset.filter;renderKeepsakeAlbum();};});return filter;}
 function renderKeepsakeAlbum(){const list=$("#tidyArtifactList");list.innerHTML="";const searched=KEEPSAKE_QUERY?KEEPSAKES.filter(item=>keepsakeSearchText(item).includes(KEEPSAKE_QUERY)):KEEPSAKES;const shown=KEEPSAKE_FILTER==="pinned"?searched.filter(item=>item.favorite):searched;if(!shown.length){const head=document.createElement("div");head.className="keepsake-month-title";const label=document.createElement("span");label.textContent=KEEPSAKE_QUERY?"SEARCH":"PINNED";head.append(label,makeKeepsakeFilter());const note=document.createElement("div");note.className="keepsake-filter-empty";note.textContent=KEEPSAKE_QUERY?"没有找到写着这些字的留影。":"还没有别上星星的留影。";list.append(head,note);return;}const months=new Map();shown.forEach(item=>{const month=String(item.created_at||"").slice(0,7)||"";if(!months.has(month))months.set(month,[]);months.get(month).push(item);});[...months].forEach(([month,group],index)=>{const section=document.createElement("section");section.className="keepsake-month";const title=document.createElement("div"),label=document.createElement("span");title.className="keepsake-month-title";label.textContent=keepsakeMonthLabel(month);title.appendChild(label);if(index===0)title.appendChild(makeKeepsakeFilter());const grid=document.createElement("div");grid.className="keepsake-grid";group.forEach(item=>{const photo=makeKeepsakePhoto(item);photo.onclick=()=>openKeepsakeDetail(item);attachLongPress(photo,()=>{photo._suppressKeepsakeOpen=true;setTimeout(()=>photo._suppressKeepsakeOpen=false,700);openSheet([{label:item.favorite?"取消珍藏":"珍藏",svg:item.favorite?SVG_STAR_SOLID:SVG_STAR_OUTLINE,fn:()=>toggleKeepsakeFavorite(item)},{label:"删除留影",svg:SVG_TRASH,danger:true,fn:()=>deleteKeepsake(item)}]);});const open=photo.onclick;photo.onclick=()=>{if(photo._suppressKeepsakeOpen){photo._suppressKeepsakeOpen=false;return;}open();};grid.appendChild(photo);});section.append(title,grid);list.appendChild(section);});}
 async function loadVoiceDrawer(){const list=$("#tidyArtifactList"),empty=$("#tidyArtifactEmpty");$("#tidyArtifactPanel").classList.remove("keepsake-album-mode","alarm-drawer-mode","music-listening-archive-mode");list.innerHTML="";voiceDrawerDetailKey="";let artifacts=[];try{const r=await api("/api/artifacts");artifacts=r.ok?await r.json():[];}catch{}VOICE_DRAWER_ARTIFACTS=Array.isArray(artifacts)?artifacts:[];empty.querySelector("strong").textContent="voice letters";empty.querySelector("span").textContent="还没有声音信。以后收好的声音，会安静放在这里。";empty.hidden=VOICE_DRAWER_ARTIFACTS.length>0;list.hidden=!VOICE_DRAWER_ARTIFACTS.length;if(VOICE_DRAWER_ARTIFACTS.length)renderVoiceDrawerBox(defaultVoiceDrawerGroupKey());}
-function listeningArchiveDuration(seconds){seconds=Math.max(0,Number(seconds)||0);const hours=Math.floor(seconds/3600),minutes=Math.floor(seconds%3600/60);return hours?hours+"h "+minutes+"m":minutes?minutes+" min":"< 1 min";}
+function listeningArchiveDuration(seconds){
+  seconds=Math.max(0,Number(seconds)||0);const hours=Math.floor(seconds/3600),minutes=Math.floor(seconds%3600/60);
+  if(uiLanguage()==="zh")return hours?hours+"小时 "+minutes+"分钟":minutes?minutes+"分钟":"不足 1 分钟";
+  return hours?hours+"h "+minutes+"m":minutes?minutes+" min":"< 1 min";
+}
 async function loadMusicListeningArchive(){
   const list=$("#tidyArtifactList"),empty=$("#tidyArtifactEmpty"),panel=$("#tidyArtifactPanel");
   panel.classList.remove("keepsake-album-mode","alarm-drawer-mode");panel.classList.add("music-listening-archive-mode");list.innerHTML="";
   let sessions=[];try{const r=await api("/api/music/listening");sessions=r.ok?await r.json():[];}catch{}
   empty.querySelector("strong").textContent="together";empty.querySelector("span").textContent="还没有一起听的记录。下一次并肩听歌，会从这里留下一小段时间。";empty.hidden=sessions.length>0;list.hidden=!sessions.length;if(!sessions.length)return;
   const byMonth=new Map();sessions.forEach(item=>{const month=String(item.started_at||"").slice(0,7)||"undated";if(!byMonth.has(month))byMonth.set(month,[]);byMonth.get(month).push(item);});
-  byMonth.forEach((items,month)=>{const section=document.createElement("section");section.className="listening-archive-month";const title=document.createElement("div");title.className="listening-archive-month-title";title.textContent=month==="undated"?"UNDATED":month.replace("-"," · ");const stack=document.createElement("div");stack.className="listening-archive-stack";
-    items.forEach(item=>{const card=document.createElement("article");card.className="listening-archive-card";card.innerHTML='<div class="listening-archive-head"><div><strong>together</strong><time></time></div><span></span></div><div class="listening-archive-tracks"></div>';card.querySelector("time").textContent=String(item.started_at||"").slice(5,16).replace("-","/");card.querySelector(".listening-archive-head > span").textContent=listeningArchiveDuration(item.duration_seconds);const tracks=card.querySelector(".listening-archive-tracks"),extra=document.createElement("div");extra.className="listening-archive-extra";extra.hidden=true;
+  byMonth.forEach((items,month)=>{const section=document.createElement("section");section.className="listening-archive-month";const title=document.createElement("div");title.className="listening-archive-month-title";title.textContent=month==="undated"?"UNDATED":new Date(month+"-01T00:00:00").toLocaleDateString(uiLocale(),{year:"numeric",month:"long"});const stack=document.createElement("div");stack.className="listening-archive-stack";
+    items.forEach(item=>{const card=document.createElement("article");card.className="listening-archive-card";card.innerHTML='<div class="listening-archive-head"><div><strong>together</strong><time></time></div><span></span></div><div class="listening-archive-tracks"></div>';card.querySelector("time").textContent=uiDateTimeLabel(item.started_at);card.querySelector(".listening-archive-head > span").textContent=listeningArchiveDuration(item.duration_seconds);const tracks=card.querySelector(".listening-archive-tracks"),extra=document.createElement("div");extra.className="listening-archive-extra";extra.hidden=true;
       const sessionTracks=item.tracks||[];sessionTracks.forEach((track,index)=>{const row=document.createElement("div");row.className="listening-archive-track";row.innerHTML='<span class="listening-archive-cover"></span><span class="listening-archive-copy"><strong></strong><small></small></span><time></time>';const cover=row.querySelector(".listening-archive-cover");cover.style.cssText=musicCoverStyle({cover_url:track.cover_url});if(!track.cover_url)cover.innerHTML=musicIcon("disc");row.querySelector(".listening-archive-copy strong").textContent=track.name||"未知歌曲";row.querySelector(".listening-archive-copy small").textContent=track.artist||"未知歌手";row.querySelector("time").textContent=listeningArchiveDuration(track.listened_seconds);(sessionTracks.length>4&&index>=3?extra:tracks).appendChild(row);});
       if(extra.children.length){tracks.appendChild(extra);const more=document.createElement("button");more.type="button";more.className="listening-archive-more";more.textContent="还有 "+extra.children.length+" 首";more.onclick=()=>{const open=extra.hidden;more.classList.toggle("open",open);more.textContent=open?"收起":"还有 "+extra.children.length+" 首";tidySmoothPanel(extra,open,280);};card.appendChild(more);}stack.appendChild(card);});
     section.append(title,stack);list.appendChild(section);
   });
 }
 async function loadArtifactDrawer(){return DRAWER_KIND==="voice"?loadVoiceDrawer():loadKeepsakeDrawer();}
-function footprintMonthName(month){const index=Math.max(0,Math.min(11,Number(month.slice(5,7))-1));return FOOTPRINT_MONTH_NAMES[index];}
+function footprintMonthName(month){const index=Math.max(0,Math.min(11,Number(month.slice(5,7))-1));return new Date(2020,index,1).toLocaleDateString(uiLocale(),{month:"long"});}
 function footprintDayLabel(day){
-  const date=new Date(day+"T00:00:00"),weekday=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][date.getDay()];
-  return footprintMonthName(day.slice(0,7))+" "+Number(day.slice(8,10))+" · "+weekday;
+  const date=new Date(day+"T00:00:00");
+  return date.toLocaleDateString(uiLocale(),{month:"long",day:"numeric",weekday:"long"});
 }
 function footprintAvailable(runs){
   const days=[...new Set((runs||[]).filter(studyRunIsVisible).map(studyRunDay).filter(Boolean))].sort();
@@ -9135,8 +9970,9 @@ function syncStudyAuto(){
   if(!STUDY_SETTINGS)return;
   $("#studyAuto").checked=!!STUDY_SETTINGS.enabled;
   const next=STUDY_SETTINGS.next_wake;
-  $("#studyAutoNext").textContent=STUDY_SETTINGS.pending_recovery?"waiting to resume":
-    (next?.planned_at?("next "+next.planned_at.slice(5,16)):"sleeping");
+  $("#studyAutoNext").textContent=STUDY_SETTINGS.pending_recovery?
+    (uiLanguage()==="it"?"in attesa di ripresa":uiLanguage()==="en"?"waiting to resume":"等待恢复"):
+    (next?.planned_at?(uiLanguage()==="zh"?"下次 ":uiLanguage()==="it"?"Prossima · ":"Next · ")+uiDateTimeLabel(next.planned_at):uiLanguage()==="zh"?"休息中":uiLanguage()==="it"?"in pausa":"sleeping");
   $("#studyAutoOpen").classList.toggle("warn",!!STUDY_SETTINGS.pending_recovery);
 }
 function renderStudyHandbooks(){
@@ -9666,7 +10502,9 @@ async function loadAssistantSettings(){
 function renderAssistantModels(){
   Object.entries(ASSISTANTS).forEach(([key,cfg])=>{
     const item=ASSISTANT_STATE[key],pick=$(cfg.pick),promptBtn=$(cfg.promptBtn),think=$(cfg.thinkEl);
-    if(pick)pick.querySelector("span").textContent=item.model_name||item.model||"选择模型";
+    if(pick){const label=pick.querySelector("span"),modelName=item.model_name||item.model;
+      if(modelName)label.setAttribute("data-no-translate","");else label.removeAttribute("data-no-translate");
+      label.textContent=modelName||"选择模型";}
     if(promptBtn)promptBtn.classList.toggle("has",!!(item.prompt||"").trim());
     if(think){think.classList.toggle("on",!!item.think);think.setAttribute("aria-pressed",String(!!item.think));}
   });
@@ -9702,7 +10540,7 @@ async function loadSummaryLogs(){
   list.forEach(v=>{
     const day=(v.created_at||"").slice(0,10),hm=(v.created_at||"").slice(11,19);
     const monthIndex=Math.max(0,Math.min(11,Number(day.slice(5,7))-1));
-    const dateLabel=day?(FOOTPRINT_MONTH_NAMES[monthIndex].toUpperCase()+" "+Number(day.slice(8,10))+" · "+hm.slice(0,5)):hm.slice(0,5);
+    const dateLabel=day?new Date(Number(day.slice(0,4)),monthIndex,Number(day.slice(8,10))).toLocaleDateString(uiLocale(),{month:"short",day:"numeric"})+" · "+hm.slice(0,5):hm.slice(0,5);
     const d=document.createElement("div");d.className="tidy-item summary-log";
     const failed=v.status==="error";d.classList.toggle("error",failed);
     const source=v.source==="sleep"?"睡眠整理":v.source==="auto"?"旧自动整理":v.source==="window"?"换窗":v.source==="branch"?"分支":v.source==="edit"?"手动修订":v.source==="regenerate"?"重新生成":"手动";
@@ -10867,10 +11705,12 @@ $("#exportBtn").onclick=async()=>{
   }catch(e){toast(e.message||"导出失败");}finally{backupBusy(false);}
 };
 $("#importBtn").onclick=()=>$("#importFile").click();
-let pendingBackupFile=null;
-function closeImportPreview(){pendingBackupFile=null;$("#importPreviewMask").classList.remove("on");$("#importPreviewCard").classList.remove("on");}
+let pendingBackupFile=null,pendingBackupCreatedAt="";
+function closeImportPreview(){pendingBackupFile=null;pendingBackupCreatedAt="";$("#importPreviewMask").classList.remove("on");$("#importPreviewCard").classList.remove("on");}
 function backupDateLabel(value){if(!value)return "未记录导出时间";const date=new Date(value);
-  return Number.isNaN(date.getTime())?("导出于 "+value):("导出于 "+date.toLocaleString("zh-CN",{hour12:false}));}
+  const formatted=Number.isNaN(date.getTime())?value:date.toLocaleString(uiLocale(),{hour12:false});
+  return uiLanguage()==="it"?"Esportato il "+formatted:uiLanguage()==="en"?"Exported "+formatted:"导出于 "+formatted;
+}
 $("#importFile").onchange=async function(){
   const file=this.files&&this.files[0];this.value="";if(!file)return;
   backupBusy(true);toast("正在检查备份…");
@@ -10878,12 +11718,12 @@ $("#importFile").onchange=async function(){
     const form=new FormData();form.append("backup",file);
     const r=await fetch("/api/backup/preview",{method:"POST",body:form});
     const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||"无法读取备份");
-    pendingBackupFile=file;$("#importPreviewFile").textContent=file.name;$("#importPreviewTime").textContent=backupDateLabel(data.created_at);
+    pendingBackupFile=file;pendingBackupCreatedAt=data.created_at||"";$("#importPreviewFile").textContent=file.name;$("#importPreviewTime").textContent=backupDateLabel(pendingBackupCreatedAt);
     $("#importPreviewSessions").textContent=data.sessions||0;$("#importPreviewMessages").textContent=data.messages||0;
     $("#importPreviewMemories").textContent=data.memories||0;$("#importPreviewAttachments").textContent=data.attachments||0;
     $("#importPreviewSecret").hidden=!data.contains_secrets;
     $("#importPreviewMask").classList.add("on");$("#importPreviewCard").classList.add("on");
-  }catch(e){pendingBackupFile=null;toast(e.message||"无法读取备份");}finally{backupBusy(false);}
+  }catch(e){pendingBackupFile=null;pendingBackupCreatedAt="";toast(e.message||"无法读取备份");}finally{backupBusy(false);}
 };
 $("#importPreviewCancel").onclick=closeImportPreview;$("#importPreviewMask").onclick=closeImportPreview;
 $("#importPreviewGo").onclick=async()=>{
@@ -10896,6 +11736,33 @@ $("#importPreviewGo").onclick=async()=>{
   }catch(e){toast(e.message||"恢复失败");button.disabled=false;backupBusy(false);}
 };
 
+uiLocaleRefreshers.push(()=>{
+  tickClock();previewTogether();
+  if($("#mainNavPage").classList.contains("open"))void loadDiaryHomeStatus();
+  $$("#log .row-user").forEach(wrap=>{const time=wrap.querySelector(".user-time");if(time)time.textContent=fmtTime(wrap._ts);});
+  $$("#log .row-ai").forEach(wrap=>{const time=wrap.querySelector(".ai-time");if(time)time.textContent=fmtTime(wrap._ats?.[wrap._vi]||wrap._ts);});
+  refreshDailyTimeDividers();
+  if($("#view-cycle").classList.contains("active"))renderCycle();
+  if($("#view-memory").classList.contains("active")){renderOmbreStatus();renderOmbreCards();}
+  if($("#view-diary").classList.contains("active")){
+    if(!$("#diaryFeedPanel").hidden){renderDiaryStream();if(!$("#diaryCalendarPopover").hidden)renderDiaryCalendar();}
+    else if(diaryDetailEntry&&!$("#diaryPaper .diary-paper-edit"))renderDiaryDetail(diaryDetailEntry);
+  }
+  if($("#view-notes").classList.contains("active"))void loadNotes(wallSelectedDate);
+  if(activeWallNote&&!$("#noteReader").hidden)$("#noteReaderDate").textContent=formatNoteStamp(activeWallNote.created_at);
+  if($("#momentsDrawer").classList.contains("on")&&MOMENTS_DATA)void loadMoments();
+  if($("#view-night").classList.contains("active")){
+    syncStudyAuto();
+    if(tidyMode==="footprint")renderStudyRuns(FOOTPRINT_RUNS);
+    if(tidyMode==="summary")void loadSummaryLogs();
+    if(tidyMode==="keepsake"&&!CURRENT_KEEPSAKE)renderKeepsakeAlbum();
+    if(CURRENT_KEEPSAKE){const time=$("#tidyArtifactList .keepsake-page-meta time");if(time)time.textContent=uiDateTimeLabel(CURRENT_KEEPSAKE.created_at);}
+    if(tidyMode==="together")void loadMusicListeningArchive();
+  }
+  renderMusicTogetherTime();
+  if($("#musicSheet").classList.contains("on"))renderMusicList();
+  if(pendingBackupCreatedAt)$("#importPreviewTime").textContent=backupDateLabel(pendingBackupCreatedAt);
+});
 /* ---------- boot ---------- */
 applyPrefs();applyModel();applyThink();applyChatBg();syncRangeFills();tickClock();checkAuth();
 let lastActivityPing=0;
