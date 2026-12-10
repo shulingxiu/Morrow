@@ -558,7 +558,8 @@ def build_recovery_record(attempts):
     return "\n".join(lines).strip()
 
 
-def _event_message(wake_prompt, origin, user_note="", recovery_record=""):
+def _event_message(wake_prompt, origin, user_note="", recovery_record="",
+                   wall_notes=(), older_unread_notes=0):
     source = {
         "manual": "你手动唤醒",
         "automatic": "Morrow 夜间自主唤醒",
@@ -574,6 +575,12 @@ def _event_message(wake_prompt, origin, user_note="", recovery_record=""):
     ]
     if _clip(user_note, 12000):
         parts.extend(["", "【你留在门边的话】", _clip(user_note, 12000)])
+    if wall_notes:
+        parts.extend(["", "【你写给我的便签】"])
+        for note in wall_notes:
+            parts.append(f"[{note['id']}] {note['created_at']} · 你写：\n{note['content']}")
+    if older_unread_notes:
+        parts.append(f"还有 {older_unread_notes} 张更早的未读便签，可以使用 read_note 工具查看。")
     if str(recovery_record or "").strip():
         parts.extend(["", str(recovery_record).strip()])
     return "\n".join(parts)
@@ -581,6 +588,7 @@ def _event_message(wake_prompt, origin, user_note="", recovery_record=""):
 
 def _run_attempt(*, session_id, session_title, origin, wake_prompt, handbook_text,
                  user_note="", recovery_record="", checkpoint_callback=None,
+                 wall_notes=(), older_unread_notes=0, notes_received_callback=None,
                  provider_id, model, think, context_limit, image_limit, format_override="",
                  latest_images_only, cache_ttl):
     capture = _FinishCapture()
@@ -591,7 +599,8 @@ def _run_attempt(*, session_id, session_title, origin, wake_prompt, handbook_tex
             PROTOCOL,
         ) if part
     )
-    event = _event_message(wake_prompt, origin, user_note, recovery_record)
+    event = _event_message(wake_prompt, origin, user_note, recovery_record,
+                           wall_notes, older_unread_notes)
     tool_log = []
     activity_log = []
     usage_log = []
@@ -602,6 +611,7 @@ def _run_attempt(*, session_id, session_title, origin, wake_prompt, handbook_tex
     end_reason = ""
     current_round = 0
     last_checkpoint = 0.0
+    notes_received = False
 
     def checkpoint(partial_text="", force=False):
         nonlocal last_checkpoint
@@ -658,6 +668,11 @@ def _run_attempt(*, session_id, session_title, origin, wake_prompt, handbook_tex
         max_elapsed_seconds=MAX_ACTIVITY_SECONDS,
         anthropic_cache_profile="night",
     ):
+        if (not notes_received and not error and wall_notes and notes_received_callback
+                and (kind in ("usage", "tool_start", "tool_result")
+                     or (kind in ("delta", "reasoning") and str(payload or "").strip()))):
+            notes_received_callback()
+            notes_received = True
         if kind == "delta":
             chunk = str(payload or "")
             visible_parts.append(chunk)
@@ -761,6 +776,7 @@ def _run_attempt(*, session_id, session_title, origin, wake_prompt, handbook_tex
 
 def perform_activity(*, session_id, session_title, origin, wake_prompt, handbook_text,
                      user_note="", recovery_record="", checkpoint_callback=None,
+                     wall_notes=(), older_unread_notes=0, notes_received_callback=None,
                      primary, fallback, context_limit, image_limit,
                      latest_images_only, cache_ttl):
     """Run one activity, falling back only before any usable primary output/action."""
@@ -772,6 +788,9 @@ def perform_activity(*, session_id, session_title, origin, wake_prompt, handbook
         handbook_text=handbook_text,
         user_note=user_note,
         recovery_record=recovery_record,
+        wall_notes=wall_notes,
+        older_unread_notes=older_unread_notes,
+        notes_received_callback=notes_received_callback,
         checkpoint_callback=checkpoint_callback,
         provider_id=primary.get("provider_id"),
         model=primary.get("model"),
@@ -812,6 +831,9 @@ def perform_activity(*, session_id, session_title, origin, wake_prompt, handbook
         handbook_text=handbook_text,
         user_note=user_note,
         recovery_record=recovery_record,
+        wall_notes=wall_notes,
+        older_unread_notes=older_unread_notes,
+        notes_received_callback=notes_received_callback,
         checkpoint_callback=checkpoint_callback,
         provider_id=fallback_provider,
         model=fallback_model,

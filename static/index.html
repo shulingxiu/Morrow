@@ -4328,6 +4328,7 @@
     <div class="wall-head">
       <button class="wclose" id="wallClose" type="button" aria-label="Back to Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg></button>
       <div class="wt">Notes</div>
+      <button class="wcal" id="wallWrite" type="button" aria-label="写便签" title="写便签"><span aria-hidden="true" style="font-size:26px">+</span></button>
       <button class="wcal" id="wallCal" aria-label="按日期查询">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><circle cx="8.5" cy="13.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="13.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="13.5" r="1" fill="currentColor" stroke="none"/></svg>
       </button>
@@ -4587,6 +4588,17 @@
         <div class="cycle-number"><button type="button" data-target="periodDaysInput" data-step="-1">−</button><input id="periodDaysInput" type="number" min="1" max="14" value="5"><span class="unit">天</span><button type="button" data-target="periodDaysInput" data-step="1">＋</button></div></div>
     </div>
     <div class="cycle-modal-foot"><button class="cycle-modal-cancel" id="cycleSettingsCancel">取消</button><button class="cycle-modal-save" id="cycleSettingsSave">保存</button></div>
+  </div>
+
+  <div class="diary-sheet-mask" id="noteComposeMask"></div>
+  <div class="diary-write-sheet" id="noteComposeSheet" role="dialog" aria-modal="true" aria-labelledby="noteComposeTitle" inert>
+    <div class="diary-sheet-grip"></div>
+    <div class="diary-sheet-title" id="noteComposeTitle">写给你的便签</div>
+    <textarea id="noteComposeText" maxlength="12000" placeholder="想留给你的话……" aria-label="便签内容"></textarea>
+    <div class="diary-write-foot">
+      <button class="ghost" id="noteComposeCancel" type="button">取消</button>
+      <button class="diary-send" id="noteComposeSend" type="button">留下便签</button>
+    </div>
   </div>
 
   <div class="diary-sheet-mask" id="diaryComposeMask"></div>
@@ -6329,6 +6341,8 @@ Object.assign(UI_TRANSLATIONS.en,{
   "没有摘要，这次可以从较早的记录里整理一份。":"No summary yet. Organize older messages to create one.",
   "尚未生成":"Not generated yet","摘要和这":"Summary and these","这段对话还不长，最近":"This conversation is short; the latest"
 });
+Object.assign(UI_TRANSLATIONS.it,{"写便签":"Scrivi una nota","写给你的便签":"Una nota per te","想留给你的话……":"Un pensiero per te…","便签内容":"Testo della nota","留下便签":"Lascia la nota","先写一点内容吧":"Scrivi prima qualcosa","便签没有保存，文字还在这里":"Nota non salvata, il testo è ancora qui","便签已留下":"Nota salvata"});
+Object.assign(UI_TRANSLATIONS.en,{"写便签":"Write a note","写给你的便签":"A note for you","想留给你的话……":"A little word for you…","便签内容":"Note text","留下便签":"Leave note","先写一点内容吧":"Write something first","便签没有保存，文字还在这里":"Note not saved; your text is still here","便签已留下":"Note saved"});
 const uiTextNodeState=new WeakMap(),uiAttributeState=new WeakMap();
 const uiLocaleRefreshers=[];
 function uiLanguage(){
@@ -8088,6 +8102,33 @@ function setWallCalendar(on){
   $("#wallCal").setAttribute("aria-expanded",String(on));
 }
 $("#wallClose").onclick=()=>navigateMain("chat");
+function toggleNoteCompose(open){
+  $("#noteComposeSheet").classList.toggle("on",open);$("#noteComposeMask").classList.toggle("on",open);
+  $("#noteComposeSheet").inert=!open;
+  if(open)requestAnimationFrame(()=>$("#noteComposeText").focus());else $("#wallWrite").focus();
+}
+$("#wallWrite").onclick=()=>toggleNoteCompose(true);
+$("#noteComposeCancel").onclick=()=>toggleNoteCompose(false);
+$("#noteComposeMask").onclick=()=>{if(!$("#noteComposeSend").disabled)toggleNoteCompose(false);};
+$("#noteComposeSheet").onkeydown=e=>{
+  if(e.key==="Escape"&&!$("#noteComposeSend").disabled){e.preventDefault();e.stopPropagation();toggleNoteCompose(false);}
+  if(e.key==="Tab"){
+    const controls=[...$("#noteComposeSheet").querySelectorAll("textarea,button:not(:disabled)")],first=controls[0],last=controls[controls.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  }
+};
+$("#noteComposeSend").onclick=async()=>{
+  const input=$("#noteComposeText"),button=$("#noteComposeSend"),content=input.value.trim();
+  if(!content){toast(uiTranslateValue("先写一点内容吧"));input.focus();return;}
+  button.disabled=true;$("#noteComposeCancel").disabled=true;
+  try{
+    const response=await api("/api/notes",{method:"POST",body:JSON.stringify({content})});
+    if(!response.ok)throw new Error("save failed");
+    input.value="";toggleNoteCompose(false);await loadNotes();void loadNotesOverview();toast(uiTranslateValue("便签已留下"));
+  }catch{toast(uiTranslateValue("便签没有保存，文字还在这里"));}
+  finally{button.disabled=false;$("#noteComposeCancel").disabled=false;}
+};
 $("#wallCal").onclick=async e=>{e.stopPropagation();const opening=$("#wallCalendar").hidden;setWallCalendar(opening);if(opening)await loadWallCalendar();};
 $("#wallCalendar").onclick=e=>e.stopPropagation();
 $("#wallCalendarPrev").onclick=()=>{wallCalendarMonth=new Date(wallCalendarMonth.getFullYear(),wallCalendarMonth.getMonth()-1,1);loadWallCalendar();};

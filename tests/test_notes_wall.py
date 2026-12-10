@@ -111,9 +111,12 @@ class NotesWallTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = str(Path(directory) / 'notes.db')
             db = sqlite3.connect(path)
-            db.executescript("CREATE TABLE notes(id INTEGER PRIMARY KEY,content TEXT,author TEXT);"
-                             "INSERT INTO notes VALUES (1,'A letter','assistant');"
-                             "INSERT INTO notes VALUES (2,'A door message','user');")
+            db.row_factory = sqlite3.Row
+            db.executescript("CREATE TABLE settings(key TEXT PRIMARY KEY,value TEXT);"
+                             "CREATE TABLE notes(id INTEGER PRIMARY KEY,content TEXT,author TEXT,created_at TEXT);"
+                             "INSERT INTO notes VALUES (1,'A letter','assistant','2026-01-01');"
+                             "INSERT INTO notes VALUES (2,'A door message','user','2026-01-01');")
+            note_service.migrate(db)
             db.commit()
             db.close()
             with mock.patch.object(tools, 'DB_PATH', path):
@@ -121,9 +124,48 @@ class NotesWallTest(unittest.TestCase):
             self.assertIn('A letter', result)
             self.assertNotIn('A door message', result)
 
+    def test_create_user_notes_requires_auth_and_valid_content(self):
+        self.assertEqual(self.client.post('/api/notes', json={'content': 'hello'}).status_code, 401)
+        self.login()
+        for data in ({}, {'content': '  '}, {'content': 42}, {'content': 'x' * 12001}, ['bad']):
+            self.assertEqual(self.client.post('/api/notes', json=data).status_code, 400)
+        for content in ('First', 'Second'):
+            self.assertEqual(self.client.post('/api/notes', json={'content': content}).status_code, 201)
+        self.assertEqual([tuple(row) for row in self.db.execute(
+            "SELECT content,author,source,ai_read_at FROM notes ORDER BY id"
+        )], [('First', 'user', 'wall', None), ('Second', 'user', 'wall', None)])
+
+    def test_tool_reads_and_marks_only_returned_wall_notes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = str(Path(directory) / 'notes.db')
+            db = sqlite3.connect(path)
+            db.row_factory = sqlite3.Row
+            db.executescript("CREATE TABLE settings(key TEXT PRIMARY KEY,value TEXT);"
+                             "CREATE TABLE notes(id INTEGER PRIMARY KEY,content TEXT,author TEXT,created_at TEXT);")
+            note_service.migrate(db)
+            db.executemany("INSERT INTO notes(content,author,source,created_at) VALUES (?,'user','wall','2026-01-01')",
+                           [(f'Letter {i}',) for i in range(12)])
+            db.execute("INSERT INTO notes(content,author,source,created_at) VALUES ('Door','user','','2026-01-01')")
+            db.execute("INSERT INTO notes(content,author,source,created_at) VALUES ('Mine','assistant','','2026-01-01')")
+            db.commit()
+            with mock.patch.object(tools, 'DB_PATH', path):
+                result = tools.read_note({'author': 'user', 'unread': True}, 1)
+                self.assertIn('Letter 11', result)
+                self.assertNotIn('Door', result)
+                self.assertIn('before_id=3', result)
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM notes WHERE ai_read_at IS NOT NULL").fetchone()[0], 10)
+                older = tools.read_note({'author': 'user', 'unread': True, 'before_id': 3}, 1)
+                self.assertIn('Letter 0', older)
+                self.assertIn('Letter 1', older)
+                self.assertNotIn('Letter 2', older)
+                self.assertIn('Mine', tools.read_note({'author': 'assistant'}, 1))
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM notes WHERE ai_read_at IS NOT NULL").fetchone()[0], 12)
+            db.close()
+
     def test_newspaper_reader_and_removed_pin_option_contract(self):
         page = Path('static/index.html').read_text(encoding='utf-8')
-        for control in ('wallScroll', 'wallNoteCount', 'noteReader', 'notesEntryPreview', 'notesEnterWall'):
+        for control in ('wallScroll', 'wallNoteCount', 'noteReader', 'notesEntryPreview', 'notesEnterWall',
+                        'wallWrite', 'noteComposeSheet', 'noteComposeText', 'noteComposeSend'):
             self.assertEqual(page.count(f'id="{control}"'), 1)
         self.assertIn('class="notes-masthead"', page)
         self.assertIn('#view-notes .wall{position:absolute;inset:0;z-index:1;transform:none;pointer-events:auto;visibility:visible;}', page)
@@ -136,6 +178,29 @@ class NotesWallTest(unittest.TestCase):
         self.assertIn('$("#noteReaderBody").textContent=String(note.content||"")', page)
         self.assertIn('head{margin-left:0;padding-left:9px;padding-right:11px;gap:6px;}', page)
         self.assertIn('$("#windowTitle").textContent=assistantName()+"的行李"', page)
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is optional')
+    def test_composer_preserves_draft_on_failure_and_saves_once(self):
+        page = Path('static/index.html').read_text(encoding='utf-8')
+        code = page[page.index('function toggleNoteCompose('):page.index('$("#wallCal").onclick=')]
+        script = r'''
+const assert=require('node:assert/strict');
+const nodes=new Map(),$=key=>{if(!nodes.has(key))nodes.set(key,{value:'',disabled:false,focus(){},classList:{toggle(){}}});return nodes.get(key)};
+let fail=true,calls=0,loads=0,toasts=[];
+const requestAnimationFrame=fn=>fn(),uiTranslateValue=x=>x,toast=x=>toasts.push(x);
+const api=async(path,options)=>{calls++;assert.equal(path,'/api/notes');assert.equal(JSON.parse(options.body).content,'hello');return {ok:!fail}};
+const loadNotes=async()=>{loads++},loadNotesOverview=async()=>{};
+CODE
+(async()=>{
+ $('#noteComposeText').value=' hello ';
+ await $('#noteComposeSend').onclick();
+ assert.equal($('#noteComposeText').value,' hello ');assert.equal($('#noteComposeSend').disabled,false);
+ fail=false;await $('#noteComposeSend').onclick();
+ assert.equal($('#noteComposeText').value,'');assert.equal(calls,2);assert.equal(loads,1);
+})().catch(error=>{console.error(error);process.exitCode=1});
+'''.replace('CODE', code)
+        result = subprocess.run([shutil.which('node')], input=script, text=True, encoding='utf-8', capture_output=True, timeout=15)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     @unittest.skipUnless(shutil.which('node'), 'Node is optional')
     def test_sidebar_first_click_preview_and_receipt_failure(self):

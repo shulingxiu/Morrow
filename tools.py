@@ -124,15 +124,46 @@ def cancel_alarm(args, session_id):
 # ---------------------------------------------------------------------------
 # 便签
 # ---------------------------------------------------------------------------
-def read_note(_args, _sid):
+def read_note(args, _sid):
+    author = args.get("author", "all")
+    if author not in ("all", "user", "assistant"):
+        return "（作者请选择 all、user 或 assistant。）"
+    before_id = args.get("before_id")
+    if before_id is not None and (isinstance(before_id, bool) or not isinstance(before_id, int) or before_id <= 0):
+        return "（before_id 需要是正整数。）"
     conn = _connect()
-    row = conn.execute(
-        "SELECT content FROM notes WHERE author='assistant' ORDER BY id DESC LIMIT 1"
-    ).fetchone()
-    conn.close()
-    if row and (row["content"] or "").strip():
-        return f"现在的便签：{row['content']}"
-    return "现在便签是空的。"
+    try:
+        where = ["(author='assistant' OR (author='user' AND source='wall'))"]
+        params = []
+        if author != "all":
+            where.append("author=?")
+            params.append(author)
+        if args.get("unread"):
+            where.append("author='user' AND ai_read_at IS NULL")
+        if before_id is not None:
+            where.append("id<?")
+            params.append(before_id)
+        rows = conn.execute(
+            "SELECT id,content,author,created_at,ai_read_at FROM notes WHERE "
+            + " AND ".join(where) + " ORDER BY id DESC LIMIT 11", params
+        ).fetchall()
+        shown = rows[:10]
+        for row in shown:
+            if row["author"] == "user":
+                conn.execute(
+                    "UPDATE notes SET ai_read_at=datetime('now','+8 hours') "
+                    "WHERE id=? AND ai_read_at IS NULL", (row["id"],)
+                )
+        conn.commit()
+        if not shown:
+            return "现在便签是空的。"
+        lines = [f"[{row['id']}] {'你写的' if row['author'] == 'user' else '我写的'} "
+                 f"· {row['created_at']}：{row['content']}" for row in reversed(shown)]
+        if len(rows) > 10:
+            lines.append(f"还有更早的便签，可用 before_id={shown[-1]['id']} 继续查看。")
+        return "\n".join(lines)
+    finally:
+        conn.close()
 
 
 def write_note(args, _sid):
@@ -1345,8 +1376,12 @@ _REGISTRY = {
             "required": ["alarm_id"]},
     }),
     "read_note": (read_note, "在看便签", {
-        "description": "读取当前便签内容。",
-        "parameters": {"type": "object", "properties": {}},
+        "description": "读取便签墙，区分你和我写的纸条；读取到的用户便签会标记已读。默认返回最近十张，可筛选未读或翻看更早的便签。",
+        "parameters": {"type": "object", "properties": {
+            "author": {"type": "string", "enum": ["all", "user", "assistant"], "description": "按作者筛选"},
+            "unread": {"type": "boolean", "description": "只看用户写的未读便签"},
+            "before_id": {"type": "integer", "description": "继续查看此编号之前的便签"}
+        }},
     }),
     "write_note": (write_note, "新贴一张便签", {
         "description": "写一张新便签（覆盖小窝首页显示的便签）。",

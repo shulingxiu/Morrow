@@ -24,6 +24,8 @@ It is not a chat platform, and it does not mean to host a crowd. One house, one 
 
 **Paper notes**　They can tuck a note for their future self: a reminder, or just a feeling that you will be gone a while and they would like to check on you later. After a quiet afternoon they might reach out on their own, or choose to stay silent. Messages arrive on your phone through Web Push.
 
+On the Notes wall, use **+** to leave your own notes. The assistant can read them with its note tool; the next Room wake includes up to the five newest unread notes in chronological order, with older unread notes available through the tool.
+
 **The drawer**　Voice letters, snapshots, keepsakes. The small things you keep end up here.
 
 **By the window**　Notes, todos, weather, a diary, cycle records, songs you listened to together, and how many days you have been together.

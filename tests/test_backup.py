@@ -131,7 +131,10 @@ class BackupServiceTest(unittest.TestCase):
 
     def test_note_authors_survive_backup_and_restore(self):
         self.db.execute("ALTER TABLE notes ADD COLUMN author TEXT NOT NULL DEFAULT 'assistant'")
-        self.db.execute("INSERT INTO notes(content,created_at,author) VALUES ('At the door','2026-11-01','user')")
+        self.db.execute("ALTER TABLE notes ADD COLUMN source TEXT NOT NULL DEFAULT ''")
+        self.db.execute("ALTER TABLE notes ADD COLUMN ai_read_at TEXT")
+        self.db.execute("INSERT INTO notes(content,created_at,author,source,ai_read_at) "
+                        "VALUES ('Wall','2026-11-01','user','wall','2026-11-02')")
         self.db.commit()
         archive_path = self.root / 'notes.zip'
         backup_service.create_backup(self.db, self.uploads, archive_path)
@@ -139,7 +142,9 @@ class BackupServiceTest(unittest.TestCase):
         self.db.commit()
         with archive_path.open('rb') as source:
             backup_service.restore_backup(self.db, self.uploads, source, self.root / 'safety-notes')
-        self.assertEqual(self.db.execute("SELECT author FROM notes WHERE content='At the door'").fetchone()[0], 'user')
+        self.assertEqual(tuple(self.db.execute(
+            "SELECT author,source,ai_read_at FROM notes WHERE content='Wall'"
+        ).fetchone()), ('user', 'wall', '2026-11-02'))
 
     def test_rejects_changed_data_json(self):
         original = self.root / "backup.zip"

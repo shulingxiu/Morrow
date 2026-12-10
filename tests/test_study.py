@@ -15,6 +15,44 @@ import tools
 
 
 class StudyEngineTest(unittest.TestCase):
+    def test_wall_notes_are_acknowledged_only_after_model_response(self):
+        events = []
+        def fake_stream(_session_id, **kwargs):
+            events.append(kwargs["ephemeral_user_message"])
+            if kwargs["model"] == "main":
+                yield "error", {"message": "offline"}
+            else:
+                yield "delta", "I read them."
+                yield "error", {"message": "interrupted"}
+
+        received = mock.Mock()
+        with mock.patch("night_engine.chat_engine.stream_chat", side_effect=fake_stream), \
+                mock.patch("night_engine.chat_engine.get_provider", return_value=None):
+            night_engine.perform_activity(
+                session_id=1, session_title="test", origin="manual", wake_prompt="wake",
+                handbook_text="", user_note="door", wall_notes=[
+                    {"id": 8, "created_at": "2026-01-01", "content": "wall"}
+                ], older_unread_notes=2, notes_received_callback=received,
+                primary={"provider_id": 1, "model": "main"},
+                fallback={"provider_id": 2, "model": "backup"},
+                context_limit=40, image_limit=0, latest_images_only=True, cache_ttl="off",
+            )
+        self.assertEqual(len(events), 2)
+        self.assertTrue(all("door" in event and "wall" in event and "2 张更早" in event for event in events))
+        received.assert_called_once()
+
+        received.reset_mock()
+        with mock.patch("night_engine.chat_engine.stream_chat", return_value=iter([
+                ("error", {"message": "offline"}), ("usage", {})
+        ])), mock.patch("night_engine.chat_engine.get_provider", return_value=None):
+            night_engine.perform_activity(
+                session_id=1, session_title="test", origin="manual", wake_prompt="wake",
+                handbook_text="", wall_notes=[{"id": 8, "created_at": "2026-01-01", "content": "wall"}],
+                notes_received_callback=received, primary={"model": "main"}, fallback={},
+                context_limit=40, image_limit=0, latest_images_only=True, cache_ttl="off",
+            )
+        received.assert_not_called()
+
     def test_recovery_event_keeps_full_calls_and_door_note(self):
         record = night_engine.build_recovery_record([{
             "attempt": 1, "started_at": "2026-08-05 02:10:00",
@@ -348,6 +386,80 @@ class StudyApiTest(unittest.TestCase):
         chat_engine.DB_PATH, chat_engine.DATA_DIR, chat_engine.UPLOAD_DIR = self.old_paths["chat"]
         tools.DB_PATH = self.old_paths["tools"]
         shutil.rmtree(self.root, ignore_errors=True)
+
+    def test_wall_delivery_selects_latest_five_and_preserves_older_and_door(self):
+        for i in range(7):
+            self.assertEqual(self.client.post('/api/notes', json={'content': f'wall-{i}'}).status_code, 201)
+        self.client.put('/api/notes', json={'content': 'assistant-note'})
+        self.client.put('/api/study/settings', json={'target_session_id': 1, 'user_note': 'door-note'})
+        with mock.patch("app.threading.Thread"):
+            run_id = self.client.post('/api/study/runs', json={'session_id': 1}).json['run_id']
+        captured = {}
+        def perform(**kwargs):
+            captured.update(kwargs)
+            self.client.post('/api/notes', json={'content': 'arrived-after-snapshot'})
+            kwargs['notes_received_callback']()
+            return {
+                'status': 'quiet', 'provider_id': None, 'model': 'main', 'used_fallback': False,
+                'footprint': '', 'handoff': '', 'self_recap': '', 'wants_follow_up': False,
+                'follow_up_reason': '', 'usage_log': [], 'tool_log': [], 'activity_log': [],
+                'end_reason': 'finished', 'error': '',
+            }
+        with mock.patch('app.night_engine.perform_activity', side_effect=perform):
+            app._background_study_run(run_id)
+        self.assertEqual([n['content'] for n in captured['wall_notes']], [f'wall-{i}' for i in range(2, 7)])
+        self.assertEqual(captured['older_unread_notes'], 2)
+        self.assertEqual(captured['user_note'], 'door-note')
+        db = sqlite3.connect(app.DB_PATH)
+        remaining = [row[0] for row in db.execute(
+            "SELECT content FROM notes WHERE source='wall' AND ai_read_at IS NULL ORDER BY id"
+        )]
+        self.assertEqual(remaining, ['wall-0', 'wall-1', 'arrived-after-snapshot'])
+        self.assertIsNone(db.execute("SELECT ai_read_at FROM notes WHERE content='door-note'").fetchone()[0])
+        db.close()
+
+    def test_failed_wake_leaves_note_unread_for_recovery(self):
+        self.client.post('/api/notes', json={'content': 'still waiting'})
+        self.client.put('/api/study/settings', json={'target_session_id': 1})
+        with mock.patch('app.threading.Thread'):
+            run_id = self.client.post('/api/study/runs', json={'session_id': 1}).json['run_id']
+        failed = {
+            'status': 'failed', 'provider_id': None, 'model': 'main', 'used_fallback': False,
+            'footprint': '', 'handoff': '', 'self_recap': '', 'wants_follow_up': False,
+            'follow_up_reason': '', 'usage_log': [], 'tool_log': [], 'activity_log': [],
+            'end_reason': 'provider_error', 'error': 'offline',
+        }
+        with mock.patch('app.night_engine.perform_activity', return_value=failed):
+            app._background_study_run(run_id)
+        db = sqlite3.connect(app.DB_PATH)
+        self.assertIsNone(db.execute("SELECT ai_read_at FROM notes WHERE content='still waiting'").fetchone()[0])
+        db.close()
+        with mock.patch('app.threading.Thread'):
+            recovery_id = self.client.post('/api/study/runs', json={'session_id': 1}).json['run_id']
+        def resume(**kwargs):
+            self.assertEqual([n['content'] for n in kwargs['wall_notes']], ['still waiting'])
+            kwargs['notes_received_callback']()
+            return {**failed, 'status': 'quiet', 'end_reason': 'finished', 'error': ''}
+        with mock.patch('app.night_engine.perform_activity', side_effect=resume):
+            app._background_study_run(recovery_id)
+        db = sqlite3.connect(app.DB_PATH)
+        self.assertIsNotNone(db.execute("SELECT ai_read_at FROM notes WHERE content='still waiting'").fetchone()[0])
+        db.close()
+
+    def test_cloud_restore_preserves_wall_delivery_state(self):
+        self.client.post('/api/notes', json={'content': 'unread wall'})
+        self.client.post('/api/notes', json={'content': 'read wall'})
+        db = sqlite3.connect(app.DB_PATH)
+        db.row_factory = sqlite3.Row
+        db.execute("UPDATE notes SET ai_read_at='2026-01-01' WHERE content='read wall'")
+        db.commit()
+        data, _ = app.supabase_sync.build_snapshot(db)
+        app._restore_cloud_snapshot(db, {'data': data})
+        rows = [tuple(row) for row in db.execute(
+            "SELECT content,source,ai_read_at FROM notes WHERE author='user' ORDER BY id"
+        )]
+        self.assertEqual(rows, [('unread wall', 'wall', None), ('read wall', 'wall', '2026-01-01')])
+        db.close()
 
     def test_settings_handbook_and_queued_run(self):
         settings = self.client.get("/api/study/settings").get_json()

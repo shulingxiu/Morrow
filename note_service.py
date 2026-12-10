@@ -47,6 +47,10 @@ def migrate(db):
     columns = {row[1] for row in db.execute("PRAGMA table_info(notes)")}
     if "author" not in columns:
         db.execute("ALTER TABLE notes ADD COLUMN author TEXT NOT NULL DEFAULT 'assistant'")
+    if "source" not in columns:
+        db.execute("ALTER TABLE notes ADD COLUMN source TEXT NOT NULL DEFAULT ''")
+    if "ai_read_at" not in columns:
+        db.execute("ALTER TABLE notes ADD COLUMN ai_read_at TEXT")
     db.execute("CREATE INDEX IF NOT EXISTS idx_notes_author_id ON notes(author,id DESC)")
     run_columns = {row[1] for row in db.execute("PRAGMA table_info(night_runs)")}
     if "user_note" in run_columns and not _value(db, "notes_room_history_v1"):

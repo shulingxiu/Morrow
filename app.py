@@ -1521,9 +1521,11 @@ def _restore_cloud_snapshot(db, snapshot):
                        (r["local_id"], r["content"], int(r["pinned"]), r["kind"],
                         json.dumps(r.get("tags") or [], ensure_ascii=False), r["created_at"], r["updated_at"]))
         for r in data["notes"]:
-            db.execute("INSERT INTO notes (id,content,created_at,author) VALUES (?,?,?,?)",
+            db.execute("INSERT INTO notes (id,content,created_at,author,source,ai_read_at) VALUES (?,?,?,?,?,?)",
                        (r["local_id"], r["content"], r["created_at"],
-                        "user" if r.get("author") == "user" else "assistant"))
+                        "user" if r.get("author") == "user" else "assistant",
+                        "wall" if r.get("author") == "user" and r.get("source") == "wall" else "",
+                        r.get("ai_read_at")))
         for r in data["todos"]:
             db.execute("INSERT INTO todos (id,text,done,created_at,done_at) VALUES (?,?,?,?,?)",
                        (r["local_id"], r["text"], int(r["done"]), r["created_at"], r.get("done_at")))
@@ -4281,6 +4283,26 @@ def put_note():
     return jsonify({"ok": True})
 
 
+@app.post("/api/notes")
+@require_auth
+def create_user_note():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "便签格式无效"}), 400
+    content = data.get("content")
+    if not isinstance(content, str) or not content.strip():
+        return jsonify({"error": "先写一点内容吧"}), 400
+    content = content.strip()
+    if len(content) > 12000:
+        return jsonify({"error": "便签最多写 12000 字"}), 400
+    db = get_db()
+    cursor = db.execute(
+        "INSERT INTO notes(content,author,source) VALUES (?,'user','wall')", (content,)
+    )
+    db.commit()
+    return jsonify({"id": cursor.lastrowid}), 201
+
+
 # ---------------------------------------------------------------------------
 # 通用设置（键值）
 # ---------------------------------------------------------------------------
@@ -6965,6 +6987,26 @@ def _background_study_run(run_id):
                 db.commit()
 
             fallback = _assistant_settings()["night"]
+            unread_rows = db.execute(
+                "SELECT id,content,created_at,COUNT(*) OVER() AS unread_count FROM notes "
+                "WHERE author='user' AND source='wall' AND ai_read_at IS NULL "
+                "ORDER BY created_at DESC,id DESC LIMIT 5"
+            ).fetchall()
+            unread_count = unread_rows[0]["unread_count"] if unread_rows else 0
+            unread_notes = [
+                {"id": note["id"], "content": note["content"], "created_at": note["created_at"]}
+                for note in reversed(unread_rows)
+            ]
+
+            def notes_received():
+                for note in unread_notes:
+                    db.execute(
+                        "UPDATE notes SET ai_read_at=datetime('now','+8 hours') "
+                        "WHERE id=? AND content=? AND author='user' AND source='wall' AND ai_read_at IS NULL",
+                        (note["id"], note["content"]),
+                    )
+                db.commit()
+
             result = night_engine.perform_activity(
                 session_id=row["session_id"],
                 session_title=row["title"],
@@ -6973,6 +7015,9 @@ def _background_study_run(run_id):
                 handbook_text=row["handbook_text"],
                 user_note=row["user_note"],
                 recovery_record=recovery_record,
+                wall_notes=unread_notes,
+                older_unread_notes=max(0, unread_count - len(unread_notes)),
+                notes_received_callback=notes_received,
                 checkpoint_callback=checkpoint,
                 primary={
                     "provider_id": row["primary_provider_id"],

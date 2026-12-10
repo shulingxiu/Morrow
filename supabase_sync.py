@@ -67,7 +67,8 @@ def build_snapshot(db):
         "created_at": r["created_at"], "updated_at": r["updated_at"],
     } for r in _rows(db, "memory_entries")]
     notes = [{"local_id": r["id"], "content": r["content"], "created_at": r["created_at"],
-              "author": "user" if r.get("author") == "user" else "assistant"}
+              "author": "user" if r.get("author") == "user" else "assistant",
+              "source": r.get("source") or "", "ai_read_at": r.get("ai_read_at")}
              for r in _rows(db, "notes")]
     todos = [{
         "local_id": r["id"], "text": r["text"], "done": bool(r["done"]),

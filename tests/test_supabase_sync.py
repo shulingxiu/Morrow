@@ -46,6 +46,15 @@ class SupabaseSyncTest(unittest.TestCase):
         data, _ = supabase_sync.build_snapshot(self.db)
         self.assertEqual(data['notes'][0]['author'], 'user')
 
+    def test_note_delivery_state_is_included_in_snapshot(self):
+        self.db.execute("ALTER TABLE notes ADD COLUMN author TEXT NOT NULL DEFAULT 'assistant'")
+        self.db.execute("ALTER TABLE notes ADD COLUMN source TEXT NOT NULL DEFAULT ''")
+        self.db.execute("ALTER TABLE notes ADD COLUMN ai_read_at TEXT")
+        self.db.execute("INSERT INTO notes VALUES (1,'Wall','2026-11-01','user','wall','2026-11-02')")
+        data, _ = supabase_sync.build_snapshot(self.db)
+        self.assertEqual(data['notes'][0]['source'], 'wall')
+        self.assertEqual(data['notes'][0]['ai_read_at'], '2026-11-02')
+
     @mock.patch.dict("os.environ", {"SUPABASE_URL":"https://example.supabase.co","SUPABASE_SECRET_KEY":"secret"})
     @mock.patch("supabase_sync.requests.post")
     def test_push_is_one_atomic_rpc_request(self, post):
