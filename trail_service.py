@@ -1,6 +1,7 @@
 """Place search and private, file-backed itineraries."""
 
 import json
+import logging
 import math
 import os
 import re
@@ -15,6 +16,7 @@ DB_PATH = os.environ.get("DB_PATH", os.path.join("data", "nook.db"))
 DATA_DIR = os.path.dirname(DB_PATH) or "."
 TRAILS_PATH = os.path.join(DATA_DIR, "trails.json")
 NOTES_PATH = os.path.join(DATA_DIR, "trail_notes.json")
+logger = logging.getLogger(__name__)
 
 
 class TrailError(ValueError):
@@ -114,7 +116,7 @@ def _place(poi):
             "lon": lon, "lat": lat}
 
 
-def _search_places(path, params, keywords):
+def _search_places(path, params, keywords, limit=None):
     terms = list(dict.fromkeys(keywords.split())) if keywords else [""]
     places = []
     seen = set()
@@ -129,6 +131,8 @@ def _search_places(path, params, keywords):
             if place["id"] not in seen:
                 places.append(place)
                 seen.add(place["id"])
+                if limit is not None and len(places) >= limit:
+                    return places
     return places
 
 
@@ -294,7 +298,8 @@ def _nearest_stop(trail, lat, lon):
     return min(distances) if distances else (float("inf"), None)
 
 
-def create_note(trail_id, text, author, position=None, stop_index=None, require_current=False):
+def create_note(trail_id, text, author, position=None, stop_index=None,
+                require_current=False, allow_unlocated=False):
     if author not in ("her", "lynn"):
         raise TrailError("纸条作者无效")
     if not isinstance(text, str) or not text.strip() or len(text.strip()) > 1000:
@@ -313,12 +318,16 @@ def create_note(trail_id, text, author, position=None, stop_index=None, require_
             lat, lon = _coordinates(position)
             distance, nearest = _nearest_stop(trail, lat, lon)
             attached = nearest if distance <= 150 else None
-        else:
+        elif stop_index is not None:
             if isinstance(stop_index, bool) or not isinstance(stop_index, int) or not 0 <= stop_index < len(trail["stops"]):
                 raise TrailError("请先选择一个站点")
             attached = stop_index
             stop = trail["stops"][attached]
             lat, lon = stop["lat"], stop["lon"]
+        elif allow_unlocated:
+            lat, lon, attached = None, None, None
+        else:
+            raise TrailError("请先选择一个站点")
         note = {"id": uuid.uuid4().hex, "by": author, "trip": trail_id,
                 "lat": lat, "lon": lon, "stop_index": attached,
                 "text": text.strip(), "at": datetime.now(timezone.utc).isoformat()}
@@ -344,10 +353,11 @@ def position_context(raw):
     distance, index = _nearest_stop(trail, lat, lon)
     nearby = [
         note for note in _load_notes()["notes"]
-        if _distance(lat, lon, *_coordinates(note)) <= 200
+        if not (note.get("lat") is None and note.get("lon") is None)
+        and _distance(lat, lon, *_coordinates(note)) <= 200
     ]
     if distance > 400 and not nearby:
-        return None
+        return {"trail_id": trail["id"], "position": {"lat": lat, "lon": lon}, "hint": ""}
     parts = []
     if distance <= 400:
         stop = trail["stops"][index]
@@ -365,36 +375,84 @@ def position_context(raw):
 
 
 def assistant_note(args, context):
-    if not isinstance(context, dict):
-        raise TrailError("只有本轮对话满足留纸条条件时才能留纸条")
     trail = get_trail()
-    if not trail or context.get("trail_id") != trail["id"]:
-        raise TrailError("当前没有可用的共游线路")
+    if not trail:
+        raise TrailError("当前没有共游线路，请先询问用户要创建哪条线路")
+    if not isinstance(context, dict) or context.get("trail_id") != trail["id"]:
+        raise TrailError("只有本轮对话满足留纸条条件时才能留纸条")
     position = context.get("position")
     stop_index = None
-    if position is None:
+    name = args.get("place_name")
+    location_warning = ""
+    if position is not None:
+        name = ""
+    elif name is None or name == "":
+        name = ""
+    elif not isinstance(name, str) or not name.strip() or len(name.strip()) > 100:
+        name = ""
+        location_warning = "地点信息无效，已将纸条保存在路上，暂无精确位置"
+    else:
+        name = name.strip()
+    if not context.get("location_hint"):
         evidence = args.get("evidence")
         user_text = context.get("user_text") or ""
         if not isinstance(evidence, str) or not evidence.strip() or evidence not in user_text:
             raise TrailError("请先确认用户本轮主动说了自己在某地的活动")
-        stop_index = args.get("stop_index")
-        if stop_index is not None:
-            if (isinstance(stop_index, bool) or not isinstance(stop_index, int)
-                    or not 0 <= stop_index < len(trail["stops"])
-                    or trail["stops"][stop_index]["name"] not in evidence):
-                raise TrailError("请先确认用户提到的具体站点")
+        if name:
+            if name not in evidence:
+                name = ""
+                location_warning = "地点与用户原话不符，已将纸条保存在路上，暂无精确位置"
+        elif position is None and args.get("stop_index") is not None:
+            supplied_index = args.get("stop_index")
+            if (isinstance(supplied_index, bool) or not isinstance(supplied_index, int)
+                    or not 0 <= supplied_index < len(trail["stops"])
+                    or trail["stops"][supplied_index]["name"] not in evidence):
+                location_warning = "无法确认所选站点，已将纸条保存在路上，暂无精确位置"
+            else:
+                stop_index = supplied_index
+                location_warning = ""
+
+    if position is None and name:
+        normalized = "".join(name.split()).casefold()
+        matches = [
+            (index, "".join(stop["name"].split()).casefold())
+            for index, stop in enumerate(trail["stops"])
+        ]
+        exact = [index for index, stop_name in matches if stop_name == normalized]
+        partial = [index for index, stop_name in matches
+                   if stop_name and (normalized in stop_name or stop_name in normalized)]
+        if exact or partial:
+            stop_index = (exact or partial)[0]
         else:
-            name = args.get("place_name")
-            if not isinstance(name, str) or not name.strip() or len(name.strip()) > 100 or name.strip() not in evidence:
-                raise TrailError("请先确认用户提到的具体地点")
             city = trail.get("city") or _text(args.get("city"), 80)
-            if not city or (not trail.get("city") and city not in user_text):
-                raise TrailError("请先询问这个地点所在的城市")
-            place = _resolve_place_name(name.strip(), city)
-            position = {"lat": place["lat"], "lon": place["lon"]}
+            if not trail.get("city") and city not in (context.get("user_text") or ""):
+                city = ""
+            try:
+                params = {"offset": 20, "page": 1, "extensions": "base"}
+                if city:
+                    params.update({"city": city, "citylimit": "true"})
+                places = _search_places("/v3/place/text", params, name, limit=1)
+            except TrailError as exc:
+                logger.warning("共游纸条地点搜索失败：%s", exc)
+                location_warning = "地点搜索失败，已将纸条保存在路上，暂无精确位置"
+                places = []
+            if places:
+                place = places[0]
+                position = {"lat": place["lat"], "lon": place["lon"]}
+            elif not location_warning:
+                location_warning = "没有找到地点，已将纸条保存在路上，暂无精确位置"
+    if position is None and stop_index is None and not location_warning:
+        location_warning = "没有确定地点，已将纸条保存在路上，暂无精确位置"
     note = create_note(trail["id"], args.get("text"), "lynn",
-                       position=position, stop_index=stop_index, require_current=True)
-    return {"action": "note", "note_id": note["id"], "stop_index": note["stop_index"]}
+                       position=position, stop_index=stop_index, require_current=True,
+                       allow_unlocated=True)
+    attached = note["stop_index"]
+    location = f"第 {attached + 1} 站「{trail['stops'][attached]['name']}」" if attached is not None else "路上"
+    result = {"action": "note", "note_id": note["id"], "stop_index": attached,
+              "location": location, "has_coordinates": note["lat"] is not None}
+    if location_warning:
+        result["location_warning"] = location_warning
+    return result
 
 
 def _location(place):

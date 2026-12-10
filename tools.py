@@ -1368,13 +1368,13 @@ _REGISTRY = {
             "共游：nearby 搜地点，plan 创建真实路线和攻略，status 查看当前路线，note 留纸条。"
             "搜索关键词每次用一个具体地名，不要使用「意大利风格老建筑」等描述。"
             "搜索两三次仍找不到时先回复用户，询问具体地点，不要反复搜索或编造地点。"
-            "地点搜索不要臆造用户位置；不知道城市或坐标时先询问。"
+            "nearby 地点搜索不要臆造用户位置；不知道城市或坐标时先询问。"
             "plan 按顺序提供 2 到 5 个具体地名 place_names 和城市，"
             "或提供 nearby 结果的地点 ID stops；攻略放在 guide。"
             "note 只能在收到本轮【共游】位置提示，或用户本轮主动说了自己在某地做了什么时使用；"
             "不要定时留，也不要每次都留。没有位置提示时，evidence 必须逐字引用用户本轮包含具体地点及活动的原话；"
-            "若是当前线路站点，提供从 0 开始的 stop_index，原话需含该站完整名称；否则提供原话中的具体 place_name，"
-            "后端按线路城市查找，线路没有城市时还需提供用户本轮明确说出的 city。地点无法确认就先询问。"
+            "提供原话中的具体 place_name；若只有站点序号，提供从 0 开始的 stop_index，原话需含该站完整名称。"
+            "后端优先使用用户定位，再匹配线路站点或搜索地点；无法定位时仍会留在路上。没有当前线路时先询问用户。"
         ),
         "parameters": {"type": "object", "properties": {
             "action": {"type": "string", "enum": ["nearby", "plan", "status", "note"]},
@@ -1394,7 +1394,7 @@ _REGISTRY = {
                             "description": "plan 使用的具体地名列表，2 至 5 个；与 stops 二选一"},
             "text": {"type": "string", "maxLength": 1000, "description": "note 的纸条正文"},
             "stop_index": {"type": "integer", "minimum": 0, "description": "没有位置提示时使用的当前线路站点序号，从 0 开始"},
-            "place_name": {"type": "string", "description": "没有位置提示且不是站点时，用户本轮提到的具体地名"},
+            "place_name": {"type": "string", "description": "用户本轮提到的具体地名，可与线路站点名称部分匹配"},
             "evidence": {"type": "string", "description": "没有位置提示时，逐字引用用户本轮提到地点和活动的原话"},
             "guide": {"type": "string", "description": "这条线路的简短攻略"}
         }, "required": ["action"]},

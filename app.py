@@ -3739,7 +3739,8 @@ def _stream_reply_impl(session_id, user_msg_id=None, model=None, think=False, re
         return
     note_context = ({"trail_id": current_trail["id"],
                      "user_text": user_row[0] if user_row else "",
-                     "position": location_context["position"] if location_context else None}
+                     "position": location_context["position"] if location_context else None,
+                     "location_hint": bool(location_context and location_context["hint"])}
                     if current_trail else None)
 
     def chat_extra_executor(name, args, sid):

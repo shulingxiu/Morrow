@@ -6537,6 +6537,8 @@ Object.assign(UI_TRANSLATIONS.it,{"正在准备一段共游":"Sta preparando un 
 Object.assign(UI_TRANSLATIONS.en,{"正在准备一段共游":"Preparing a trip together"});
 Object.assign(UI_TRANSLATIONS.it,{"位置提示":"Suggerimenti sulla posizione","仅有当前线路时，聊天前尝试定位；AI 留纸条时会保存位置。":"La posizione viene richiesta prima della chat solo con un percorso attivo; viene salvata se l'AI lascia una nota.","写一张纸条":"Scrivi un biglietto","想留在这里的话……":"Un pensiero da lasciare qui…","保存时尝试定位；无法定位时使用选中的站点。":"Al salvataggio proviamo a localizzarti; altrimenti usiamo la tappa selezionata.","留下纸条":"Lascia il biglietto","当前站点":"Tappa selezionata","尚未选择站点":"Nessuna tappa selezionata","选择站点":"Seleziona tappa","纸条":"Biglietti","路上的纸条":"Biglietti lungo la strada","我的纸条":"Il mio biglietto","AI 的纸条":"Biglietto dell'AI","纸条加载失败":"Impossibile caricare i biglietti","纸条保存失败，文字还在这里":"Salvataggio non riuscito; il testo è ancora qui","纸条已留下":"Biglietto salvato","请先写纸条":"Scrivi prima un biglietto","无法定位，请先选择一个站点":"Posizione non disponibile: seleziona una tappa"});
 Object.assign(UI_TRANSLATIONS.en,{"位置提示":"Location hints","仅有当前线路时，聊天前尝试定位；AI 留纸条时会保存位置。":"Location is requested before chat only with an active route; it is saved if the AI leaves a note.","写一张纸条":"Write a note","想留在这里的话……":"A thought to leave here…","保存时尝试定位；无法定位时使用选中的站点。":"Saving tries your location; if unavailable, the selected stop is used.","留下纸条":"Leave note","当前站点":"Selected stop","尚未选择站点":"No stop selected","选择站点":"Select stop","纸条":"Notes","路上的纸条":"Notes along the way","我的纸条":"My note","AI 的纸条":"AI's note","纸条加载失败":"Couldn't load notes","纸条保存失败，文字还在这里":"Couldn't save the note; your text is still here","纸条已留下":"Note saved","请先写纸条":"Write a note first","无法定位，请先选择一个站点":"Location unavailable; select a stop first"});
+Object.assign(UI_TRANSLATIONS.it,{"位置未知":"Posizione sconosciuta"});
+Object.assign(UI_TRANSLATIONS.en,{"位置未知":"Location unknown"});
 const uiTextNodeState=new WeakMap(),uiAttributeState=new WeakMap();
 const uiLocaleRefreshers=[];
 function uiLanguage(){
@@ -7372,6 +7374,7 @@ function trailNoteElement(note){
   const item=document.createElement("div"),label=document.createElement("small"),body=document.createElement("div");
   const locale=uiLanguage()==="zh"?"zh-CN":uiLanguage()==="it"?"it-IT":"en-US";
   item.className="trail-note";label.textContent=" "+trailLabel(note.by==="her"?"我的纸条":"AI 的纸条")+" · "+new Date(note.at).toLocaleString(locale);
+  if(note.lat===null&&note.lon===null)label.textContent+=" · "+trailLabel("位置未知");
   body.textContent=note.text;item.append(trailAuthorIcon(note.by),label,body);return item;
 }
 function selectTrailStop(index){
@@ -7513,6 +7516,7 @@ async function loadTrail(id){
         new maplibregl.Marker({element:pin}).setLngLat(point).setPopup(new maplibregl.Popup({offset:18}).setDOMContent(popup)).addTo(map);bounds.extend(point);
       });
       roadside.forEach(note=>{
+        if(!Number.isFinite(note.lat)||!Number.isFinite(note.lon))return;
         const pin=document.createElement("button");pin.type="button";pin.className="trail-road-pin";pin.setAttribute("aria-label",trailLabel("路上的纸条"));
         pin.append("▤",trailAuthorIcon(note.by));
         new maplibregl.Marker({element:pin}).setLngLat([note.lon,note.lat]).setPopup(new maplibregl.Popup({offset:18}).setDOMContent(trailNoteElement(note))).addTo(map);
