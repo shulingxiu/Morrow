@@ -1077,7 +1077,7 @@ def stream_chat(session_id, model=None, think=False, exclude_id=None, provider_i
                 round_observer=None, max_elapsed_seconds=None,
                 mcp_server_ids=None, allow_tools=True,
                 anthropic_cache_profile="", format_override="",
-                current_user_message_id=None):
+                current_user_message_id=None, disabled_tool_names=None):
     """Yield ("kind", text) chunks for the latest state of `session_id`.
 
     kind is "reasoning" (model's thinking), "delta" (the actual reply),
@@ -1164,6 +1164,10 @@ def stream_chat(session_id, model=None, think=False, exclude_id=None, provider_i
         if tool_history is not None:
             tool_history.append({"role": "user", "content": event_message})
 
+    base_tools = tools.openai_tools(mcp_server_ids) if allow_tools else []
+    if disabled_tool_names:
+        base_tools = [item for item in base_tools
+                      if item.get("function", {}).get("name") not in disabled_tool_names]
     if fmt == "claude":
         yield from _run_anthropic_tool_loop(
             base_url, api_key, chosen, system_sections, history, think, provider_meta,
@@ -1175,7 +1179,7 @@ def stream_chat(session_id, model=None, think=False, exclude_id=None, provider_i
             closing_prompt=closing_prompt,
             round_observer=round_observer,
             max_elapsed_seconds=max_elapsed_seconds,
-            base_tool_definitions=(tools.openai_tools(mcp_server_ids) if allow_tools else []),
+            base_tool_definitions=base_tools,
             cache_profile=anthropic_cache_profile,
         )
     else:
@@ -1188,7 +1192,7 @@ def stream_chat(session_id, model=None, think=False, exclude_id=None, provider_i
             closing_prompt=closing_prompt,
             round_observer=round_observer,
             max_elapsed_seconds=max_elapsed_seconds,
-            base_tool_definitions=(tools.openai_tools(mcp_server_ids) if allow_tools else []),
+            base_tool_definitions=base_tools,
         )
 
 

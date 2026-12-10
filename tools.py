@@ -30,6 +30,7 @@ from datetime import datetime, timedelta
 import requests
 import mcp_client
 import music_service
+import trail_service
 
 DB_PATH = os.environ.get("DB_PATH", os.path.join("data", "nook.db"))
 
@@ -1354,7 +1355,37 @@ def read_room_day(args, session_id):
 # ---------------------------------------------------------------------------
 # 注册表：schema（给模型） + 执行器 + 叙事文案（chat 动画用）
 # ---------------------------------------------------------------------------
+def trail(args, _session_id):
+    try:
+        return json.dumps(trail_service.execute(args), ensure_ascii=False)
+    except trail_service.TrailError as exc:
+        return f"（共游失败：{exc}）"
+
+
 _REGISTRY = {
+    "trail": (trail, "正在准备一段共游", {
+        "description": (
+            "共游：nearby 搜地点，plan 用搜索结果中的地点 ID 创建真实路线和攻略，"
+            "status 查看当前路线。不自动获取用户位置；不知道城市或坐标时先询问。"
+            "plan 必须先搜索，按顺序提供 2 到 5 个地点 ID；攻略放在 guide。"
+        ),
+        "parameters": {"type": "object", "properties": {
+            "action": {"type": "string", "enum": ["nearby", "plan", "status"]},
+            "keywords": {"type": "string", "description": "搜索关键词"},
+            "city": {"type": "string", "description": "搜索城市；公交路线必填"},
+            "lat": {"type": "number", "description": "搜索中心纬度，WGS-84"},
+            "lon": {"type": "number", "description": "搜索中心经度，WGS-84"},
+            "radius_m": {"type": "number", "description": "搜索半径，1 至 50000 米"},
+            "title": {"type": "string", "description": "线路标题"},
+            "intro": {"type": "string", "description": "线路简介"},
+            "mode": {"type": "string", "enum": ["walking", "bicycling", "transit"]},
+            "stops": {"type": "array", "items": {"type": "object", "properties": {
+                "id": {"type": "string", "description": "nearby 结果中的地点 ID"},
+                "note": {"type": "string", "description": "这一站的安排"}
+            }, "required": ["id"]}},
+            "guide": {"type": "string", "description": "这条线路的简短攻略"}
+        }, "required": ["action"]},
+    }),
     "set_alarm": (set_alarm, "在未来夹了一张纸条", {
         "description": (
             "给未来的自己留一张一次性纸条，到时间后自然地回来对你说话。它不只是功能提醒："

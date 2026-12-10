@@ -69,6 +69,7 @@ import alarm_engine  # noqa: E402
 import push_service  # noqa: E402
 import voice_engine  # noqa: E402
 import music_service  # noqa: E402
+import trail_service  # noqa: E402
 from media_utils import detect_image_mime, image_extension  # noqa: E402
 
 DB_PATH = chat_engine.DB_PATH
@@ -3719,7 +3720,16 @@ def _stream_reply_impl(session_id, user_msg_id=None, model=None, think=False, re
             checkpoint.close()
     capability_conn = sqlite3.connect(DB_PATH)
     voice_enabled = _voice_capability_enabled(capability_conn)
+    trail_enabled = _trail_capability_enabled(capability_conn)
     capability_conn.close()
+    voice_executor = _voice_letter_executor(session_id, tool_run_id) if voice_enabled else None
+
+    def chat_extra_executor(name, args, sid):
+        if name == "trail" and not trail_enabled:
+            return {"ok": False, "content": "（共游工具已关闭）", "error": "共游工具已关闭",
+                    "duration_ms": 0, "source": "builtin", "server": ""}
+        return voice_executor(name, args, sid) if voice_executor else None
+
     stream_events = iter(chat_engine.stream_chat(
         session_id, model=model, think=think, exclude_id=regen_id, provider_id=provider_id,
         context_limit=context_limit, image_limit=image_limit,
@@ -3729,8 +3739,9 @@ def _stream_reply_impl(session_id, user_msg_id=None, model=None, think=False, re
         volatile_extra=music_prompt,
         current_user_message_id=vision_source_msg_id,
         extra_tools=[voice_engine.TOOL_DEFINITION] if voice_enabled else None,
-        extra_executor=_voice_letter_executor(session_id, tool_run_id) if voice_enabled else None,
+        extra_executor=chat_extra_executor,
         extra_narrations={voice_engine.TOOL_NAME: "正在录一封给你"} if voice_enabled else None,
+        disabled_tool_names=set() if trail_enabled else {"trail"},
     ))
     while True:
         try:
@@ -6743,6 +6754,35 @@ def _voice_capability_enabled(db=None):
     return bool(row and str(row[0]).strip().lower() in {"1", "true", "on"})
 
 
+def _trail_capability_enabled(db=None):
+    db = db or get_db()
+    row = db.execute("SELECT value FROM settings WHERE key='chat_trail_capability'").fetchone()
+    return not row or str(row[0]).strip().lower() in {"1", "true", "on"}
+
+
+@app.get("/api/trails/current")
+@require_auth
+def current_trail():
+    try:
+        return jsonify({"trail": trail_service.get_trail()})
+    except trail_service.TrailError as exc:
+        return jsonify({"error": str(exc)}), 500
+
+
+@app.get("/api/trails/<trail_id>")
+@require_auth
+def get_trail(trail_id):
+    if not re.fullmatch(r"[a-f0-9]{32}", trail_id):
+        return jsonify({"error": "线路不存在"}), 404
+    try:
+        trail = trail_service.get_trail(trail_id)
+    except trail_service.TrailError as exc:
+        return jsonify({"error": str(exc)}), 500
+    if trail is None:
+        return jsonify({"error": "线路不存在"}), 404
+    return jsonify({"trail": trail})
+
+
 def _artifact_dict(row, *, include_source=False):
     try:
         meta = json.loads(row["meta"] or "{}")
@@ -9110,6 +9150,7 @@ def get_chat_tool_visibility():
         })
     return jsonify({"sticker": {"visible": _sticker_capability_enabled()},
                     "voice_letter": {"visible": _voice_capability_enabled()},
+                    "trail": {"visible": _trail_capability_enabled()},
                     "servers": servers})
 
 
@@ -9125,6 +9166,10 @@ def update_chat_tool_visibility():
         visible = bool(data.get("visible"))
         set_setting("chat_voice_letter_capability", "1" if visible else "0")
         return jsonify({"ok": True, "capability": "voice_letter", "visible": visible})
+    if data.get("capability") == "trail":
+        visible = bool(data.get("visible"))
+        set_setting("chat_trail_capability", "1" if visible else "0")
+        return jsonify({"ok": True, "capability": "trail", "visible": visible})
     try:
         server_id = int(data.get("server_id"))
     except (TypeError, ValueError):

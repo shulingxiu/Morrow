@@ -38,6 +38,21 @@
        仍留在前端的主要是设备偏好、Morrow随机状态与主动推送占位；
        睡眠整理已经接入后端，night_engine 与推送能力见 AGENTS.md。 -->
   <style>
+    #view-trail{padding:16px 16px calc(var(--nav-h) + 36px);}
+    .trail-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;color:var(--text-primary);}
+    .trail-head button{border:0;background:transparent;color:var(--text-primary);font-size:26px;cursor:pointer;}
+    .trail-map{height:min(55vh,520px);min-height:260px;border-radius:20px;overflow:hidden;background:var(--surface-secondary);}
+    .trail-status,.trail-summary{color:var(--text-secondary);line-height:1.6;}
+    .trail-summary{padding:14px 2px;white-space:pre-wrap;}
+    .trail-stop-list{display:grid;gap:10px;padding:0;list-style:none;}
+    .trail-stop-list li,.trail-card{background:var(--surface-raised);color:var(--text-primary);border:1px solid var(--border);border-radius:16px;padding:14px;}
+    .trail-stop-list small,.trail-card small{display:block;color:var(--text-secondary);margin-top:5px;white-space:pre-wrap;}
+    .trail-card{display:block;width:100%;margin-top:10px;text-align:left;cursor:pointer;font:inherit;}
+    .trail-card:focus-visible,.trail-head button:focus-visible{outline:2px solid var(--accent-strong);}
+    .trail-pin{display:grid;place-items:center;width:27px;height:27px;border:2px solid var(--surface-raised);border-radius:50%;background:var(--accent-strong);color:var(--surface-raised);font-weight:600;box-shadow:0 2px 6px var(--shadow);}
+    #trailMap .maplibregl-ctrl-attrib,#trailMap .maplibregl-popup-content{background:var(--surface-raised);color:var(--text-primary);}
+    #trailMap .maplibregl-ctrl-attrib a{color:var(--text-primary);}
+    #trailMap .maplibregl-popup-close-button{color:var(--text-primary);}
     @font-face{font-family:"Allura";font-style:normal;font-weight:400;font-display:swap;
       src:url("/static/fonts/allura-latin-400-normal.woff2") format("woff2");}
     @font-face{font-family:"Morrow Sans";font-style:normal;font-weight:400;font-display:swap;
@@ -383,7 +398,7 @@
     .main-nav-close{margin-left:auto;font-size:28px;}
     .main-nav-toggle{position:absolute;top:max(12px,env(safe-area-inset-top));left:16px;z-index:21;}
     .main-nav-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;}
-    body.in-chat .main-nav-toggle,body.in-cycle .main-nav-toggle,body.in-diary .main-nav-toggle,body.in-night .main-nav-toggle,body.in-notes .main-nav-toggle{display:none;}
+    body.in-chat .main-nav-toggle,body.in-cycle .main-nav-toggle,body.in-diary .main-nav-toggle,body.in-night .main-nav-toggle,body.in-notes .main-nav-toggle,body.in-trail .main-nav-toggle{display:none;}
     #view-memory,#view-settings{padding-top:calc(72px + env(safe-area-inset-top));padding-bottom:max(28px,env(safe-area-inset-bottom));}
     #view-night{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:max(28px,env(safe-area-inset-bottom));}
     .main-nav-identity{text-align:center;padding:12px 0 24px;}
@@ -3550,6 +3565,14 @@
       </div>
     </section>
 
+    <section class="view" id="view-trail">
+      <header class="trail-head"><button id="trailBack" type="button" aria-label="返回聊天">‹</button><h2>共游</h2></header>
+      <div id="trailStatus" class="trail-status" role="status"></div>
+      <div id="trailMap" class="trail-map" hidden></div>
+      <div id="trailSummary" class="trail-summary" data-no-translate></div>
+      <ol id="trailStops" class="trail-stop-list" data-no-translate></ol>
+    </section>
+
     <!-- 聊天 -->
     <section class="view" id="view-chat">
       <div class="chat-topbar">
@@ -4517,6 +4540,8 @@
       </section>
       <button class="nav-item" data-view="memory">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6.7 3.5h11.6c.8 0 1.2.5 1.2 1.3v14.7c0 .7-.4 1.1-1.1 1.1H6.8a2.6 2.6 0 0 1-2.5-2.7V6.1a2.6 2.6 0 0 1 2.4-2.6Z"/><path d="M4.4 17.6c.5-.8 1.3-1.2 2.4-1.2h12.7M8.2 7.8h6.7"/></svg><span>Memory</span></button>
+      <button class="nav-item" data-view="trail" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11Z"/><circle cx="12" cy="10" r="2"/></svg><span>共游</span></button>
       <button class="nav-item" data-view="diary" id="diaryEntry" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="5" y="3.5" width="14" height="17" rx="2.4"/><path d="M8.5 8.5h7M8.5 12h5M8.2 3.7v16.6"/></svg><span class="entry-label">Kept</span><span class="entry-status" id="diaryEntryStatus">blank</span></button>
       <button class="nav-item" data-view="cycle" id="cycleEntry" type="button">
@@ -6483,6 +6508,10 @@ Object.assign(UI_TRANSLATIONS.en,{
 });
 Object.assign(UI_TRANSLATIONS.it,{"写便签":"Scrivi una nota","写给你的便签":"Una nota per te","想留给你的话……":"Un pensiero per te…","便签内容":"Testo della nota","留下便签":"Lascia la nota","先写一点内容吧":"Scrivi prima qualcosa","便签没有保存，文字还在这里":"Nota non salvata, il testo è ancora qui","便签已留下":"Nota salvata"});
 Object.assign(UI_TRANSLATIONS.en,{"写便签":"Write a note","写给你的便签":"A note for you","想留给你的话……":"A little word for you…","便签内容":"Note text","留下便签":"Leave note","先写一点内容吧":"Write something first","便签没有保存，文字还在这里":"Note not saved; your text is still here","便签已留下":"Note saved"});
+Object.assign(UI_TRANSLATIONS.it,{"共游":"Insieme in viaggio","返回聊天":"Torna alla chat","还没有共游线路":"Non c'è ancora un percorso","正在加载线路…":"Caricamento del percorso…","线路加载失败":"Impossibile caricare il percorso","地图加载失败":"Impossibile caricare la mappa","查看地图":"Apri la mappa","共游工具没有保存好":"Impossibile salvare lo strumento viaggio","共游请求失败，请检查配置或稍后重试":"Richiesta non riuscita; controlla la configurazione o riprova","地图署名":"Attribuzione della mappa"});
+Object.assign(UI_TRANSLATIONS.en,{"共游":"Travel together","返回聊天":"Back to chat","还没有共游线路":"No route yet","正在加载线路…":"Loading route…","线路加载失败":"Couldn't load the route","地图加载失败":"Couldn't load the map","查看地图":"Open map","共游工具没有保存好":"Couldn't save the travel tool setting","共游请求失败，请检查配置或稍后重试":"Travel request failed; check the configuration or try again","地图署名":"Map attribution"});
+Object.assign(UI_TRANSLATIONS.it,{"正在准备一段共游":"Sta preparando un viaggio insieme"});
+Object.assign(UI_TRANSLATIONS.en,{"正在准备一段共游":"Preparing a trip together"});
 const uiTextNodeState=new WeakMap(),uiAttributeState=new WeakMap();
 const uiLocaleRefreshers=[];
 function uiLanguage(){
@@ -7132,6 +7161,7 @@ function syncMainNavigationSelection(name){
 }
 function showView(name,options={}){
   if(name==="home")name="chat";
+  if(name!=="trail"){trailLoadSequence++;if(trailMap){trailMap.remove();trailMap=null;}}
   if(name!=="chat")hideTodos();
   if(name!=="chat"&&typeof KEEPSAKE_SELECTING!=="undefined"&&KEEPSAKE_SELECTING)stopKeepsakeSelection();
   $$(".view").forEach(v=>v.classList.remove("active"));
@@ -7142,6 +7172,7 @@ function showView(name,options={}){
   document.body.classList.toggle("in-diary",name==="diary");
   document.body.classList.toggle("in-night",name==="night");
   document.body.classList.toggle("in-notes",name==="notes");
+  document.body.classList.toggle("in-trail",name==="trail");
   let ready=Promise.resolve();
   if(name==="notes")ready=loadNotes("");
   if(name==="cycle")loadCycle();
@@ -7150,6 +7181,7 @@ function showView(name,options={}){
     ready=chatReady;void loadTodos();Promise.resolve(chatReady).then(()=>syncProactiveStatus(true)).catch(()=>{});}
   if(name==="memory")loadMemory();
   if(name==="night")ready=loadNight(options.tidyMode);
+  if(name==="trail")ready=loadTrail(options.trailId);
   if(name==="settings")loadSettings();
   syncSystemBars(document.documentElement.getAttribute("data-theme")||"paper");
   if(typeof syncDesktopNavigation==="function")syncDesktopNavigation();
@@ -7168,6 +7200,7 @@ function applyAppRoute(route){
   if(route?.detail?.type!=="assistant-prompt")hideAssistPrompt();
   const activeView=document.querySelector(".view.active")?.id?.replace("view-","");
   if(activeView!==view||(view==="night"&&route.tidyMode&&route.tidyMode!==tidyMode))showView(view,route);
+  else if(view==="trail")void loadTrail(route.trailId);
   if(view==="settings"){
     showSetPanel(route.panel||null);
     if(route.detail?.type==="provider")openProvEdit(PROVIDERS.find(p=>p.id===route.detail.id)||null,false);
@@ -7186,7 +7219,7 @@ function navigateMain(name,options={}){
   const route=currentAppRoute()||appRoute();
   if(route.mainNav){
     if(name==="chat"){mainNavTarget={name,options};closeMainNavigation();return;}
-    const destination=name==="night"?{tidyMode:options.tidyMode||tidyMode}:{};
+    const destination=name==="night"?{tidyMode:options.tidyMode||tidyMode}:name==="trail"?{trailId:options.trailId||null}:{};
     history.pushState(appRoute(route.level,name,destination),"");
     syncMainNavigation(false);showView(name,destination);return;
   }
@@ -7194,7 +7227,7 @@ function navigateMain(name,options={}){
     if(route.level>0)history.go(-route.level);else showView("chat");
     return;
   }
-  const destination=name==="night"?{tidyMode:options.tidyMode||tidyMode}:{};
+  const destination=name==="night"?{tidyMode:options.tidyMode||tidyMode}:name==="trail"?{trailId:options.trailId||null}:{};
   if(route.level===0){showView(name,destination);history.pushState(appRoute(1,name,destination),"");return;}
   if(route.level===1){showView(name,destination);history.replaceState(appRoute(1,name,destination),"");return;}
   pendingRootView={name,options:destination};history.go(-route.level);
@@ -7263,8 +7296,105 @@ $$(".nav-item").forEach(n=>n.addEventListener("click",()=>{
   navigateMain(n.dataset.view,n.dataset.mode?{tidyMode:n.dataset.mode}:{});
 }));
 $("#chatBack").onclick=openMainNavigation;
+$("#trailBack").onclick=()=>navigateMain("chat");
 $("#cycleBack").onclick=()=>navigateMain("chat");
 $("#diaryBack").onclick=()=>navigateMain("chat");
+
+let trailMap=null,trailLoadSequence=0,trailMapLibrary=null;
+const trailCardCache=new Map();
+function trailLabel(text){return uiTranslateValue(text);}
+function trailIds(log){
+  const ids=[];
+  (Array.isArray(log)?log:[]).forEach(item=>{
+    if(item.name!=="trail"||item.status==="error"||!String(item.result||"").startsWith("{"))return;
+    try{const result=JSON.parse(item.result||"{}");
+      if(["plan","status"].includes(result.action)&&/^[a-f0-9]{32}$/.test(result.trail_id||"")&&!ids.includes(result.trail_id))ids.push(result.trail_id);
+    }catch(error){console.warn("Invalid trail result",error);}
+  });
+  return ids;
+}
+async function fetchTrail(id){
+  const response=await api(id?"/api/trails/"+encodeURIComponent(id):"/api/trails/current");
+  if(!response.ok)throw new Error("trail request failed");
+  return (await response.json()).trail;
+}
+function makeTrailCard(id){
+  const button=document.createElement("button");button.type="button";button.className="trail-card";
+  button.textContent=trailLabel("正在加载线路…");button.onclick=event=>{event.stopPropagation();navigateMain("trail",{trailId:id});};
+  if(!trailCardCache.has(id))trailCardCache.set(id,fetchTrail(id).catch(error=>{trailCardCache.delete(id);throw error;}));
+  trailCardCache.get(id).then(trail=>{
+    if(!trail)throw new Error("missing trail");
+    button.textContent="";
+    const title=document.createElement("strong"),detail=document.createElement("small");
+    const guide=String(trail.guide||"");title.textContent=trail.title;detail.textContent=[(trail.stops||[]).map(stop=>stop.name).join(" → "),guide.length>240?guide.slice(0,240)+"…":guide,trailLabel("查看地图")].filter(Boolean).join("\n");
+    button.append(title,detail);
+  }).catch(()=>{button.textContent=trailLabel("线路加载失败");});
+  return button;
+}
+function loadTrailMapLibrary(){
+  if(trailMapLibrary)return trailMapLibrary;
+  trailMapLibrary=new Promise((resolve,reject)=>{
+    const link=document.createElement("link");link.rel="stylesheet";link.href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css";
+    const script=window.maplibregl?null:document.createElement("script");
+    let styleReady=false,scriptReady=!!window.maplibregl;
+    const finish=()=>{if(styleReady&&scriptReady)resolve();};
+    const fail=()=>{script?.remove();link.remove();reject(new Error("map library failed"));};
+    link.onload=()=>{styleReady=true;finish();};link.onerror=fail;
+    document.head.appendChild(link);
+    if(script){script.src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js";script.onload=()=>{scriptReady=true;finish();};script.onerror=fail;document.head.appendChild(script);}
+  }).catch(error=>{trailMapLibrary=null;throw error;});
+  return trailMapLibrary;
+}
+async function loadTrail(id){
+  const sequence=++trailLoadSequence,status=$("#trailStatus"),mapElement=$("#trailMap");
+  status.textContent=trailLabel("正在加载线路…");mapElement.hidden=true;
+  $("#trailSummary").textContent="";$("#trailStops").replaceChildren();
+  if(trailMap){trailMap.remove();trailMap=null;}
+  let trail;
+  try{trail=await fetchTrail(id);}catch(error){if(sequence===trailLoadSequence)status.textContent=trailLabel("线路加载失败");return;}
+  if(sequence!==trailLoadSequence)return;
+  if(!trail){status.textContent=trailLabel("还没有共游线路");return;}
+  const summary=$("#trailSummary");summary.textContent=[trail.title,trail.intro,trail.guide].filter(Boolean).join("\n\n");
+  (trail.stops||[]).forEach((stop,index)=>{
+    const li=document.createElement("li"),name=document.createElement("strong"),detail=document.createElement("small");
+    name.textContent=(index+1)+". "+stop.name;detail.textContent=[stop.address,stop.note].filter(Boolean).join("\n");
+    li.append(name,detail);$("#trailStops").appendChild(li);
+  });
+  try{await loadTrailMapLibrary();}catch(error){if(sequence===trailLoadSequence)status.textContent=trailLabel("地图加载失败");return;}
+  if(sequence!==trailLoadSequence)return;
+  mapElement.hidden=false;status.textContent="";
+  try{
+    const map=new maplibregl.Map({container:mapElement,style:"https://tiles.openfreemap.org/styles/positron",center:[trail.stops[0].lon,trail.stops[0].lat],zoom:12,
+      locale:{"AttributionControl.ToggleAttribution":trailLabel("地图署名"),"Popup.Close":trailLabel("关闭")}});
+    trailMap=map;
+    map.on("error",()=>{if(sequence===trailLoadSequence)status.textContent=trailLabel("地图加载失败");});
+    map.on("load",()=>{
+      if(sequence!==trailLoadSequence)return;
+      const colors=getComputedStyle(document.documentElement);
+      const features=(trail.route?.legs||[]).map(leg=>({type:"Feature",properties:{},geometry:{type:"LineString",coordinates:leg.coordinates}}));
+      map.addSource("trail-route",{type:"geojson",data:{type:"FeatureCollection",features}});
+      map.addLayer({id:"trail-route-border",type:"line",source:"trail-route",paint:{"line-color":colors.getPropertyValue("--surface-raised").trim(),"line-width":7}});
+      map.addLayer({id:"trail-route-line",type:"line",source:"trail-route",paint:{"line-color":colors.getPropertyValue("--accent-strong").trim(),"line-width":4}});
+      const bounds=new maplibregl.LngLatBounds();
+      (trail.stops||[]).forEach((stop,index)=>{
+        const point=[stop.lon,stop.lat],pin=document.createElement("div");pin.className="trail-pin";pin.textContent=String(index+1);
+        new maplibregl.Marker({element:pin}).setLngLat(point).setPopup(new maplibregl.Popup({offset:18}).setText(stop.name)).addTo(map);bounds.extend(point);
+      });
+      if(!bounds.isEmpty())map.fitBounds(bounds,{padding:50,maxZoom:15});
+      map.resize();
+    });
+  }catch(error){status.textContent=trailLabel("地图加载失败");}
+}
+uiLocaleRefreshers.push(()=>{
+  if(!streaming)document.querySelectorAll("#log .ai-msg").forEach(setAIBody);
+  if(document.querySelector("#view-trail.active"))void loadTrail(currentAppRoute()?.trailId);
+});
+new MutationObserver(()=>{
+  if(!trailMap?.getLayer("trail-route-line"))return;
+  const colors=getComputedStyle(document.documentElement);
+  trailMap.setPaintProperty("trail-route-line","line-color",colors.getPropertyValue("--accent-strong").trim());
+  trailMap.setPaintProperty("trail-route-border","line-color",colors.getPropertyValue("--surface-raised").trim());
+}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 
 /* ---------- auth ---------- */
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -8466,6 +8596,7 @@ function setAIBody(wrap){
     renderText(source.slice(0,offset));body.appendChild(makeVoiceEnvelope(voice));renderText(source.slice(offset));}
   else renderText(visible);
   renderStickers(body,wrap._attachmentVersions?.[wrap._vi]||[],true);
+  (wrap._trailVersions?.[wrap._vi]||[]).forEach(id=>body.appendChild(makeTrailCard(id)));
 }
 
 function artifactsForVersion(version,artifacts){const all=artifacts||[],ids=Array.isArray(version?.artifact_ids)?version.artifact_ids.map(String):[];
@@ -8748,10 +8879,11 @@ function addAI(text,ts,id,reasoning,versions,active,reasoningMs,attachments=[],a
     wrap._thinkTimes=versions.map(v=>v.think_ms??null);
     wrap._attachmentVersions=versions.map(v=>Array.isArray(v.a)?v.a:attachments);
     wrap._artifactVersions=versions.map(v=>artifactsForVersion(v,artifacts));
+    wrap._trailVersions=versions.map(v=>trailIds(v.tool_log));
     wrap._vi=Math.min(Math.max(active||0,0),versions.length-1);
   }else{
     wrap._versions=[text||""];wrap._reasonings=[reasoning||""];wrap._models=[""];wrap._ats=[""];
-    wrap._thinkTimes=[reasoningMs??null];wrap._attachmentVersions=[attachments||[]];wrap._artifactVersions=[artifacts||[]];wrap._vi=0;
+    wrap._thinkTimes=[reasoningMs??null];wrap._attachmentVersions=[attachments||[]];wrap._artifactVersions=[artifacts||[]];wrap._trailVersions=[[]];wrap._vi=0;
   }
   wrap._id=id;wrap._ts=ts;
   applyFavState(wrap);
@@ -8959,6 +9091,7 @@ async function submitEdit(text){
     wrap._thinkTimes.push(wrap._thinkTimes[sourceIndex]??null);
     wrap._attachmentVersions.push(finalAttachments);
     wrap._artifactVersions.push(artifactsForVersion({tool_run_id:saved.tool_run_id||"",artifact_ids:saved.artifact_ids||[],artifact_offsets:saved.artifact_offsets||{}},sourceArtifacts));
+    wrap._trailVersions.push([...(wrap._trailVersions[sourceIndex]||[])]);
     wrap._vi=wrap._versions.length-1;
     setAIBody(wrap);renderReasoning(wrap);renderAIActions(wrap,isLastAI(wrap));
     toast("已改（下次回复读这条）");return;
@@ -9041,7 +9174,7 @@ async function streamInto(url,body,opts={}){
   const failureUser=opts.retryUserEl||opts.userEl||(opts.retryUnsaved&&userRows.length?userRows[userRows.length-1]:null);
   const savedState=aiEl?{
     versions:[...aiEl._versions],reasonings:[...aiEl._reasonings],models:[...aiEl._models],
-    ats:[...aiEl._ats],thinkTimes:[...aiEl._thinkTimes],attachmentVersions:aiEl._attachmentVersions.map(a=>[...a]),artifactVersions:aiEl._artifactVersions.map(a=>[...a]),vi:aiEl._vi
+    ats:[...aiEl._ats],thinkTimes:[...aiEl._thinkTimes],attachmentVersions:aiEl._attachmentVersions.map(a=>[...a]),artifactVersions:aiEl._artifactVersions.map(a=>[...a]),trailVersions:aiEl._trailVersions.map(a=>[...a]),vi:aiEl._vi
   }:null;
   const dropTool=()=>{if(toolEl&&toolEl.parentNode)toolEl.remove();toolEl=null;syncComposerSpace();};
   const finishReasoning=()=>{
@@ -9052,9 +9185,9 @@ async function streamInto(url,body,opts={}){
   };
   if(aiEl){ // regenerate: append to a saved reply, or replace an unsaved stopped placeholder
     if(opts.retryUnsaved){
-      aiEl._versions=[""];aiEl._reasonings=[""];aiEl._models=[""];aiEl._ats=[""];aiEl._thinkTimes=[null];aiEl._attachmentVersions=[[]];aiEl._artifactVersions=[[]];aiEl._vi=0;
+      aiEl._versions=[""];aiEl._reasonings=[""];aiEl._models=[""];aiEl._ats=[""];aiEl._thinkTimes=[null];aiEl._attachmentVersions=[[]];aiEl._artifactVersions=[[]];aiEl._trailVersions=[[]];aiEl._vi=0;
     }else{
-      aiEl._versions.push("");aiEl._reasonings.push("");aiEl._models.push("");aiEl._ats.push("");aiEl._thinkTimes.push(null);aiEl._attachmentVersions.push([]);aiEl._artifactVersions.push([]);
+      aiEl._versions.push("");aiEl._reasonings.push("");aiEl._models.push("");aiEl._ats.push("");aiEl._thinkTimes.push(null);aiEl._attachmentVersions.push([]);aiEl._artifactVersions.push([]);aiEl._trailVersions.push([]);
       aiEl._vi=aiEl._versions.length-1;
     }
     aiEl._thinkingLive=false;aiEl._thinkStartedAt=0;aiEl._thinkMs=null;
@@ -9070,7 +9203,7 @@ async function streamInto(url,body,opts={}){
     if(!failed)return;
     if(!savedState||opts.retryUnsaved&&!aiEl._id){aiEl.remove();return;}
     aiEl._versions=savedState.versions;aiEl._reasonings=savedState.reasonings;
-    aiEl._models=savedState.models;aiEl._ats=savedState.ats;aiEl._thinkTimes=savedState.thinkTimes;aiEl._attachmentVersions=savedState.attachmentVersions;aiEl._artifactVersions=savedState.artifactVersions;aiEl._vi=savedState.vi;
+    aiEl._models=savedState.models;aiEl._ats=savedState.ats;aiEl._thinkTimes=savedState.thinkTimes;aiEl._attachmentVersions=savedState.attachmentVersions;aiEl._artifactVersions=savedState.artifactVersions;aiEl._trailVersions=savedState.trailVersions;aiEl._vi=savedState.vi;
     aiEl._thinkingLive=false;setAIBody(aiEl);renderReasoning(aiEl);renderAIActions(aiEl,isLastAI(aiEl));
   };
   const rb=aiEl.querySelector(".reasoning");
@@ -9094,7 +9227,13 @@ async function streamInto(url,body,opts={}){
           if(pill.parentNode)pill.remove();
           if(!toolEl){toolEl=makeToolNarr(o.narrate,o.tool);chatLiveStatus.replaceChildren(toolEl);syncComposerSpace();}
           else updateToolNarr(toolEl,o.narrate,o.tool);
-          scrollDown();}}
+          scrollDown();}
+        else if(o.phase==="result"&&o.tool==="trail"){
+          const ids=trailIds([{name:"trail",result:o.result}]);
+          ids.forEach(id=>{if(!aiEl._trailVersions[aiEl._vi].includes(id))aiEl._trailVersions[aiEl._vi].push(id);});
+          if(ids.length)setAIBody(aiEl);
+          if(String(o.result||"").startsWith("（共游失败"))toast(trailLabel("共游请求失败，请检查配置或稍后重试"));
+        }}
       else if(o.type==="delta"){
         if(failed)return;
         if(!started){started=true;if(pill.parentNode)pill.remove();dropTool();finishReasoning();}
@@ -9345,6 +9484,7 @@ async function delMessage(wrap){
     if(ai&&wrap._ats)wrap._ats.splice(idx,1);
     if(ai&&wrap._thinkTimes)wrap._thinkTimes.splice(idx,1);
     if(ai&&wrap._artifactVersions)wrap._artifactVersions.splice(idx,1);
+    if(ai&&wrap._trailVersions)wrap._trailVersions.splice(idx,1);
     wrap._vi=Math.min(idx,wrap._versions.length-1);
     if(ai){setAIBody(wrap);renderReasoning(wrap);renderAIActions(wrap,isLastAI(wrap));}
     else{wrap._text=wrap._versions[wrap._vi];wrap._attachments=wrap._attachmentVersions[wrap._vi]||[];
@@ -9574,6 +9714,13 @@ async function loadChatToolVisibility(){
       try{const response=await api("/api/chat/tool-visibility",{method:"PUT",body:JSON.stringify({capability:"voice_letter",visible})});if(!response.ok)throw new Error("保存失败");}
       catch(e){voiceInput.checked=!visible;toast("声音信能力没有保存好");}finally{voiceInput.disabled=false;}};
     list.appendChild(voice);
+    const trail=document.createElement("label");trail.className="chat-tool-choice";
+    trail.innerHTML='<input type="checkbox"><span class="chat-tool-box" aria-hidden="true"></span><span class="chat-tool-name">共游</span>';
+    const trailInput=trail.querySelector("input");trailInput.checked=data.trail?.visible!==false;
+    trailInput.onchange=async()=>{const visible=trailInput.checked;trailInput.disabled=true;
+      try{const response=await api("/api/chat/tool-visibility",{method:"PUT",body:JSON.stringify({capability:"trail",visible})});if(!response.ok)throw new Error("save failed");}
+      catch(error){trailInput.checked=!visible;toast(trailLabel("共游工具没有保存好"));}finally{trailInput.disabled=false;}};
+    list.appendChild(trail);
     if(!servers.length){const empty=document.createElement("div");empty.className="chat-tool-empty";empty.textContent="还没有启用的 MCP 工具";list.appendChild(empty);}
     servers.forEach(server=>{
       const label=document.createElement("label");label.className="chat-tool-choice";

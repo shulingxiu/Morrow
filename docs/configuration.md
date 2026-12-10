@@ -37,3 +37,7 @@ Conversation exports use both display names and label optional reasoning as `thi
 We is a separate Memory section. The optional Ombre console is hidden from the public navigation; its implementation and existing integration data are retained.
 
 The checked-in `.env.example` documents weather, encrypted GitHub backups, Web Push identity, and model settings. Provider and MCP credentials can also be managed from the settings screen after login.
+
+Travel together uses the optional `AMAP_WEB_KEY` environment variable for Amap Web Service place search and walking, cycling, or transit routes. The key stays on the server. Enter a city and place in chat, then ask the assistant to create a route; no device location is collected. MapLibre and OpenFreeMap are loaded by the browser and need network access; their providers can receive the browser's IP address and the viewed map area. The chat tool settings can disable the travel tool.
+
+Routes and their guides are stored in `trails.json` alongside the configured database. Existing database/upload backups do **not** include this file; back it up separately. Old route records remain available to their chat cards, but there is no route archive screen. Amap coordinates are converted between GCJ-02 and WGS-84 at the service boundary; stored and displayed coordinates use WGS-84. The conversion uses an approximate geographic boundary, so locations near China's borders may need extra verification.
