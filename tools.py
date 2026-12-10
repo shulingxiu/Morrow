@@ -1365,14 +1365,17 @@ def trail(args, _session_id):
 _REGISTRY = {
     "trail": (trail, "正在准备一段共游", {
         "description": (
-            "共游：nearby 搜地点，plan 用搜索结果中的地点 ID 创建真实路线和攻略，"
-            "status 查看当前路线。不自动获取用户位置；不知道城市或坐标时先询问。"
-            "plan 必须先搜索，按顺序提供 2 到 5 个地点 ID；攻略放在 guide。"
+            "共游：nearby 搜地点，plan 创建真实路线和攻略，status 查看当前路线。"
+            "搜索关键词每次用一个具体地名，不要使用「意大利风格老建筑」等描述。"
+            "搜索两三次仍找不到时先回复用户，询问具体地点，不要反复搜索或编造地点。"
+            "不自动获取用户位置；不知道城市或坐标时先询问。"
+            "plan 按顺序提供 2 到 5 个具体地名 place_names 和城市，"
+            "或提供 nearby 结果的地点 ID stops；攻略放在 guide。"
         ),
         "parameters": {"type": "object", "properties": {
             "action": {"type": "string", "enum": ["nearby", "plan", "status"]},
-            "keywords": {"type": "string", "description": "搜索关键词"},
-            "city": {"type": "string", "description": "搜索城市；公交路线必填"},
+            "keywords": {"type": "string", "description": "一次一个具体地名，不使用风格或类别描述"},
+            "city": {"type": "string", "description": "搜索城市；按地名建线和公交路线必填"},
             "lat": {"type": "number", "description": "搜索中心纬度，WGS-84"},
             "lon": {"type": "number", "description": "搜索中心经度，WGS-84"},
             "radius_m": {"type": "number", "description": "搜索半径，1 至 50000 米"},
@@ -1383,6 +1386,8 @@ _REGISTRY = {
                 "id": {"type": "string", "description": "nearby 结果中的地点 ID"},
                 "note": {"type": "string", "description": "这一站的安排"}
             }, "required": ["id"]}},
+            "place_names": {"type": "array", "items": {"type": "string"},
+                            "description": "plan 使用的具体地名列表，2 至 5 个；与 stops 二选一"},
             "guide": {"type": "string", "description": "这条线路的简短攻略"}
         }, "required": ["action"]},
     }),

@@ -113,6 +113,24 @@ def _place(poi):
             "lon": lon, "lat": lat}
 
 
+def _search_places(path, params, keywords):
+    terms = list(dict.fromkeys(keywords.split())) if keywords else [""]
+    places = []
+    seen = set()
+    for term in terms:
+        pois = _amap(path, {**params, "keywords": term}).get("pois")
+        if not isinstance(pois, list):
+            raise TrailError("高德返回的地点列表无效")
+        for poi in pois:
+            if not isinstance(poi, dict) or not poi.get("location") or not poi.get("id"):
+                continue
+            place = _place(poi)
+            if place["id"] not in seen:
+                places.append(place)
+                seen.add(place["id"])
+    return places
+
+
 def search(args):
     keywords = _text(args.get("keywords"), 100)
     city = _text(args.get("city"), 80)
@@ -128,20 +146,31 @@ def search(args):
             raise TrailError("搜索半径需要在 1 至 50000 米之间")
         x, y = wgs_to_gcj(lon, lat)
         params = {"location": f"{x:.6f},{y:.6f}", "radius": int(radius),
-                  "keywords": keywords, "types": "" if keywords else "110000|140100|050500",
+                  "types": "" if keywords else "110000|140100|050500",
                   "offset": 20, "page": 1, "extensions": "base"}
         path = "/v3/place/around"
     else:
         if not keywords or not city:
             raise TrailError("请提供地点关键词和城市，或明确提供搜索坐标")
-        params = {"keywords": keywords, "city": city, "citylimit": "true",
+        params = {"city": city, "citylimit": "true",
                   "offset": 20, "page": 1, "extensions": "base"}
         path = "/v3/place/text"
-    pois = _amap(path, params).get("pois")
-    if not isinstance(pois, list):
-        raise TrailError("高德返回的地点列表无效")
-    places = [_place(p) for p in pois if isinstance(p, dict) and p.get("location") and p.get("id")]
-    return {"action": "nearby", "places": places}
+    places = _search_places(path, params, keywords)
+    result = {"action": "nearby", "places": places}
+    if path == "/v3/place/around" and not places:
+        if city and keywords:
+            result["places"] = _search_places(
+                "/v3/place/text",
+                {"city": city, "citylimit": "true", "offset": 20,
+                 "page": 1, "extensions": "base"},
+                keywords,
+            )
+            result["search_scope"] = "city"
+        elif not city:
+            result["message"] = "周边没有结果；请提供城市后再扩大搜索范围。"
+        else:
+            result["message"] = "周边没有结果；请提供具体地名后再按城市搜索。"
+    return result
 
 
 def _load():
@@ -261,26 +290,49 @@ def _route_leg(start, end, mode, city):
 
 
 def plan(args):
+    names = args.get("place_names")
     stops = args.get("stops")
+    if names is not None and stops is not None:
+        raise TrailError("请只提供地名列表或站点 ID 列表")
+    if names is not None:
+        stops = names
     if not isinstance(stops, list) or not 2 <= len(stops) <= 5:
-        raise TrailError("请选择 2 至 5 个搜索到的站点")
+        raise TrailError("请选择 2 至 5 个地名或搜索到的站点")
     mode = args.get("mode") or "walking"
     if mode not in ("walking", "bicycling", "transit"):
         raise TrailError("出行方式无效")
     city = _text(args.get("city"), 80)
     if mode == "transit" and not city:
         raise TrailError("公交路线需要提供城市")
+    if names is not None and not city:
+        raise TrailError("按地名建线需要提供城市")
     resolved = []
     for stop in stops:
-        if not isinstance(stop, dict) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", str(stop.get("id") or "")):
-            raise TrailError("站点需要使用搜索结果中的地点 ID")
-        pois = _amap("/v3/place/detail", {"id": stop["id"], "extensions": "base"}).get("pois")
-        if not isinstance(pois, list) or not pois:
-            raise TrailError("找不到所选地点，请重新搜索")
-        place = _place(pois[0])
-        if place["id"] != stop["id"]:
-            raise TrailError("所选地点与查询结果不一致，请重新搜索")
-        place["note"] = _text(stop.get("note"), 500)
+        if names is not None:
+            if not isinstance(stop, str) or not stop.strip() or len(stop.strip()) > 100:
+                raise TrailError("地名必须是非空文字，最多 100 字")
+            name = stop.strip()
+            candidates = search({"keywords": name, "city": city})["places"]
+            normalized = "".join(name.split()).casefold()
+            exact = [p for p in candidates if "".join(p["name"].split()).casefold() == normalized]
+            matches = exact or [
+                p for p in candidates
+                if normalized in "".join(p["name"].split()).casefold()
+            ]
+            if len(matches) != 1:
+                raise TrailError(f"地名「{name}」未找到唯一地点，请提供更具体的地点")
+            place = matches[0]
+            place["note"] = ""
+        else:
+            if not isinstance(stop, dict) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", str(stop.get("id") or "")):
+                raise TrailError("站点需要使用搜索结果中的地点 ID")
+            pois = _amap("/v3/place/detail", {"id": stop["id"], "extensions": "base"}).get("pois")
+            if not isinstance(pois, list) or not pois:
+                raise TrailError("找不到所选地点，请重新搜索")
+            place = _place(pois[0])
+            if place["id"] != stop["id"]:
+                raise TrailError("所选地点与查询结果不一致，请重新搜索")
+            place["note"] = _text(stop.get("note"), 500)
         resolved.append(place)
     legs = [_route_leg(a, b, mode, city) for a, b in zip(resolved, resolved[1:])]
     guide = _text(args.get("guide"), 6000)

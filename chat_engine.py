@@ -24,6 +24,10 @@ from media_utils import detect_image_mime
 
 # 一次回复里最多连续调用几轮工具（防止模型卡在工具循环里）。
 MAX_TOOL_ROUNDS = 6
+TOOL_REPLY_PROMPT = (
+    "现在请停止调用工具，根据已有结果直接回复用户。"
+    "如果操作未完成，请如实说明，并根据需要询问用户更多信息；不要编造结果。"
+)
 
 # ---------------------------------------------------------------------------
 # Config (everything overridable in .env — nothing hardcoded for the relay swap)
@@ -1221,6 +1225,7 @@ def _run_openai_tool_loop(base_url, api_key, model, system, history, think, sess
     started_at = time.monotonic()
     close_reason = "round_limit"
     rounds_used = 0
+    had_tool_results = False
     for round_index in range(active_rounds):
         if (
             max_elapsed_seconds
@@ -1233,6 +1238,8 @@ def _run_openai_tool_loop(base_url, api_key, model, system, history, think, sess
         rounds_used = round_index + 1
         while True:
             retry_text_only = False
+            round_error = None
+            round_text = []
             if tool_definitions is None:
                 gen = _stream_openai_once(
                     base_url, api_key, model, messages, think, provider_meta
@@ -1247,7 +1254,11 @@ def _run_openai_tool_loop(base_url, api_key, model, system, history, think, sess
                     kind, payload = next(gen)
                     if kind == "retry_text_only":
                         retry_text_only = True
+                    elif kind == "error" and had_tool_results and not closing_tool_names:
+                        round_error = payload
                     else:
+                        if kind == "delta":
+                            round_text.append(str(payload or ""))
                         yield (kind, payload)
             except StopIteration as done:
                 content, tool_calls, usage = done.value or ("", [], None)
@@ -1262,9 +1273,17 @@ def _run_openai_tool_loop(base_url, api_key, model, system, history, think, sess
                 stripped_once = True
                 messages = _strip_images_from_messages(messages)
                 continue
+            if retry_text_only and had_tool_results and not closing_tool_names:
+                round_error = {"message": "模型无法处理当前上下文"}
+            break
+        if round_error is not None:
+            close_reason = "provider_error"
             break
         if not tool_calls:
             if not closing_tool_names:
+                if had_tool_results and not "".join(round_text).strip():
+                    close_reason = "empty_text"
+                    break
                 return
             messages.append({"role": "assistant", "content": content or ""})
             close_reason = "natural"
@@ -1308,6 +1327,7 @@ def _run_openai_tool_loop(base_url, api_key, model, system, history, think, sess
             round_events.append(event)
             yield ("tool_result", event)
             messages.append({"role": "tool", "tool_call_id": c["id"], "content": result})
+            had_tool_results = True
             if outcome.get("terminal"):
                 return
         if round_observer:
@@ -1318,6 +1338,47 @@ def _run_openai_tool_loop(base_url, api_key, model, system, history, think, sess
                 )
                 break
     if not closing_tool_names:
+        if not had_tool_results:
+            return
+        yield ("model_round_start", {"round": rounds_used + 1, "closing": True})
+        reminder = TOOL_REPLY_PROMPT
+        if close_reason == "provider_error":
+            reminder = "上一轮回复未能完成。" + reminder
+        messages.append({"role": "user", "content": reminder})
+        while True:
+            retry_text_only = False
+            failed = False
+            final_text = []
+            gen = _stream_openai_once(
+                base_url, api_key, model, messages, think, provider_meta,
+                tool_definitions=[],
+            )
+            try:
+                while True:
+                    kind, payload = next(gen)
+                    if kind == "retry_text_only":
+                        retry_text_only = True
+                    else:
+                        if kind == "error":
+                            failed = True
+                        elif kind == "delta":
+                            final_text.append(str(payload or ""))
+                        yield (kind, payload)
+            except StopIteration as done:
+                _final_content, final_calls, usage = done.value or ("", [], None)
+            if retry_text_only and not stripped_once:
+                stripped_once = True
+                messages = _strip_images_from_messages(messages)
+                continue
+            if retry_text_only:
+                yield ("error", {"status": None, "message": "模型无法处理当前上下文，请重试"})
+                return
+            if usage:
+                yield ("usage", {"provider": provider_meta, "model": model,
+                                 "format": "openai", "usage": usage})
+            if not failed and (final_calls or not "".join(final_text).strip()):
+                yield ("error", {"status": None, "message": "模型未能生成文字回复，请重试"})
+            break
         return
 
     closing_round = rounds_used + 1
@@ -1421,6 +1482,7 @@ def _run_anthropic_tool_loop(base_url, api_key, model, system_sections, history,
     started_at = time.monotonic()
     close_reason = "round_limit"
     rounds_used = 0
+    had_tool_results = False
     for round_index in range(active_rounds):
         if (
             max_elapsed_seconds
@@ -1436,9 +1498,17 @@ def _run_anthropic_tool_loop(base_url, api_key, model, system_sections, history,
             provider_meta, cache_ttl=cache_ttl, tool_schemas=tool_schemas,
             **cache_kwargs,
         )
+        round_error = None
+        round_text_chunks = []
         try:
             while True:
-                yield next(gen)
+                kind, payload = next(gen)
+                if kind == "error" and had_tool_results and not closing_tool_names:
+                    round_error = payload
+                else:
+                    if kind == "delta":
+                        round_text_chunks.append(str(payload or ""))
+                    yield (kind, payload)
         except StopIteration as done:
             content_blocks, tool_calls, usage = done.value or ([], [], None)
 
@@ -1449,8 +1519,14 @@ def _run_anthropic_tool_loop(base_url, api_key, model, system_sections, history,
                 "format": "claude",
                 "usage": usage,
             })
+        if round_error is not None:
+            close_reason = "provider_error"
+            break
         if not tool_calls:
             if not closing_tool_names:
+                if had_tool_results and not "".join(round_text_chunks).strip():
+                    close_reason = "empty_text"
+                    break
                 return
             messages.append({"role": "assistant", "content": content_blocks})
             close_reason = "natural"
@@ -1504,6 +1580,7 @@ def _run_anthropic_tool_loop(base_url, api_key, model, system_sections, history,
             if outcome.get("terminal"):
                 return
         messages.append({"role": "user", "content": result_blocks})
+        had_tool_results = True
         round_text = "\n".join(
             block.get("text", "") for block in content_blocks
             if isinstance(block, dict) and block.get("type") == "text"
@@ -1516,6 +1593,37 @@ def _run_anthropic_tool_loop(base_url, api_key, model, system_sections, history,
                 )
                 break
     if not closing_tool_names:
+        if not had_tool_results:
+            return
+        yield ("model_round_start", {"round": rounds_used + 1, "closing": True})
+        reminder = TOOL_REPLY_PROMPT
+        if close_reason == "provider_error":
+            reminder = "上一轮回复未能完成。" + reminder
+        if messages and messages[-1].get("role") == "user" and isinstance(messages[-1].get("content"), list):
+            messages[-1]["content"].append({"type": "text", "text": reminder})
+        else:
+            messages.append({"role": "user", "content": reminder})
+        gen = _stream_anthropic_once(
+            base_url, api_key, model, system_sections, messages, think,
+            provider_meta, cache_ttl=cache_ttl, tool_schemas=[], **cache_kwargs,
+        )
+        failed = False
+        final_text = []
+        try:
+            while True:
+                kind, payload = next(gen)
+                if kind == "error":
+                    failed = True
+                elif kind == "delta":
+                    final_text.append(str(payload or ""))
+                yield (kind, payload)
+        except StopIteration as done:
+            _final_blocks, final_calls, usage = done.value or ([], [], None)
+        if usage:
+            yield ("usage", {"provider": provider_meta, "model": model,
+                             "format": "claude", "usage": usage})
+        if not failed and (final_calls or not "".join(final_text).strip()):
+            yield ("error", {"status": None, "message": "模型未能生成文字回复，请重试"})
         return
 
     closing_round = rounds_used + 1
