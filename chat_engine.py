@@ -1072,6 +1072,20 @@ def _sse_lines(resp):
         yield text
 
 
+def _append_user_hint(history, hint):
+    if not hint:
+        return
+    for message in reversed(history):
+        if message.get("role") != "user":
+            continue
+        content = message.get("content")
+        if isinstance(content, str):
+            message["content"] = content + "\n" + hint
+        elif isinstance(content, list):
+            message["content"] = content + [{"type": "text", "text": hint}]
+        return
+
+
 def stream_chat(session_id, model=None, think=False, exclude_id=None, provider_id=None,
                 context_limit=HISTORY_LIMIT, image_limit=None, latest_images_only=False,
                 cache_ttl="off", ephemeral_user_message="", stable_extra="",
@@ -1081,7 +1095,7 @@ def stream_chat(session_id, model=None, think=False, exclude_id=None, provider_i
                 round_observer=None, max_elapsed_seconds=None,
                 mcp_server_ids=None, allow_tools=True,
                 anthropic_cache_profile="", format_override="",
-                current_user_message_id=None, disabled_tool_names=None):
+                current_user_message_id=None, disabled_tool_names=None, user_hint=""):
     """Yield ("kind", text) chunks for the latest state of `session_id`.
 
     kind is "reasoning" (model's thinking), "delta" (the actual reply),
@@ -1167,6 +1181,9 @@ def stream_chat(session_id, model=None, think=False, exclude_id=None, provider_i
         history.append({"role": "user", "content": event_message})
         if tool_history is not None:
             tool_history.append({"role": "user", "content": event_message})
+    _append_user_hint(history, user_hint)
+    if tool_history is not None:
+        _append_user_hint(tool_history, user_hint)
 
     base_tools = tools.openai_tools(mcp_server_ids) if allow_tools else []
     if disabled_tool_names:

@@ -14,6 +14,7 @@ import requests
 DB_PATH = os.environ.get("DB_PATH", os.path.join("data", "nook.db"))
 DATA_DIR = os.path.dirname(DB_PATH) or "."
 TRAILS_PATH = os.path.join(DATA_DIR, "trails.json")
+NOTES_PATH = os.path.join(DATA_DIR, "trail_notes.json")
 
 
 class TrailError(ValueError):
@@ -173,6 +174,18 @@ def search(args):
     return result
 
 
+def _resolve_place_name(name, city):
+    candidates = search({"keywords": name, "city": city})["places"]
+    normalized = "".join(name.split()).casefold()
+    exact = [p for p in candidates if "".join(p["name"].split()).casefold() == normalized]
+    matches = exact or [
+        p for p in candidates if normalized in "".join(p["name"].split()).casefold()
+    ]
+    if len(matches) != 1:
+        raise TrailError(f"地名「{name}」未找到唯一地点，请提供更具体的地点")
+    return matches[0]
+
+
 def _load():
     if not os.path.exists(TRAILS_PATH):
         return {"version": 1, "current_id": None, "trails": []}
@@ -194,9 +207,30 @@ def get_trail(trail_id=None):
     return next((item for item in data["trails"] if item.get("id") == target), None)
 
 
+def _write_json(path, data):
+    temp = None
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=DATA_DIR,
+                                         prefix=".trail-json-", suffix=".tmp", delete=False) as file:
+            temp = file.name
+            json.dump(data, file, ensure_ascii=False, indent=2)
+            file.flush()
+            os.fsync(file.fileno())
+        os.replace(temp, path)
+        temp = None
+    except OSError:
+        raise TrailError("共游数据保存失败，请检查数据目录") from None
+    finally:
+        if temp and os.path.exists(temp):
+            try:
+                os.unlink(temp)
+            except OSError:
+                raise TrailError("共游临时文件清理失败") from None
+
+
 def _save(trail):
     conn = None
-    temp = None
     try:
         os.makedirs(DATA_DIR, exist_ok=True)
         conn = sqlite3.connect(DB_PATH, timeout=30)
@@ -204,25 +238,163 @@ def _save(trail):
         data = _load()
         data["trails"].append(trail)
         data["current_id"] = trail["id"]
-        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=DATA_DIR,
-                                         prefix=".trails-", suffix=".tmp", delete=False) as file:
-            temp = file.name
-            json.dump(data, file, ensure_ascii=False, indent=2)
-            file.flush()
-            os.fsync(file.fileno())
-        os.replace(temp, TRAILS_PATH)
-        temp = None
+        _write_json(TRAILS_PATH, data)
         conn.commit()
     except (OSError, sqlite3.Error):
         raise TrailError("线路保存失败，请检查数据目录") from None
     finally:
         if conn:
             conn.close()
-        if temp and os.path.exists(temp):
-            try:
-                os.unlink(temp)
-            except OSError:
-                raise TrailError("线路临时文件清理失败") from None
+
+
+def _load_notes():
+    if not os.path.exists(NOTES_PATH):
+        return {"version": 1, "notes": []}
+    try:
+        with open(NOTES_PATH, encoding="utf-8") as file:
+            data = json.load(file)
+    except (OSError, ValueError):
+        raise TrailError("纸条数据读取失败，请检查数据文件") from None
+    if (not isinstance(data, dict) or data.get("version") != 1
+            or not isinstance(data.get("notes"), list)
+            or not all(isinstance(item, dict) for item in data["notes"])):
+        raise TrailError("纸条数据格式无效")
+    return data
+
+
+def list_notes(trail_id):
+    if not get_trail(trail_id):
+        raise TrailError("线路不存在")
+    return [note for note in _load_notes()["notes"] if note.get("trip") == trail_id]
+
+
+def _coordinates(raw):
+    if not isinstance(raw, dict):
+        raise TrailError("位置无效")
+    if isinstance(raw.get("lat"), bool) or isinstance(raw.get("lon"), bool):
+        raise TrailError("位置无效")
+    lat, lon = _number(raw.get("lat"), "纬度"), _number(raw.get("lon"), "经度")
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise TrailError("位置超出范围")
+    return lat, lon
+
+
+def _distance(lat1, lon1, lat2, lon2):
+    a1, a2 = math.radians(lat1), math.radians(lat2)
+    dlat, dlon = a2 - a1, math.radians(lon2 - lon1)
+    a = math.sin(dlat / 2)**2 + math.cos(a1) * math.cos(a2) * math.sin(dlon / 2)**2
+    return 12742000 * math.asin(math.sqrt(min(1.0, max(0.0, a))))
+
+
+def _nearest_stop(trail, lat, lon):
+    distances = [
+        (_distance(lat, lon, stop["lat"], stop["lon"]), index)
+        for index, stop in enumerate(trail["stops"])
+    ]
+    return min(distances) if distances else (float("inf"), None)
+
+
+def create_note(trail_id, text, author, position=None, stop_index=None, require_current=False):
+    if author not in ("her", "lynn"):
+        raise TrailError("纸条作者无效")
+    if not isinstance(text, str) or not text.strip() or len(text.strip()) > 1000:
+        raise TrailError("纸条内容需要 1 至 1000 字")
+    conn = None
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        conn = sqlite3.connect(DB_PATH, timeout=30)
+        conn.execute("BEGIN IMMEDIATE")
+        trail = get_trail(trail_id)
+        if not trail:
+            raise TrailError("线路不存在")
+        if require_current and (get_trail() or {}).get("id") != trail_id:
+            raise TrailError("当前线路已经改变，请重新确认")
+        if position is not None:
+            lat, lon = _coordinates(position)
+            distance, nearest = _nearest_stop(trail, lat, lon)
+            attached = nearest if distance <= 150 else None
+        else:
+            if isinstance(stop_index, bool) or not isinstance(stop_index, int) or not 0 <= stop_index < len(trail["stops"]):
+                raise TrailError("请先选择一个站点")
+            attached = stop_index
+            stop = trail["stops"][attached]
+            lat, lon = stop["lat"], stop["lon"]
+        note = {"id": uuid.uuid4().hex, "by": author, "trip": trail_id,
+                "lat": lat, "lon": lon, "stop_index": attached,
+                "text": text.strip(), "at": datetime.now(timezone.utc).isoformat()}
+        data = _load_notes()
+        data["notes"].append(note)
+        _write_json(NOTES_PATH, data)
+        conn.commit()
+        return note
+    except (OSError, sqlite3.Error):
+        raise TrailError("纸条保存失败，请检查数据目录") from None
+    finally:
+        if conn:
+            conn.close()
+
+
+def position_context(raw):
+    if raw is None:
+        return None
+    lat, lon = _coordinates(raw)
+    trail = get_trail()
+    if not trail or raw.get("trail_id") != trail["id"]:
+        return None
+    distance, index = _nearest_stop(trail, lat, lon)
+    nearby = [
+        note for note in _load_notes()["notes"]
+        if _distance(lat, lon, *_coordinates(note)) <= 200
+    ]
+    if distance > 400 and not nearby:
+        return None
+    parts = []
+    if distance <= 400:
+        stop = trail["stops"][index]
+        title = re.sub(r"\s+", " ", trail["title"]).strip()
+        name = re.sub(r"\s+", " ", stop["name"]).strip()
+        parts.append(f"对方在共游线「{title}」第 {index + 1} 站「{name}」附近（约 {round(distance)} 米）")
+    else:
+        parts.append("对方附近有以前留下的纸条")
+    if nearby:
+        her = sum(note.get("by") == "her" for note in nearby)
+        lynn = sum(note.get("by") == "lynn" for note in nearby)
+        parts.append(f"200 米内有 {len(nearby)} 张以前的纸条（对方 {her} 张，你 {lynn} 张）")
+    hint = "【共游】" + "；".join(parts) + "。想在这里留一句就用 trail action=note，留不留你自己看。"
+    return {"trail_id": trail["id"], "position": {"lat": lat, "lon": lon}, "hint": hint}
+
+
+def assistant_note(args, context):
+    if not isinstance(context, dict):
+        raise TrailError("只有本轮对话满足留纸条条件时才能留纸条")
+    trail = get_trail()
+    if not trail or context.get("trail_id") != trail["id"]:
+        raise TrailError("当前没有可用的共游线路")
+    position = context.get("position")
+    stop_index = None
+    if position is None:
+        evidence = args.get("evidence")
+        user_text = context.get("user_text") or ""
+        if not isinstance(evidence, str) or not evidence.strip() or evidence not in user_text:
+            raise TrailError("请先确认用户本轮主动说了自己在某地的活动")
+        stop_index = args.get("stop_index")
+        if stop_index is not None:
+            if (isinstance(stop_index, bool) or not isinstance(stop_index, int)
+                    or not 0 <= stop_index < len(trail["stops"])
+                    or trail["stops"][stop_index]["name"] not in evidence):
+                raise TrailError("请先确认用户提到的具体站点")
+        else:
+            name = args.get("place_name")
+            if not isinstance(name, str) or not name.strip() or len(name.strip()) > 100 or name.strip() not in evidence:
+                raise TrailError("请先确认用户提到的具体地点")
+            city = trail.get("city") or _text(args.get("city"), 80)
+            if not city or (not trail.get("city") and city not in user_text):
+                raise TrailError("请先询问这个地点所在的城市")
+            place = _resolve_place_name(name.strip(), city)
+            position = {"lat": place["lat"], "lon": place["lon"]}
+    note = create_note(trail["id"], args.get("text"), "lynn",
+                       position=position, stop_index=stop_index, require_current=True)
+    return {"action": "note", "note_id": note["id"], "stop_index": note["stop_index"]}
 
 
 def _location(place):
@@ -312,16 +484,7 @@ def plan(args):
             if not isinstance(stop, str) or not stop.strip() or len(stop.strip()) > 100:
                 raise TrailError("地名必须是非空文字，最多 100 字")
             name = stop.strip()
-            candidates = search({"keywords": name, "city": city})["places"]
-            normalized = "".join(name.split()).casefold()
-            exact = [p for p in candidates if "".join(p["name"].split()).casefold() == normalized]
-            matches = exact or [
-                p for p in candidates
-                if normalized in "".join(p["name"].split()).casefold()
-            ]
-            if len(matches) != 1:
-                raise TrailError(f"地名「{name}」未找到唯一地点，请提供更具体的地点")
-            place = matches[0]
+            place = _resolve_place_name(name, city)
             place["note"] = ""
         else:
             if not isinstance(stop, dict) or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", str(stop.get("id") or "")):
@@ -350,7 +513,7 @@ def plan(args):
             "distance_m": trail["route"]["distance_m"], "duration_s": trail["route"]["duration_s"]}
 
 
-def execute(args):
+def execute(args, note_context=None):
     action = args.get("action")
     if action == "nearby":
         return search(args)
@@ -362,4 +525,6 @@ def execute(args):
             return {"action": "status", "trail": None}
         return {"action": "status", "trail_id": trail["id"], "title": trail["title"],
                 "stops": trail["stops"], "guide": trail["guide"]}
+    if action == "note":
+        return assistant_note(args, note_context)
     raise TrailError("不支持这个共游动作")

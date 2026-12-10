@@ -50,6 +50,20 @@
     .trail-card{display:block;width:100%;margin-top:10px;text-align:left;cursor:pointer;font:inherit;}
     .trail-card:focus-visible,.trail-head button:focus-visible{outline:2px solid var(--accent-strong);}
     .trail-pin{display:grid;place-items:center;width:27px;height:27px;border:2px solid var(--surface-raised);border-radius:50%;background:var(--accent-strong);color:var(--surface-raised);font-weight:600;box-shadow:0 2px 6px var(--shadow);}
+    .trail-location,.trail-compose{display:grid;gap:8px;margin:12px 0;color:var(--text-primary);}
+    .trail-location small,.trail-compose small{color:var(--text-secondary);}
+    .trail-compose textarea{width:100%;min-height:80px;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface-raised);color:var(--text-primary);font:inherit;resize:vertical;}
+    .trail-compose button,.trail-stop-select{border:1px solid var(--border);border-radius:10px;padding:8px 12px;background:var(--surface-raised);color:var(--text-primary);font:inherit;cursor:pointer;}
+    .trail-stop-select[aria-pressed="true"]{border-color:var(--accent-strong);}
+    .trail-pin{position:relative;cursor:pointer;}
+    .trail-pin-badges{position:absolute;top:-9px;right:-12px;display:flex;align-items:center;padding:1px;border-radius:8px;background:var(--surface-raised);}
+    .trail-author{display:inline-flex;align-items:center;font-size:15px;line-height:1;}
+    .trail-author.her{color:var(--trail-note-her);}
+    .trail-author.lynn{color:var(--trail-note-lynn);}
+    .trail-author svg{width:14px;height:14px;fill:currentColor;}
+    .trail-road-pin{display:flex;align-items:center;gap:2px;padding:3px 5px;border:1px solid var(--border);border-radius:8px;background:var(--surface-raised);color:var(--text-primary);cursor:pointer;}
+    .trail-note{margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text-primary);}
+    .trail-note small{display:inline;color:var(--text-secondary);}
     #trailMap .maplibregl-ctrl-attrib,#trailMap .maplibregl-popup-content{background:var(--surface-raised);color:var(--text-primary);}
     #trailMap .maplibregl-ctrl-attrib a{color:var(--text-primary);}
     #trailMap .maplibregl-popup-close-button{color:var(--text-primary);}
@@ -66,6 +80,7 @@
       --note-bg:#fff7e8; --note-text:#5a4a32;
       --text-primary:#4d4039; --text-secondary:#94857b; --text-on-bubble:#4d4039;
       --accent:#b98283; --accent-soft:#f2e3de; --accent-strong:#92545b;
+      --trail-note-her:#b68a24; --trail-note-lynn:#d97432;
       --thinking:#f0eae2; --border:#e8dfc8;
       --shadow:rgba(66,52,50,0.10); --shadow-elevated:rgba(66,52,50,0.16);
       --danger:#c47a6c; --success:#8aab7a;
@@ -3567,9 +3582,17 @@
 
     <section class="view" id="view-trail">
       <header class="trail-head"><button id="trailBack" type="button" aria-label="返回聊天">‹</button><h2>共游</h2></header>
+      <label class="trail-location"><span><input id="trailLocationEnabled" type="checkbox"> 位置提示</span><small>仅有当前线路时，聊天前尝试定位；AI 留纸条时会保存位置。</small></label>
       <div id="trailStatus" class="trail-status" role="status"></div>
       <div id="trailMap" class="trail-map" hidden></div>
       <div id="trailSummary" class="trail-summary" data-no-translate></div>
+      <div id="trailCompose" class="trail-compose" hidden>
+        <label for="trailNoteText">写一张纸条</label>
+        <textarea id="trailNoteText" maxlength="1000" placeholder="想留在这里的话……"></textarea>
+        <small>保存时尝试定位；无法定位时使用选中的站点。</small>
+        <small id="trailSelectedStop" data-no-translate></small>
+        <button id="trailNoteSave" type="button">留下纸条</button>
+      </div>
       <ol id="trailStops" class="trail-stop-list" data-no-translate></ol>
     </section>
 
@@ -6512,6 +6535,8 @@ Object.assign(UI_TRANSLATIONS.it,{"共游":"Insieme in viaggio","返回聊天":"
 Object.assign(UI_TRANSLATIONS.en,{"共游":"Travel together","返回聊天":"Back to chat","还没有共游线路":"No route yet","正在加载线路…":"Loading route…","线路加载失败":"Couldn't load the route","地图加载失败":"Couldn't load the map","查看地图":"Open map","共游工具没有保存好":"Couldn't save the travel tool setting","共游请求失败，请检查配置或稍后重试":"Travel request failed; check the configuration or try again","地图署名":"Map attribution"});
 Object.assign(UI_TRANSLATIONS.it,{"正在准备一段共游":"Sta preparando un viaggio insieme"});
 Object.assign(UI_TRANSLATIONS.en,{"正在准备一段共游":"Preparing a trip together"});
+Object.assign(UI_TRANSLATIONS.it,{"位置提示":"Suggerimenti sulla posizione","仅有当前线路时，聊天前尝试定位；AI 留纸条时会保存位置。":"La posizione viene richiesta prima della chat solo con un percorso attivo; viene salvata se l'AI lascia una nota.","写一张纸条":"Scrivi un biglietto","想留在这里的话……":"Un pensiero da lasciare qui…","保存时尝试定位；无法定位时使用选中的站点。":"Al salvataggio proviamo a localizzarti; altrimenti usiamo la tappa selezionata.","留下纸条":"Lascia il biglietto","当前站点":"Tappa selezionata","尚未选择站点":"Nessuna tappa selezionata","选择站点":"Seleziona tappa","纸条":"Biglietti","路上的纸条":"Biglietti lungo la strada","我的纸条":"Il mio biglietto","AI 的纸条":"Biglietto dell'AI","纸条加载失败":"Impossibile caricare i biglietti","纸条保存失败，文字还在这里":"Salvataggio non riuscito; il testo è ancora qui","纸条已留下":"Biglietto salvato","请先写纸条":"Scrivi prima un biglietto","无法定位，请先选择一个站点":"Posizione non disponibile: seleziona una tappa"});
+Object.assign(UI_TRANSLATIONS.en,{"位置提示":"Location hints","仅有当前线路时，聊天前尝试定位；AI 留纸条时会保存位置。":"Location is requested before chat only with an active route; it is saved if the AI leaves a note.","写一张纸条":"Write a note","想留在这里的话……":"A thought to leave here…","保存时尝试定位；无法定位时使用选中的站点。":"Saving tries your location; if unavailable, the selected stop is used.","留下纸条":"Leave note","当前站点":"Selected stop","尚未选择站点":"No stop selected","选择站点":"Select stop","纸条":"Notes","路上的纸条":"Notes along the way","我的纸条":"My note","AI 的纸条":"AI's note","纸条加载失败":"Couldn't load notes","纸条保存失败，文字还在这里":"Couldn't save the note; your text is still here","纸条已留下":"Note saved","请先写纸条":"Write a note first","无法定位，请先选择一个站点":"Location unavailable; select a stop first"});
 const uiTextNodeState=new WeakMap(),uiAttributeState=new WeakMap();
 const uiLocaleRefreshers=[];
 function uiLanguage(){
@@ -7300,9 +7325,82 @@ $("#trailBack").onclick=()=>navigateMain("chat");
 $("#cycleBack").onclick=()=>navigateMain("chat");
 $("#diaryBack").onclick=()=>navigateMain("chat");
 
-let trailMap=null,trailLoadSequence=0,trailMapLibrary=null;
+let trailMap=null,trailLoadSequence=0,trailMapLibrary=null,trailViewed=null,trailSelectedIndex=null;
 const trailCardCache=new Map();
 function trailLabel(text){return uiTranslateValue(text);}
+const TRAIL_LOCATION_KEY="trailLocationHints";
+$("#trailLocationEnabled").checked=localStorage.getItem(TRAIL_LOCATION_KEY)==="1";
+$("#trailLocationEnabled").onchange=event=>localStorage.setItem(TRAIL_LOCATION_KEY,event.target.checked?"1":"0");
+function trailDevicePosition(){
+  if(!navigator.geolocation)return Promise.resolve(null);
+  return new Promise(resolve=>{
+    let finished=false;
+    const finish=value=>{if(finished)return;finished=true;clearTimeout(timer);resolve(value);};
+    const timer=setTimeout(()=>finish(null),6000);
+    try{
+      navigator.geolocation.getCurrentPosition(
+        result=>finish({lat:result.coords.latitude,lon:result.coords.longitude}),
+        ()=>finish(null),{enableHighAccuracy:true,timeout:5000,maximumAge:0});
+    }catch(error){finish(null);}
+  });
+}
+async function chatTrailPosition(){
+  if(localStorage.getItem(TRAIL_LOCATION_KEY)!=="1")return null;
+  let trail;
+  try{trail=await fetchTrail(null);}catch(error){console.warn("Could not check the current trail for location hints.");return null;}
+  if(!trail||localStorage.getItem(TRAIL_LOCATION_KEY)!=="1")return null;
+  const position=await trailDevicePosition();
+  if(!position||localStorage.getItem(TRAIL_LOCATION_KEY)!=="1")return null;
+  return {...position,trail_id:trail.id};
+}
+function trailAuthorIcon(author){
+  const icon=document.createElement("span");
+  icon.className="trail-author "+(author==="her"?"her":"lynn");
+  icon.setAttribute("aria-label",trailLabel(author==="her"?"我的纸条":"AI 的纸条"));
+  if(author==="her")icon.textContent="★";
+  else{
+    const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
+    svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");
+    [[5,8,2.4],[10,5,2.5],[15,5,2.5],[20,8,2.4]].forEach(([cx,cy,r])=>{
+      const circle=document.createElementNS(ns,"circle");circle.setAttribute("cx",cx);circle.setAttribute("cy",cy);circle.setAttribute("r",r);svg.appendChild(circle);
+    });
+    const pad=document.createElementNS(ns,"path");pad.setAttribute("d","M12 10c-3.1 0-5.3 2.8-6.5 5.2-1.6 3.2.5 5.4 3.1 4.7 1.4-.4 2.1-.9 3.4-.9s2 .5 3.4.9c2.6.7 4.7-1.5 3.1-4.7C17.3 12.8 15.1 10 12 10z");svg.appendChild(pad);icon.appendChild(svg);
+  }
+  return icon;
+}
+function trailNoteElement(note){
+  const item=document.createElement("div"),label=document.createElement("small"),body=document.createElement("div");
+  const locale=uiLanguage()==="zh"?"zh-CN":uiLanguage()==="it"?"it-IT":"en-US";
+  item.className="trail-note";label.textContent=" "+trailLabel(note.by==="her"?"我的纸条":"AI 的纸条")+" · "+new Date(note.at).toLocaleString(locale);
+  body.textContent=note.text;item.append(trailAuthorIcon(note.by),label,body);return item;
+}
+function selectTrailStop(index){
+  trailSelectedIndex=index;
+  $("#trailSelectedStop").textContent=trailViewed&&index!==null
+    ?trailLabel("当前站点")+"："+trailViewed.stops[index].name:trailLabel("尚未选择站点");
+  $("#trailStops").querySelectorAll("[data-stop-index]").forEach(button=>{
+    button.setAttribute("aria-pressed",String(Number(button.dataset.stopIndex)===index));
+  });
+}
+$("#trailNoteSave").onclick=async()=>{
+  if(!trailViewed)return;
+  const text=$("#trailNoteText").value.trim();
+  if(!text){toast(trailLabel("请先写纸条"));return;}
+  const trailId=trailViewed.id,selectedIndex=trailSelectedIndex,sequence=trailLoadSequence,button=$("#trailNoteSave"),input=$("#trailNoteText");
+  button.disabled=true;input.disabled=true;
+  try{
+    const position=await trailDevicePosition();
+    if(!position&&selectedIndex===null){toast(trailLabel("无法定位，请先选择一个站点"));return;}
+    const response=await api("/api/trails/"+encodeURIComponent(trailId)+"/notes",{
+      method:"POST",body:JSON.stringify({text,position,stop_index:selectedIndex})});
+    if(!response.ok)throw new Error("note save failed");
+    input.value="";toast(trailLabel("纸条已留下"));
+    if(trailViewed?.id===trailId&&trailLoadSequence===sequence){
+      try{await loadTrail(trailId);}catch(error){$("#trailStatus").textContent=trailLabel("线路加载失败");}
+    }
+  }catch(error){toast(trailLabel("纸条保存失败，文字还在这里"));}
+  finally{button.disabled=false;input.disabled=false;}
+};
 function trailIds(log){
   const ids=[];
   (Array.isArray(log)?log:[]).forEach(item=>{
@@ -7314,7 +7412,7 @@ function trailIds(log){
   return ids;
 }
 async function fetchTrail(id){
-  const response=await api(id?"/api/trails/"+encodeURIComponent(id):"/api/trails/current");
+  const response=await api(id?"/api/trails/"+encodeURIComponent(id):"/api/trails/current",{cache:"no-store"});
   if(!response.ok)throw new Error("trail request failed");
   return (await response.json()).trail;
 }
@@ -7348,21 +7446,46 @@ function loadTrailMapLibrary(){
 async function loadTrail(id){
   const sequence=++trailLoadSequence,status=$("#trailStatus"),mapElement=$("#trailMap");
   status.textContent=trailLabel("正在加载线路…");mapElement.hidden=true;
-  $("#trailSummary").textContent="";$("#trailStops").replaceChildren();
+  $("#trailSummary").textContent="";$("#trailStops").replaceChildren();$("#trailCompose").hidden=true;
   if(trailMap){trailMap.remove();trailMap=null;}
   let trail;
   try{trail=await fetchTrail(id);}catch(error){if(sequence===trailLoadSequence)status.textContent=trailLabel("线路加载失败");return;}
   if(sequence!==trailLoadSequence)return;
-  if(!trail){status.textContent=trailLabel("还没有共游线路");return;}
+  if(!trail){trailViewed=null;trailSelectedIndex=null;status.textContent=trailLabel("还没有共游线路");return;}
+  if(trailViewed?.id!==trail.id)trailSelectedIndex=null;
+  trailViewed=trail;$("#trailCompose").hidden=false;selectTrailStop(trailSelectedIndex);
+  let notes=[],notesFailed=false;
+  try{
+    const response=await api("/api/trails/"+encodeURIComponent(trail.id)+"/notes",{cache:"no-store"});
+    if(!response.ok)throw new Error("notes request failed");
+    notes=(await response.json()).notes;
+    if(!Array.isArray(notes))throw new Error("invalid notes response");
+  }catch(error){notesFailed=true;}
+  if(sequence!==trailLoadSequence)return;
   const summary=$("#trailSummary");summary.textContent=[trail.title,trail.intro,trail.guide].filter(Boolean).join("\n\n");
   (trail.stops||[]).forEach((stop,index)=>{
-    const li=document.createElement("li"),name=document.createElement("strong"),detail=document.createElement("small");
-    name.textContent=(index+1)+". "+stop.name;detail.textContent=[stop.address,stop.note].filter(Boolean).join("\n");
-    li.append(name,detail);$("#trailStops").appendChild(li);
+    const li=document.createElement("li"),name=document.createElement("button"),detail=document.createElement("small");
+    name.type="button";name.className="trail-stop-select";name.dataset.stopIndex=String(index);
+    name.setAttribute("aria-pressed",String(index===trailSelectedIndex));name.textContent=(index+1)+". "+stop.name;
+    name.title=trailLabel("选择站点");name.onclick=()=>{selectTrailStop(index);if(trailMap)trailMap.flyTo({center:[stop.lon,stop.lat]});};
+    detail.textContent=[stop.address,stop.note].filter(Boolean).join("\n");
+    li.append(name,detail);
+    const attached=notes.filter(note=>note.stop_index===index);
+    if(attached.length){
+      const details=document.createElement("details"),heading=document.createElement("summary");
+      heading.textContent=trailLabel("纸条")+" ("+attached.length+")";
+      details.appendChild(heading);attached.forEach(note=>details.appendChild(trailNoteElement(note)));li.appendChild(details);
+    }
+    $("#trailStops").appendChild(li);
   });
+  const roadside=notes.filter(note=>note.stop_index===null);
+  if(roadside.length){
+    const li=document.createElement("li"),heading=document.createElement("strong");heading.textContent=trailLabel("路上的纸条");li.appendChild(heading);
+    roadside.forEach(note=>li.appendChild(trailNoteElement(note)));$("#trailStops").appendChild(li);
+  }
   try{await loadTrailMapLibrary();}catch(error){if(sequence===trailLoadSequence)status.textContent=trailLabel("地图加载失败");return;}
   if(sequence!==trailLoadSequence)return;
-  mapElement.hidden=false;status.textContent="";
+  mapElement.hidden=false;status.textContent=notesFailed?trailLabel("纸条加载失败"):"";
   try{
     const map=new maplibregl.Map({container:mapElement,style:"https://tiles.openfreemap.org/styles/positron",center:[trail.stops[0].lon,trail.stops[0].lat],zoom:12,
       locale:{"AttributionControl.ToggleAttribution":trailLabel("地图署名"),"Popup.Close":trailLabel("关闭")}});
@@ -7377,8 +7500,23 @@ async function loadTrail(id){
       map.addLayer({id:"trail-route-line",type:"line",source:"trail-route",paint:{"line-color":colors.getPropertyValue("--accent-strong").trim(),"line-width":4}});
       const bounds=new maplibregl.LngLatBounds();
       (trail.stops||[]).forEach((stop,index)=>{
-        const point=[stop.lon,stop.lat],pin=document.createElement("div");pin.className="trail-pin";pin.textContent=String(index+1);
-        new maplibregl.Marker({element:pin}).setLngLat(point).setPopup(new maplibregl.Popup({offset:18}).setText(stop.name)).addTo(map);bounds.extend(point);
+        const point=[stop.lon,stop.lat],pin=document.createElement("button"),popup=document.createElement("div"),title=document.createElement("strong");
+        pin.type="button";pin.className="trail-pin";pin.textContent=String(index+1);pin.setAttribute("aria-label",stop.name);
+        const attached=notes.filter(note=>note.stop_index===index);
+        if(attached.length){
+          const badges=document.createElement("span");badges.className="trail-pin-badges";
+          ["her","lynn"].filter(author=>attached.some(note=>note.by===author)).forEach(author=>badges.appendChild(trailAuthorIcon(author)));
+          pin.appendChild(badges);
+        }
+        title.textContent=stop.name;popup.appendChild(title);attached.forEach(note=>popup.appendChild(trailNoteElement(note)));
+        pin.addEventListener("click",()=>selectTrailStop(index));
+        new maplibregl.Marker({element:pin}).setLngLat(point).setPopup(new maplibregl.Popup({offset:18}).setDOMContent(popup)).addTo(map);bounds.extend(point);
+      });
+      roadside.forEach(note=>{
+        const pin=document.createElement("button");pin.type="button";pin.className="trail-road-pin";pin.setAttribute("aria-label",trailLabel("路上的纸条"));
+        pin.append("▤",trailAuthorIcon(note.by));
+        new maplibregl.Marker({element:pin}).setLngLat([note.lon,note.lat]).setPopup(new maplibregl.Popup({offset:18}).setDOMContent(trailNoteElement(note))).addTo(map);
+        bounds.extend([note.lon,note.lat]);
       });
       if(!bounds.isEmpty())map.fitBounds(bounds,{padding:50,maxZoom:15});
       map.resize();
@@ -9210,6 +9348,8 @@ async function streamInto(url,body,opts={}){
   const pill=makeThinkPill();chatLiveStatus.replaceChildren(pill);syncComposerSpace();scrollDown(true);
   abortCtl=new AbortController();setStreaming(true);
   try{
+    const trailPosition=await chatTrailPosition();
+    if(trailPosition)body.trail_location=trailPosition;
     const r=await fetch(url,{method:url.includes("/message/")?"PUT":"POST",
       headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:abortCtl.signal});
     await consumeSSE(r,(o)=>{

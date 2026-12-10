@@ -1355,9 +1355,9 @@ def read_room_day(args, session_id):
 # ---------------------------------------------------------------------------
 # 注册表：schema（给模型） + 执行器 + 叙事文案（chat 动画用）
 # ---------------------------------------------------------------------------
-def trail(args, _session_id):
+def trail(args, _session_id, note_context=None):
     try:
-        return json.dumps(trail_service.execute(args), ensure_ascii=False)
+        return json.dumps(trail_service.execute(args, note_context), ensure_ascii=False)
     except trail_service.TrailError as exc:
         return f"（共游失败：{exc}）"
 
@@ -1365,15 +1365,19 @@ def trail(args, _session_id):
 _REGISTRY = {
     "trail": (trail, "正在准备一段共游", {
         "description": (
-            "共游：nearby 搜地点，plan 创建真实路线和攻略，status 查看当前路线。"
+            "共游：nearby 搜地点，plan 创建真实路线和攻略，status 查看当前路线，note 留纸条。"
             "搜索关键词每次用一个具体地名，不要使用「意大利风格老建筑」等描述。"
             "搜索两三次仍找不到时先回复用户，询问具体地点，不要反复搜索或编造地点。"
-            "不自动获取用户位置；不知道城市或坐标时先询问。"
+            "地点搜索不要臆造用户位置；不知道城市或坐标时先询问。"
             "plan 按顺序提供 2 到 5 个具体地名 place_names 和城市，"
             "或提供 nearby 结果的地点 ID stops；攻略放在 guide。"
+            "note 只能在收到本轮【共游】位置提示，或用户本轮主动说了自己在某地做了什么时使用；"
+            "不要定时留，也不要每次都留。没有位置提示时，evidence 必须逐字引用用户本轮包含具体地点及活动的原话；"
+            "若是当前线路站点，提供从 0 开始的 stop_index，原话需含该站完整名称；否则提供原话中的具体 place_name，"
+            "后端按线路城市查找，线路没有城市时还需提供用户本轮明确说出的 city。地点无法确认就先询问。"
         ),
         "parameters": {"type": "object", "properties": {
-            "action": {"type": "string", "enum": ["nearby", "plan", "status"]},
+            "action": {"type": "string", "enum": ["nearby", "plan", "status", "note"]},
             "keywords": {"type": "string", "description": "一次一个具体地名，不使用风格或类别描述"},
             "city": {"type": "string", "description": "搜索城市；按地名建线和公交路线必填"},
             "lat": {"type": "number", "description": "搜索中心纬度，WGS-84"},
@@ -1388,6 +1392,10 @@ _REGISTRY = {
             }, "required": ["id"]}},
             "place_names": {"type": "array", "items": {"type": "string"},
                             "description": "plan 使用的具体地名列表，2 至 5 个；与 stops 二选一"},
+            "text": {"type": "string", "maxLength": 1000, "description": "note 的纸条正文"},
+            "stop_index": {"type": "integer", "minimum": 0, "description": "没有位置提示时使用的当前线路站点序号，从 0 开始"},
+            "place_name": {"type": "string", "description": "没有位置提示且不是站点时，用户本轮提到的具体地名"},
+            "evidence": {"type": "string", "description": "没有位置提示时，逐字引用用户本轮提到地点和活动的原话"},
             "guide": {"type": "string", "description": "这条线路的简短攻略"}
         }, "required": ["action"]},
     }),
@@ -1855,7 +1863,7 @@ def _failed_text(value):
     ))
 
 
-def execute(name, args, session_id=None):
+def execute(name, args, session_id=None, trail_context=None):
     """执行工具并返回统一结果；content 仍可直接喂回模型。"""
     started = time.perf_counter()
     if name.startswith("mcp_"):
@@ -1882,7 +1890,8 @@ def execute(name, args, session_id=None):
                 "duration_ms": round((time.perf_counter() - started) * 1000),
                 "source": "builtin", "server": ""}
     try:
-        content = str(item[0](args or {}, session_id))
+        content = str(item[0](args or {}, session_id, trail_context)
+                      if name == "trail" else item[0](args or {}, session_id))
     except Exception as e:  # noqa: BLE001
         error = str(e) or type(e).__name__
         content = f"（工具 {name} 执行出错：{error}）"

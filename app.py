@@ -2988,7 +2988,7 @@ def chat_send():
                       cache_ttl=_cache_ttl(data.get("cache_ttl")),
                       mcp_server_ids=_chat_visible_mcp_server_ids(),
                       sticker_prompt=_sticker_capability_prompt(db),
-                      music_prompt=music_prompt)
+                      music_prompt=music_prompt, trail_location=data.get("trail_location"))
     )
 
 
@@ -3044,7 +3044,8 @@ def chat_regenerate():
                       cache_ttl=_cache_ttl(data.get("cache_ttl")),
                       mcp_server_ids=_chat_visible_mcp_server_ids(),
                       sticker_prompt=_sticker_capability_prompt(db),
-                      music_prompt=_music_context_prompt(data.get("music_context")))
+                      music_prompt=_music_context_prompt(data.get("music_context")),
+                      trail_location=data.get("trail_location"))
     )
 
 
@@ -3083,7 +3084,8 @@ def edit_message(msg_id):
                       cache_ttl=_cache_ttl(data.get("cache_ttl")),
                       mcp_server_ids=_chat_visible_mcp_server_ids(),
                       sticker_prompt=_sticker_capability_prompt(db),
-                      music_prompt=_music_context_prompt(data.get("music_context")))
+                      music_prompt=_music_context_prompt(data.get("music_context")),
+                      trail_location=data.get("trail_location"))
     )
 
 
@@ -3488,7 +3490,7 @@ _active_chat_requests_lock = threading.Lock()
 def _stream_reply_impl(session_id, user_msg_id=None, model=None, think=False, regen_id=None,
                   provider_id=None, context_limit=None, image_limit=None,
                   latest_images_only=False, cache_ttl="off", mcp_server_ids=None,
-                  sticker_prompt="", music_prompt=""):
+                  sticker_prompt="", music_prompt="", trail_location=None):
     """Shared SSE generator: stream a reply for session_id and persist it
     (reply text + its think-trace, so reasoning survives a reload).
 
@@ -3721,13 +3723,31 @@ def _stream_reply_impl(session_id, user_msg_id=None, model=None, think=False, re
     capability_conn = sqlite3.connect(DB_PATH)
     voice_enabled = _voice_capability_enabled(capability_conn)
     trail_enabled = _trail_capability_enabled(capability_conn)
+    user_row = capability_conn.execute(
+        "SELECT content FROM messages WHERE session_id=? AND role='user' "
+        "ORDER BY id DESC LIMIT 1", (session_id,),
+    ).fetchone()
     capability_conn.close()
     voice_executor = _voice_letter_executor(session_id, tool_run_id) if voice_enabled else None
+    try:
+        current_trail = trail_service.get_trail() if trail_enabled else None
+        location_context = trail_service.position_context(trail_location) if current_trail else None
+        if location_context and location_context["trail_id"] != current_trail["id"]:
+            location_context = None
+    except trail_service.TrailError as exc:
+        yield _sse({"type": "error", "status": None, "detail": str(exc)})
+        return
+    note_context = ({"trail_id": current_trail["id"],
+                     "user_text": user_row[0] if user_row else "",
+                     "position": location_context["position"] if location_context else None}
+                    if current_trail else None)
 
     def chat_extra_executor(name, args, sid):
         if name == "trail" and not trail_enabled:
             return {"ok": False, "content": "（共游工具已关闭）", "error": "共游工具已关闭",
                     "duration_ms": 0, "source": "builtin", "server": ""}
+        if name == "trail" and isinstance(args, dict) and args.get("action") == "note":
+            return tools.execute(name, args, sid, trail_context=note_context)
         return voice_executor(name, args, sid) if voice_executor else None
 
     stream_events = iter(chat_engine.stream_chat(
@@ -3737,7 +3757,9 @@ def _stream_reply_impl(session_id, user_msg_id=None, model=None, think=False, re
         mcp_server_ids=mcp_server_ids,
         stable_extra=_artifact_history_prompt(sticker_prompt, voice_enabled),
         volatile_extra=music_prompt,
+        user_hint=location_context["hint"] if location_context else "",
         current_user_message_id=vision_source_msg_id,
+        max_tool_rounds=4,
         extra_tools=[voice_engine.TOOL_DEFINITION] if voice_enabled else None,
         extra_executor=chat_extra_executor,
         extra_narrations={voice_engine.TOOL_NAME: "正在录一封给你"} if voice_enabled else None,
@@ -3997,7 +4019,7 @@ def _stream_reply_impl(session_id, user_msg_id=None, model=None, think=False, re
 def _stream_reply(session_id, user_msg_id=None, model=None, think=False, regen_id=None,
                   provider_id=None, context_limit=None, image_limit=None,
                   latest_images_only=False, cache_ttl="off", mcp_server_ids=None,
-                  sticker_prompt="", music_prompt=""):
+                  sticker_prompt="", music_prompt="", trail_location=None):
     global _active_chat_requests
     with _active_chat_requests_lock:
         _active_chat_requests += 1
@@ -4009,6 +4031,7 @@ def _stream_reply(session_id, user_msg_id=None, model=None, think=False, regen_i
             mcp_server_ids=mcp_server_ids,
             sticker_prompt=sticker_prompt,
             music_prompt=music_prompt,
+            trail_location=trail_location,
         )
     finally:
         with _active_chat_requests_lock:
@@ -6764,7 +6787,9 @@ def _trail_capability_enabled(db=None):
 @require_auth
 def current_trail():
     try:
-        return jsonify({"trail": trail_service.get_trail()})
+        response = jsonify({"trail": trail_service.get_trail()})
+        response.headers["Cache-Control"] = "no-store"
+        return response
     except trail_service.TrailError as exc:
         return jsonify({"error": str(exc)}), 500
 
@@ -6781,6 +6806,27 @@ def get_trail(trail_id):
     if trail is None:
         return jsonify({"error": "线路不存在"}), 404
     return jsonify({"trail": trail})
+
+
+@app.route("/api/trails/<trail_id>/notes", methods=["GET", "POST"])
+@require_auth
+def trail_notes(trail_id):
+    if not re.fullmatch(r"[a-f0-9]{32}", trail_id):
+        return jsonify({"error": "线路不存在"}), 404
+    try:
+        if not trail_service.get_trail(trail_id):
+            return jsonify({"error": "线路不存在"}), 404
+        if request.method == "GET":
+            return jsonify({"notes": trail_service.list_notes(trail_id)})
+        data = request.get_json(silent=True) or {}
+        if not isinstance(data, dict):
+            return jsonify({"error": "纸条数据无效"}), 400
+        note = trail_service.create_note(trail_id, data.get("text"), "her",
+                                         position=data.get("position"),
+                                         stop_index=data.get("stop_index"))
+        return jsonify({"note": note}), 201
+    except trail_service.TrailError as exc:
+        return jsonify({"error": str(exc)}), 400
 
 
 def _artifact_dict(row, *, include_source=False):
