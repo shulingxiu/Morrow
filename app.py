@@ -6784,6 +6784,17 @@ def _trail_capability_enabled(db=None):
     return not row or str(row[0]).strip().lower() in {"1", "true", "on"}
 
 
+@app.get("/api/trails")
+@require_auth
+def list_trails():
+    try:
+        response = jsonify({"trails": trail_service.list_trails()})
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    except trail_service.TrailError as exc:
+        return jsonify({"error": str(exc)}), 500
+
+
 @app.get("/api/trails/current")
 @require_auth
 def current_trail():
@@ -6807,6 +6818,58 @@ def get_trail(trail_id):
     if trail is None:
         return jsonify({"error": "线路不存在"}), 404
     return jsonify({"trail": trail})
+
+
+@app.put("/api/trails/<trail_id>/current")
+@require_auth
+def set_current_trail(trail_id):
+    if not re.fullmatch(r"[a-f0-9]{32}", trail_id):
+        return jsonify({"error": "线路不存在"}), 404
+    try:
+        if not trail_service.get_trail(trail_id):
+            return jsonify({"error": "线路不存在"}), 404
+        return jsonify({"trail": trail_service.set_trail_state(trail_id, current=True)})
+    except trail_service.TrailError as exc:
+        return jsonify({"error": str(exc)}), 500
+
+
+@app.put("/api/trails/<trail_id>/archive")
+@require_auth
+def archive_trail(trail_id):
+    if not re.fullmatch(r"[a-f0-9]{32}", trail_id):
+        return jsonify({"error": "线路不存在"}), 404
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get("archived"), bool):
+        return jsonify({"error": "归档状态无效"}), 400
+    try:
+        if not trail_service.get_trail(trail_id):
+            return jsonify({"error": "线路不存在"}), 404
+        return jsonify({"trail": trail_service.set_trail_state(trail_id, archived=data["archived"])})
+    except trail_service.TrailError as exc:
+        return jsonify({"error": str(exc)}), 500
+
+
+@app.route("/api/trails/<trail_id>/journal", methods=["GET", "PUT"])
+@require_auth
+def trail_journal(trail_id):
+    if not re.fullmatch(r"[a-f0-9]{32}", trail_id):
+        return jsonify({"error": "线路不存在"}), 404
+    try:
+        if not trail_service.get_trail(trail_id):
+            return jsonify({"error": "线路不存在"}), 404
+        if request.method == "GET":
+            response = jsonify({"journal": trail_service.get_journal(trail_id)})
+            response.headers["Cache-Control"] = "no-store"
+            return response
+        data = request.get_json(silent=True)
+        if not isinstance(data, dict) or set(data) != {"text", "revision"}:
+            return jsonify({"error": "游记数据无效"}), 400
+        return jsonify({"journal": trail_service.save_user_journal(
+            trail_id, data["text"], data["revision"])})
+    except trail_service.JournalConflict as exc:
+        return jsonify({"error": str(exc)}), 409
+    except trail_service.TrailError as exc:
+        return jsonify({"error": str(exc)}), 400
 
 
 @app.route("/api/trails/<trail_id>/notes", methods=["GET", "POST"])

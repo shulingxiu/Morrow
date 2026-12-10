@@ -16,10 +16,15 @@ DB_PATH = os.environ.get("DB_PATH", os.path.join("data", "nook.db"))
 DATA_DIR = os.path.dirname(DB_PATH) or "."
 TRAILS_PATH = os.path.join(DATA_DIR, "trails.json")
 NOTES_PATH = os.path.join(DATA_DIR, "trail_notes.json")
+JOURNALS_PATH = os.path.join(DATA_DIR, "trail_journals.json")
 logger = logging.getLogger(__name__)
 
 
 class TrailError(ValueError):
+    pass
+
+
+class JournalConflict(TrailError):
     pass
 
 
@@ -200,7 +205,8 @@ def _load():
         raise TrailError("线路数据读取失败，请检查数据文件") from None
     if (not isinstance(data, dict) or data.get("version") != 1
             or not isinstance(data.get("trails"), list)
-            or not all(isinstance(item, dict) for item in data["trails"])):
+            or not all(isinstance(item, dict) and isinstance(item.get("archived", False), bool)
+                       for item in data["trails"])):
         raise TrailError("线路数据格式无效")
     return data
 
@@ -208,7 +214,10 @@ def _load():
 def get_trail(trail_id=None):
     data = _load()
     target = trail_id or data.get("current_id")
-    return next((item for item in data["trails"] if item.get("id") == target), None)
+    trail = next((item for item in data["trails"] if item.get("id") == target), None)
+    if not trail_id and trail and trail.get("archived", False):
+        raise TrailError("当前线路状态无效")
+    return trail
 
 
 def _write_json(path, data):
@@ -264,6 +273,162 @@ def _load_notes():
             or not all(isinstance(item, dict) for item in data["notes"])):
         raise TrailError("纸条数据格式无效")
     return data
+
+
+def list_trails():
+    conn = None
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        conn = sqlite3.connect(DB_PATH, timeout=30)
+        conn.execute("BEGIN IMMEDIATE")
+        data = _load()
+        notes = _load_notes()["notes"]
+        counts = {}
+        for note in notes:
+            trip = note.get("trip")
+            if isinstance(trip, str):
+                counts[trip] = counts.get(trip, 0) + 1
+        result = []
+        for trail in data["trails"]:
+            trail_id = trail.get("id")
+            result.append({"id": trail_id, "title": trail.get("title", ""),
+                           "created_at": trail.get("created_at", ""),
+                           "stop_count": len(trail.get("stops", [])),
+                           "note_count": counts.get(trail_id, 0),
+                           "archived": trail.get("archived", False),
+                           "current": bool(trail_id) and trail_id == data.get("current_id")})
+        result.sort(key=lambda item: str(item["created_at"] or ""), reverse=True)
+        result.sort(key=lambda item: (not item["current"], item["archived"]))
+        return result
+    except (OSError, sqlite3.Error):
+        raise TrailError("线路列表读取失败，请检查数据目录") from None
+    finally:
+        if conn:
+            conn.close()
+
+
+def set_trail_state(trail_id, *, current=False, archived=None):
+    conn = None
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        conn = sqlite3.connect(DB_PATH, timeout=30)
+        conn.execute("BEGIN IMMEDIATE")
+        data = _load()
+        trail = next((item for item in data["trails"] if item.get("id") == trail_id), None)
+        if not trail:
+            raise TrailError("线路不存在")
+        if current:
+            trail["archived"] = False
+            data["current_id"] = trail_id
+        else:
+            if not isinstance(archived, bool):
+                raise TrailError("归档状态无效")
+            trail["archived"] = archived
+            if archived and data.get("current_id") == trail_id:
+                data["current_id"] = None
+        _write_json(TRAILS_PATH, data)
+        conn.commit()
+        return {"id": trail_id, "archived": trail.get("archived", False),
+                "current": data.get("current_id") == trail_id}
+    except (OSError, sqlite3.Error):
+        raise TrailError("线路状态保存失败，请检查数据目录") from None
+    finally:
+        if conn:
+            conn.close()
+
+
+def _empty_journal(trail_id):
+    return {"trip": trail_id, "sections": {
+        author: {"by": author, "text": "", "updated_at": None, "revision": 0}
+        for author in ("lynn", "her")
+    }}
+
+
+def _load_journals():
+    if not os.path.exists(JOURNALS_PATH):
+        return {"version": 1, "journals": []}
+    try:
+        with open(JOURNALS_PATH, encoding="utf-8") as file:
+            data = json.load(file)
+    except (OSError, ValueError):
+        raise TrailError("游记数据读取失败，请检查数据文件") from None
+    if not isinstance(data, dict) or data.get("version") != 1 or not isinstance(data.get("journals"), list):
+        raise TrailError("游记数据格式无效")
+    seen = set()
+    for journal in data["journals"]:
+        if not isinstance(journal, dict) or not isinstance(journal.get("trip"), str):
+            raise TrailError("游记数据格式无效")
+        trip = journal["trip"]
+        sections = journal.get("sections")
+        if trip in seen or not isinstance(sections, dict):
+            raise TrailError("游记数据格式无效")
+        seen.add(trip)
+        for author in ("lynn", "her"):
+            section = sections.get(author)
+            if (not isinstance(section, dict) or section.get("by") != author
+                    or not isinstance(section.get("text"), str)
+                    or (section.get("updated_at") is not None and not isinstance(section["updated_at"], str))
+                    or isinstance(section.get("revision"), bool)
+                    or not isinstance(section.get("revision"), int) or section["revision"] < 0):
+                raise TrailError("游记数据格式无效")
+    return data
+
+
+def get_journal(trail_id):
+    if not get_trail(trail_id):
+        raise TrailError("线路不存在")
+    data = _load_journals()
+    return next((item for item in data["journals"] if item["trip"] == trail_id),
+                _empty_journal(trail_id))
+
+
+def _write_journal(trail_id, text, author, revision=None):
+    if author not in ("her", "lynn"):
+        raise TrailError("游记作者无效")
+    if not isinstance(text, str) or (author == "lynn" and not text.strip()):
+        raise TrailError("游记内容无效")
+    if author == "her" and (isinstance(revision, bool) or not isinstance(revision, int) or revision < 0):
+        raise TrailError("游记版本无效")
+    conn = None
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        conn = sqlite3.connect(DB_PATH, timeout=30)
+        conn.execute("BEGIN IMMEDIATE")
+        trail = get_trail(trail_id)
+        if not trail:
+            raise TrailError("线路不存在，请先选择一条线路")
+        data = _load_journals()
+        journal = next((item for item in data["journals"] if item["trip"] == trail["id"]), None)
+        if journal is None:
+            journal = _empty_journal(trail["id"])
+            data["journals"].append(journal)
+        section = journal["sections"][author]
+        if author == "her" and revision != section["revision"]:
+            raise JournalConflict("游记已在别处修改，请重新加载后保存")
+        if author == "lynn":
+            section["text"] = "\n\n".join(part for part in (section["text"], text.strip()) if part)
+        else:
+            section["text"] = text
+        section["revision"] += 1
+        section["updated_at"] = datetime.now(timezone.utc).isoformat()
+        _write_json(JOURNALS_PATH, data)
+        conn.commit()
+        return journal
+    except (OSError, sqlite3.Error):
+        raise TrailError("游记保存失败，请检查数据目录") from None
+    finally:
+        if conn:
+            conn.close()
+
+
+def save_user_journal(trail_id, text, revision):
+    return _write_journal(trail_id, text, "her", revision)
+
+
+def append_assistant_journal(trail_id, text):
+    journal = _write_journal(trail_id, text, "lynn")
+    return {"action": "journal", "trail_id": journal["trip"],
+            "updated_at": journal["sections"]["lynn"]["updated_at"]}
 
 
 def list_notes(trail_id):
@@ -353,7 +518,8 @@ def position_context(raw):
     distance, index = _nearest_stop(trail, lat, lon)
     nearby = [
         note for note in _load_notes()["notes"]
-        if not (note.get("lat") is None and note.get("lon") is None)
+        if note.get("trip") == trail["id"]
+        and not (note.get("lat") is None and note.get("lon") is None)
         and _distance(lat, lon, *_coordinates(note)) <= 200
     ]
     if distance > 400 and not nearby:
@@ -562,6 +728,7 @@ def plan(args):
         raise TrailError("线路需要标题")
     trail = {"id": uuid.uuid4().hex, "title": title, "intro": _text(args.get("intro"), 500),
              "mode": mode, "city": city, "stops": resolved, "guide": guide,
+             "archived": False,
              "route": {"distance_m": sum(leg["distance_m"] for leg in legs),
                        "duration_s": sum(leg["duration_s"] for leg in legs), "legs": legs},
              "created_at": datetime.now(timezone.utc).isoformat()}
@@ -585,4 +752,10 @@ def execute(args, note_context=None):
                 "stops": trail["stops"], "guide": trail["guide"]}
     if action == "note":
         return assistant_note(args, note_context)
+    if action == "journal":
+        trail_id = args.get("trail_id")
+        if trail_id is not None and (not isinstance(trail_id, str)
+                                     or not re.fullmatch(r"[a-f0-9]{32}", trail_id)):
+            raise TrailError("线路无效，请先确认线路")
+        return append_assistant_journal(trail_id, args.get("text"))
     raise TrailError("不支持这个共游动作")

@@ -1365,7 +1365,7 @@ def trail(args, _session_id, note_context=None):
 _REGISTRY = {
     "trail": (trail, "正在准备一段共游", {
         "description": (
-            "共游：nearby 搜地点，plan 创建真实路线和攻略，status 查看当前路线，note 留纸条。"
+            "共游：nearby 搜地点，plan 创建真实路线和攻略，status 查看当前路线，note 留纸条，journal 写游记。"
             "搜索关键词每次用一个具体地名，不要使用「意大利风格老建筑」等描述。"
             "搜索两三次仍找不到时先回复用户，询问具体地点，不要反复搜索或编造地点。"
             "nearby 地点搜索不要臆造用户位置；不知道城市或坐标时先询问。"
@@ -1375,9 +1375,12 @@ _REGISTRY = {
             "不要定时留，也不要每次都留。没有位置提示时，evidence 必须逐字引用用户本轮包含具体地点及活动的原话；"
             "提供原话中的具体 place_name；若只有站点序号，提供从 0 开始的 stop_index，原话需含该站完整名称。"
             "后端优先使用用户定位，再匹配线路站点或搜索地点；无法定位时仍会留在路上。没有当前线路时先询问用户。"
+            "journal 只在用户表示这趟结束、到家了、骑完了，或主动要求写游记时使用；"
+            "不要定时写，也不要因为线路归档而自动写。text 是你要追加到 Lynn 段的文字，不要重复已有内容；"
+            "默认写当前线路，明确知道其他线路 ID 时可指定 trail_id。"
         ),
         "parameters": {"type": "object", "properties": {
-            "action": {"type": "string", "enum": ["nearby", "plan", "status", "note"]},
+            "action": {"type": "string", "enum": ["nearby", "plan", "status", "note", "journal"]},
             "keywords": {"type": "string", "description": "一次一个具体地名，不使用风格或类别描述"},
             "city": {"type": "string", "description": "搜索城市；按地名建线和公交路线必填"},
             "lat": {"type": "number", "description": "搜索中心纬度，WGS-84"},
@@ -1392,7 +1395,8 @@ _REGISTRY = {
             }, "required": ["id"]}},
             "place_names": {"type": "array", "items": {"type": "string"},
                             "description": "plan 使用的具体地名列表，2 至 5 个；与 stops 二选一"},
-            "text": {"type": "string", "maxLength": 1000, "description": "note 的纸条正文"},
+            "text": {"type": "string", "description": "note 的纸条正文（最多 1000 字），或 journal 要追加的游记正文"},
+            "trail_id": {"type": "string", "description": "journal 的线路 ID；不提供时使用当前线路"},
             "stop_index": {"type": "integer", "minimum": 0, "description": "没有位置提示时使用的当前线路站点序号，从 0 开始"},
             "place_name": {"type": "string", "description": "用户本轮提到的具体地名，可与线路站点名称部分匹配"},
             "evidence": {"type": "string", "description": "没有位置提示时，逐字引用用户本轮提到地点和活动的原话"},

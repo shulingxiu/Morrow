@@ -64,6 +64,18 @@
     .trail-road-pin{display:flex;align-items:center;gap:2px;padding:3px 5px;border:1px solid var(--border);border-radius:8px;background:var(--surface-raised);color:var(--text-primary);cursor:pointer;}
     .trail-note{margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text-primary);}
     .trail-note small{display:inline;color:var(--text-secondary);}
+    .trail-list{display:grid;gap:12px;}
+    .trail-list h3,.trail-journal h3{color:var(--text-primary);margin:12px 0 0;}
+    .trail-list-item,.trail-journal{padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--surface-raised);color:var(--text-primary);}
+    .trail-list-open{display:block;width:100%;padding:0;border:0;background:var(--surface-raised);color:var(--text-primary);text-align:left;font:inherit;cursor:pointer;}
+    .trail-list-open small,.trail-journal small{display:block;margin-top:6px;color:var(--text-secondary);}
+    .trail-list-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+    .trail-list-actions button,.trail-journal button{padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-raised);color:var(--text-primary);font:inherit;cursor:pointer;}
+    .trail-journal{display:grid;gap:10px;margin-top:16px;}
+    .trail-journal-section{display:grid;gap:6px;padding-top:10px;border-top:1px solid var(--border);}
+    .trail-journal-text{white-space:pre-wrap;overflow-wrap:anywhere;}
+    .trail-journal textarea{width:100%;min-height:120px;padding:10px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text-primary);font:inherit;resize:vertical;}
+    .trail-list[hidden],.trail-journal[hidden],.trail-compose[hidden]{display:none;}
     #trailMap .maplibregl-ctrl-attrib,#trailMap .maplibregl-popup-content{background:var(--surface-raised);color:var(--text-primary);}
     #trailMap .maplibregl-ctrl-attrib a{color:var(--text-primary);}
     #trailMap .maplibregl-popup-close-button{color:var(--text-primary);}
@@ -3584,16 +3596,33 @@
       <header class="trail-head"><button id="trailBack" type="button" aria-label="返回聊天">‹</button><h2>共游</h2></header>
       <label class="trail-location"><span><input id="trailLocationEnabled" type="checkbox"> 位置提示</span><small>仅有当前线路时，聊天前尝试定位；AI 留纸条时会保存位置。</small></label>
       <div id="trailStatus" class="trail-status" role="status"></div>
-      <div id="trailMap" class="trail-map" hidden></div>
-      <div id="trailSummary" class="trail-summary" data-no-translate></div>
-      <div id="trailCompose" class="trail-compose" hidden>
-        <label for="trailNoteText">写一张纸条</label>
-        <textarea id="trailNoteText" maxlength="1000" placeholder="想留在这里的话……"></textarea>
-        <small>保存时尝试定位；无法定位时使用选中的站点。</small>
-        <small id="trailSelectedStop" data-no-translate></small>
-        <button id="trailNoteSave" type="button">留下纸条</button>
+      <div id="trailList" class="trail-list" data-no-translate hidden></div>
+      <div id="trailDetail" hidden>
+        <div id="trailMap" class="trail-map" hidden></div>
+        <div id="trailSummary" class="trail-summary" data-no-translate></div>
+        <div id="trailCompose" class="trail-compose" hidden>
+          <label for="trailNoteText">写一张纸条</label>
+          <textarea id="trailNoteText" maxlength="1000" placeholder="想留在这里的话……"></textarea>
+          <small>保存时尝试定位；无法定位时使用选中的站点。</small>
+          <small id="trailSelectedStop" data-no-translate></small>
+          <button id="trailNoteSave" type="button">留下纸条</button>
+        </div>
+        <ol id="trailStops" class="trail-stop-list" data-no-translate></ol>
+        <section id="trailJournal" class="trail-journal" hidden>
+          <h3>游记</h3>
+          <div id="trailJournalStatus" role="status" data-no-translate></div>
+          <div class="trail-journal-section">
+            <strong>Lynn</strong><small id="trailJournalLynnAt" data-no-translate></small>
+            <div id="trailJournalLynn" class="trail-journal-text" data-no-translate></div>
+          </div>
+          <div class="trail-journal-section">
+            <label for="trailJournalHer"><strong>蝉蝉</strong></label><small id="trailJournalHerAt" data-no-translate></small>
+            <textarea id="trailJournalHer" disabled></textarea>
+            <button id="trailJournalSave" type="button" disabled>保存我的游记</button>
+          </div>
+          <button id="trailJournalReload" type="button">重新载入游记</button>
+        </section>
       </div>
-      <ol id="trailStops" class="trail-stop-list" data-no-translate></ol>
     </section>
 
     <!-- 聊天 -->
@@ -6539,6 +6568,8 @@ Object.assign(UI_TRANSLATIONS.it,{"位置提示":"Suggerimenti sulla posizione",
 Object.assign(UI_TRANSLATIONS.en,{"位置提示":"Location hints","仅有当前线路时，聊天前尝试定位；AI 留纸条时会保存位置。":"Location is requested before chat only with an active route; it is saved if the AI leaves a note.","写一张纸条":"Write a note","想留在这里的话……":"A thought to leave here…","保存时尝试定位；无法定位时使用选中的站点。":"Saving tries your location; if unavailable, the selected stop is used.","留下纸条":"Leave note","当前站点":"Selected stop","尚未选择站点":"No stop selected","选择站点":"Select stop","纸条":"Notes","路上的纸条":"Notes along the way","我的纸条":"My note","AI 的纸条":"AI's note","纸条加载失败":"Couldn't load notes","纸条保存失败，文字还在这里":"Couldn't save the note; your text is still here","纸条已留下":"Note saved","请先写纸条":"Write a note first","无法定位，请先选择一个站点":"Location unavailable; select a stop first"});
 Object.assign(UI_TRANSLATIONS.it,{"位置未知":"Posizione sconosciuta"});
 Object.assign(UI_TRANSLATIONS.en,{"位置未知":"Location unknown"});
+Object.assign(UI_TRANSLATIONS.it,{"返回线路列表":"Torna ai percorsi","线路列表":"Percorsi","已归档":"Archiviati","未归档":"Non archiviato","当前线路":"Percorso attuale","设为当前":"Imposta come attuale","归档":"Archivia","取消归档":"Ripristina","站":"tappe","张纸条":"biglietti","线路列表加载失败":"Impossibile caricare i percorsi","线路状态更新失败":"Impossibile aggiornare il percorso","游记":"Diario di viaggio","最后修改":"Ultima modifica","暂无游记":"Nessun testo ancora","保存我的游记":"Salva il mio diario","重新载入游记":"Ricarica il diario","正在加载游记…":"Caricamento del diario…","游记加载失败":"Impossibile caricare il diario","游记保存失败，文字仍在这里":"Salvataggio non riuscito; il testo è ancora qui","游记已保存":"Diario salvato","游记已在别处修改，文字仍在这里，请复制后重新载入":"Il diario è stato modificato altrove; copia il testo prima di ricaricare","重新载入会丢弃未保存的文字，确定继续吗？":"Ricaricare eliminerà il testo non salvato. Continuare?"});
+Object.assign(UI_TRANSLATIONS.en,{"返回线路列表":"Back to routes","线路列表":"Routes","已归档":"Archived","未归档":"Not archived","当前线路":"Current route","设为当前":"Set as current","归档":"Archive","取消归档":"Unarchive","站":"stops","张纸条":"notes","线路列表加载失败":"Couldn't load routes","线路状态更新失败":"Couldn't update the route","游记":"Travel journal","最后修改":"Last edited","暂无游记":"Nothing written yet","保存我的游记":"Save my journal","重新载入游记":"Reload journal","正在加载游记…":"Loading journal…","游记加载失败":"Couldn't load the journal","游记保存失败，文字仍在这里":"Couldn't save the journal; your text is still here","游记已保存":"Journal saved","游记已在别处修改，文字仍在这里，请复制后重新载入":"The journal changed elsewhere; copy your text before reloading","重新载入会丢弃未保存的文字，确定继续吗？":"Reloading will discard unsaved text. Continue?"});
 const uiTextNodeState=new WeakMap(),uiAttributeState=new WeakMap();
 const uiLocaleRefreshers=[];
 function uiLanguage(){
@@ -7208,7 +7239,7 @@ function showView(name,options={}){
     ready=chatReady;void loadTodos();Promise.resolve(chatReady).then(()=>syncProactiveStatus(true)).catch(()=>{});}
   if(name==="memory")loadMemory();
   if(name==="night")ready=loadNight(options.tidyMode);
-  if(name==="trail")ready=loadTrail(options.trailId);
+  if(name==="trail")ready=options.trailId?loadTrail(options.trailId):loadTrailList();
   if(name==="settings")loadSettings();
   syncSystemBars(document.documentElement.getAttribute("data-theme")||"paper");
   if(typeof syncDesktopNavigation==="function")syncDesktopNavigation();
@@ -7227,7 +7258,7 @@ function applyAppRoute(route){
   if(route?.detail?.type!=="assistant-prompt")hideAssistPrompt();
   const activeView=document.querySelector(".view.active")?.id?.replace("view-","");
   if(activeView!==view||(view==="night"&&route.tidyMode&&route.tidyMode!==tidyMode))showView(view,route);
-  else if(view==="trail")void loadTrail(route.trailId);
+  else if(view==="trail")void (route.trailId?loadTrail(route.trailId):loadTrailList());
   if(view==="settings"){
     showSetPanel(route.panel||null);
     if(route.detail?.type==="provider")openProvEdit(PROVIDERS.find(p=>p.id===route.detail.id)||null,false);
@@ -7323,12 +7354,17 @@ $$(".nav-item").forEach(n=>n.addEventListener("click",()=>{
   navigateMain(n.dataset.view,n.dataset.mode?{tidyMode:n.dataset.mode}:{});
 }));
 $("#chatBack").onclick=openMainNavigation;
-$("#trailBack").onclick=()=>navigateMain("chat");
+$("#trailBack").onclick=()=>{
+  const route=currentAppRoute();
+  if(route?.view==="trail"&&route.trailId&&route.level>1)history.back();
+  else navigateMain("chat");
+};
 $("#cycleBack").onclick=()=>navigateMain("chat");
 $("#diaryBack").onclick=()=>navigateMain("chat");
 
-let trailMap=null,trailLoadSequence=0,trailMapLibrary=null,trailViewed=null,trailSelectedIndex=null;
+let trailMap=null,trailLoadSequence=0,trailMapLibrary=null,trailViewed=null,trailSelectedIndex=null,trailJournalState=null,trailJournalLoadSequence=0,trailListUpdating=false;
 const trailCardCache=new Map();
+const trailJournalDrafts=new Map();
 function trailLabel(text){return uiTranslateValue(text);}
 const TRAIL_LOCATION_KEY="trailLocationHints";
 $("#trailLocationEnabled").checked=localStorage.getItem(TRAIL_LOCATION_KEY)==="1";
@@ -7419,6 +7455,134 @@ async function fetchTrail(id){
   if(!response.ok)throw new Error("trail request failed");
   return (await response.json()).trail;
 }
+function openTrailDetail(id){
+  const route=currentAppRoute();
+  if(route?.view==="trail"&&!route.trailId){
+    const destination={trailId:id};
+    history.pushState(appRoute(route.level+1,"trail",destination),"");
+    void showView("trail",destination);
+  }else navigateMain("trail",{trailId:id});
+}
+async function updateTrailState(id,archived){
+  if(trailListUpdating)return;
+  trailListUpdating=true;
+  $("#trailList").querySelectorAll("button").forEach(item=>item.disabled=true);
+  try{
+    const url="/api/trails/"+encodeURIComponent(id)+(archived===null?"/current":"/archive");
+    const options={method:"PUT"};
+    if(archived!==null)options.body=JSON.stringify({archived});
+    const response=await api(url,options);
+    if(!response.ok)throw new Error("trail state update failed");
+    const route=currentAppRoute();
+    if(route?.view==="trail"&&!route.trailId)await loadTrailList();
+  }catch(error){toast(trailLabel("线路状态更新失败"));}
+  finally{
+    trailListUpdating=false;
+    $("#trailList").querySelectorAll("button").forEach(item=>item.disabled=false);
+  }
+}
+async function loadTrailList(){
+  const sequence=++trailLoadSequence,status=$("#trailStatus"),list=$("#trailList");
+  if(trailMap){trailMap.remove();trailMap=null;}
+  trailViewed=null;trailJournalState=null;$("#trailDetail").hidden=true;list.hidden=false;list.replaceChildren();
+  $("#trailBack").setAttribute("aria-label",trailLabel("返回聊天"));
+  status.textContent=trailLabel("正在加载线路…");
+  try{
+    const response=await api("/api/trails",{cache:"no-store"});
+    if(!response.ok)throw new Error("trail list request failed");
+    const trails=(await response.json()).trails;
+    if(!Array.isArray(trails))throw new Error("invalid trail list");
+    if(sequence!==trailLoadSequence)return;
+    status.textContent=trails.length?"":trailLabel("还没有共游线路");
+    [false,true].forEach(archived=>{
+      const group=trails.filter(trail=>trail.archived===archived);
+      if(!group.length)return;
+      const heading=document.createElement("h3");heading.textContent=trailLabel(archived?"已归档":"线路列表");list.appendChild(heading);
+      group.forEach(trail=>{
+        const card=document.createElement("article"),open=document.createElement("button"),title=document.createElement("strong"),detail=document.createElement("small"),actions=document.createElement("div");
+        card.className="trail-list-item";open.type="button";open.className="trail-list-open";
+        title.textContent=trail.title;
+        const state=trail.current?"当前线路":trail.archived?"已归档":"未归档";
+        detail.textContent=[trailLabel(state),uiDateLabel(trail.created_at,{year:"numeric",month:"short",day:"numeric"}),trail.stop_count+" "+trailLabel("站"),trail.note_count+" "+trailLabel("张纸条")].filter(Boolean).join(" · ");
+        open.append(title,detail);open.onclick=()=>openTrailDetail(trail.id);card.appendChild(open);
+        actions.className="trail-list-actions";
+        if(!trail.current){
+          const current=document.createElement("button");current.type="button";current.textContent=trailLabel("设为当前");
+          current.onclick=()=>void updateTrailState(trail.id,null);actions.appendChild(current);
+        }
+        const toggle=document.createElement("button");toggle.type="button";toggle.textContent=trailLabel(trail.archived?"取消归档":"归档");
+        toggle.onclick=()=>void updateTrailState(trail.id,!trail.archived);actions.appendChild(toggle);
+        card.appendChild(actions);list.appendChild(card);
+      });
+    });
+  }catch(error){if(sequence===trailLoadSequence)status.textContent=trailLabel("线路列表加载失败");}
+}
+function renderTrailJournal(journal,draft){
+  const lynn=journal?.sections?.lynn,her=journal?.sections?.her;
+  if(!lynn||!her||typeof lynn.text!=="string"||typeof her.text!=="string"||!Number.isInteger(her.revision))
+    throw new Error("invalid journal");
+  $("#trailJournalLynn").textContent=lynn.text||trailLabel("暂无游记");
+  const dateOptions={year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false};
+  $("#trailJournalLynnAt").textContent=lynn.updated_at?trailLabel("最后修改")+" · "+uiDateTimeLabel(lynn.updated_at,dateOptions):"";
+  $("#trailJournalHerAt").textContent=her.updated_at?trailLabel("最后修改")+" · "+uiDateTimeLabel(her.updated_at,dateOptions):"";
+  $("#trailJournalHer").value=draft?draft.text:her.text;
+  trailJournalState={id:journal.trip,revision:draft?draft.revision:her.revision};
+  $("#trailJournalHer").disabled=false;$("#trailJournalSave").disabled=false;
+  $("#trailJournalStatus").textContent="";
+}
+async function loadTrailJournal(id,sequence){
+  const journalSequence=++trailJournalLoadSequence;
+  const draft=trailJournalDrafts.get(id);
+  $("#trailJournal").hidden=false;$("#trailJournalStatus").textContent=trailLabel("正在加载游记…");
+  $("#trailJournalLynn").textContent="";$("#trailJournalLynnAt").textContent="";$("#trailJournalHerAt").textContent="";
+  $("#trailJournalHer").value=draft?draft.text:"";$("#trailJournalHer").disabled=true;$("#trailJournalSave").disabled=true;
+  try{
+    const response=await api("/api/trails/"+encodeURIComponent(id)+"/journal",{cache:"no-store"});
+    if(!response.ok)throw new Error("journal request failed");
+    const journal=(await response.json()).journal;
+    if(sequence!==trailLoadSequence||journalSequence!==trailJournalLoadSequence)return;
+    if(journal?.trip!==id)throw new Error("invalid journal");
+    renderTrailJournal(journal,trailJournalDrafts.get(id));
+  }catch(error){
+    if(sequence!==trailLoadSequence||journalSequence!==trailJournalLoadSequence)return;
+    $("#trailJournalStatus").textContent=trailLabel("游记加载失败");
+    if(draft){trailJournalState={id,revision:draft.revision};$("#trailJournalHer").disabled=false;}
+  }
+}
+$("#trailJournalHer").oninput=()=>{
+  if(trailJournalState)trailJournalDrafts.set(trailJournalState.id,{text:$("#trailJournalHer").value,revision:trailJournalState.revision});
+};
+$("#trailJournalReload").onclick=()=>{
+  if(!trailViewed)return;
+  const id=trailViewed.id;
+  if(trailJournalDrafts.has(id)&&!confirm(trailLabel("重新载入会丢弃未保存的文字，确定继续吗？")))return;
+  trailJournalDrafts.delete(id);trailJournalState=null;void loadTrailJournal(id,trailLoadSequence);
+};
+$("#trailJournalSave").onclick=async()=>{
+  if(!trailJournalState)return;
+  const {id,revision}=trailJournalState,sequence=trailLoadSequence,input=$("#trailJournalHer"),button=$("#trailJournalSave"),text=input.value;
+  const savedDraft={text,revision};
+  trailJournalDrafts.set(id,savedDraft);input.disabled=true;button.disabled=true;$("#trailJournalReload").disabled=true;
+  try{
+    const response=await api("/api/trails/"+encodeURIComponent(id)+"/journal",{
+      method:"PUT",body:JSON.stringify({text,revision})});
+    if(response.status===409){
+      if(sequence===trailLoadSequence)$("#trailJournalStatus").textContent=trailLabel("游记已在别处修改，文字仍在这里，请复制后重新载入");
+      return;
+    }
+    if(!response.ok)throw new Error("journal save failed");
+    const journal=(await response.json()).journal;
+    if(journal?.trip!==id)throw new Error("invalid journal");
+    if(trailJournalDrafts.get(id)===savedDraft)trailJournalDrafts.delete(id);
+    if(currentAppRoute()?.view==="trail"&&currentAppRoute()?.trailId===id&&!trailJournalDrafts.has(id)){
+      trailJournalLoadSequence++;renderTrailJournal(journal,null);toast(trailLabel("游记已保存"));
+    }
+  }catch(error){if(sequence===trailLoadSequence)$("#trailJournalStatus").textContent=trailLabel("游记保存失败，文字仍在这里");}
+  finally{
+    $("#trailJournalReload").disabled=false;
+    if(sequence===trailLoadSequence){input.disabled=false;button.disabled=false;}
+  }
+};
 function makeTrailCard(id){
   const button=document.createElement("button");button.type="button";button.className="trail-card";
   button.textContent=trailLabel("正在加载线路…");button.onclick=event=>{event.stopPropagation();navigateMain("trail",{trailId:id});};
@@ -7448,6 +7612,8 @@ function loadTrailMapLibrary(){
 }
 async function loadTrail(id){
   const sequence=++trailLoadSequence,status=$("#trailStatus"),mapElement=$("#trailMap");
+  $("#trailList").hidden=true;$("#trailDetail").hidden=false;$("#trailJournal").hidden=true;trailJournalState=null;
+  $("#trailBack").setAttribute("aria-label",trailLabel(currentAppRoute()?.level>1?"返回线路列表":"返回聊天"));
   status.textContent=trailLabel("正在加载线路…");mapElement.hidden=true;
   $("#trailSummary").textContent="";$("#trailStops").replaceChildren();$("#trailCompose").hidden=true;
   if(trailMap){trailMap.remove();trailMap=null;}
@@ -7457,6 +7623,7 @@ async function loadTrail(id){
   if(!trail){trailViewed=null;trailSelectedIndex=null;status.textContent=trailLabel("还没有共游线路");return;}
   if(trailViewed?.id!==trail.id)trailSelectedIndex=null;
   trailViewed=trail;$("#trailCompose").hidden=false;selectTrailStop(trailSelectedIndex);
+  void loadTrailJournal(trail.id,sequence);
   let notes=[],notesFailed=false;
   try{
     const response=await api("/api/trails/"+encodeURIComponent(trail.id)+"/notes",{cache:"no-store"});
@@ -7529,7 +7696,10 @@ async function loadTrail(id){
 }
 uiLocaleRefreshers.push(()=>{
   if(!streaming)document.querySelectorAll("#log .ai-msg").forEach(setAIBody);
-  if(document.querySelector("#view-trail.active"))void loadTrail(currentAppRoute()?.trailId);
+  if(document.querySelector("#view-trail.active")){
+    const id=currentAppRoute()?.trailId;
+    void (id?loadTrail(id):loadTrailList());
+  }
 });
 new MutationObserver(()=>{
   if(!trailMap?.getLayer("trail-route-line"))return;
